@@ -1,0 +1,828 @@
+[
+  {
+    "grade": 1,
+    "sinhala": "අපයි පාසලයි",
+    "english": "School",
+    "aliases": "api pasalai pasala",
+    "sheets": [
+      {"page": 2, "sinhala": "පාසලේ ස්ථාන", "english": "Places at school"},
+      {"page": 3, "sinhala": "සෙල්ලම් මිදුල", "english": "Playground"},
+      {"page": 4, "sinhala": "පාසලේ විවිධ පුද්ගලයින්", "english": "People at school"},
+      {"page": 5, "sinhala": "පාසල් වත්තේ ගස්", "english": "Trees in the school garden"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "අපේ ගෙදර",
+    "english": "Our home",
+    "aliases": "ape gedara niwasa",
+    "sheets": [
+      {"page": 6, "sinhala": "නිවසේ සිටින අය", "english": "People at home"},
+      {"page": 7, "sinhala": "නිවසේ අය කරන කාර්යයන්", "english": "Household chores"},
+      {"page": 8, "sinhala": "නිවසට පැමිණෙන නෑදෑයින්", "english": "Relatives who visit"},
+      {"page": 9, "sinhala": "නිවසට පැමිණෙන වෙනත් අය", "english": "Other visitors"},
+      {"page": 10, "sinhala": "නිවසේ ඇති කරන සතුන්", "english": "Pets"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "වත්තට එන සතුන්",
+    "english": "Animals in the garden",
+    "aliases": "waththata ena sathun",
+    "sheets": [
+      {"page": 11, "sinhala": "පාසල් වත්තේ දුටු සතුන්", "english": "Animals in the school garden"},
+      {"page": 12, "sinhala": "පියාඹන සතුන්", "english": "Flying animals"},
+      {"page": 13, "sinhala": "බඩගා යන සතුන්", "english": "Crawling animals"},
+      {"page": 14, "sinhala": "ඇවිදින සතුන්", "english": "Walking animals"},
+      {"page": 15, "sinhala": "ජලයේ සිටින සතුන්", "english": "Aquatic animals"},
+      {"page": 16, "sinhala": "රංචු වශයෙන් හැසිරෙන සතුන්", "english": "Animals that live in groups"},
+      {"page": 17, "sinhala": "තනිව සිටින සතුන්", "english": "Solitary animals"},
+      {"page": 18, "sinhala": "ජෝඩු වශයෙන් හා පැටවුන් සමඟ සිටින සතුන්", "english": "Animal pairs and their young"},
+      {"page": 19, "sinhala": "සතුන්ගේ වාසස්ථාන", "english": "Animal habitats"},
+      {"page": 20, "sinhala": "සතුන්ගෙන් විය හැකි අනතුරු", "english": "Dangers from animals"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "ජලය සමඟ සෙල්ලම්",
+    "english": "Playing with water",
+    "aliases": "jalaya wathura",
+    "sheets": [
+      {"page": 21, "sinhala": "ජලයෙන් ඇති ප්‍රයෝජන", "english": "Uses of water"},
+      {"page": 22, "sinhala": "ජලය ලැබෙන ක්‍රම", "english": "Sources of water"},
+      {"page": 23, "sinhala": "ජලය අපතේ යන අවස්ථා", "english": "Water waste"},
+      {"page": 24, "sinhala": "ජලය නොමැති වීම", "english": "Water shortage"},
+      {"page": 25, "sinhala": "ජලයේ පාවෙන දේවල්", "english": "Things that float"},
+      {"page": 26, "sinhala": "ජලයේ ගිලෙන දේවල්", "english": "Things that sink"},
+      {"page": 27, "sinhala": "ජලයේ දියවන දේවල්", "english": "Things that dissolve"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "අවුරුදු කාලය",
+    "english": "New Year season",
+    "aliases": "awurudu aurudu",
+    "sheets": [
+      {"page": 28, "sinhala": "පරිසරයේ වෙනස්කම්", "english": "Changes in the environment"},
+      {"page": 29, "sinhala": "නිවසේ සිදු කරන වෙනස්කම්", "english": "Changes at home"},
+      {"page": 30, "sinhala": "අලුත් අවුරුදු සිරිත් විරිත්", "english": "New Year customs"},
+      {"page": 31, "sinhala": "අවුරුදු කැවිලි", "english": "New Year sweets"},
+      {"page": 32, "sinhala": "අවුරුදු ක්‍රීඩා", "english": "New Year games"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "අපට පෙනෙන අහස",
+    "english": "The sky we see",
+    "aliases": "ahasa",
+    "sheets": [
+      {"page": 33, "sinhala": "දහවල් අහස", "english": "Daytime sky"},
+      {"page": 34, "sinhala": "රාත්‍රී අහස", "english": "Night sky"},
+      {"page": 35, "sinhala": "රාත්‍රී කාලයේ හැසිරෙන සතුන්", "english": "Nocturnal animals"},
+      {"page": 36, "sinhala": "උදෑසන පරිසරයේ සිදුවන වෙනස්කම්", "english": "Morning changes"},
+      {"page": 37, "sinhala": "දහවල් පරිසරයේ සිදුවන වෙනස්කම්", "english": "Daytime changes"},
+      {"page": 38, "sinhala": "සවස පරිසරයේ සිදුවන වෙනස්කම්", "english": "Evening changes"},
+      {"page": 39, "sinhala": "හිරු එළියෙන් ලැබෙන ප්‍රයෝජන", "english": "Benefits of sunlight"},
+      {"page": 40, "sinhala": "අහසේ පා කර යැවිය හැකි ස්වාභාවික දේ", "english": "Natural things that float in the air"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "අප කන බොන දේ",
+    "english": "What we eat and drink",
+    "aliases": "apa kana bona de kama ahara",
+    "sheets": [
+      {"page": 41, "sinhala": "ආහාර වේලක අඩංගු දේ", "english": "What goes into a meal"},
+      {"page": 42, "sinhala": "උදෑසන ආහාර", "english": "Breakfast foods"},
+      {"page": 43, "sinhala": "දහවල් ආහාර", "english": "Lunch foods"},
+      {"page": 44, "sinhala": "රාත්‍රී ආහාර", "english": "Dinner foods"},
+      {"page": 45, "sinhala": "ගෙදර හදන බීම හා කැඳ", "english": "Homemade drinks and porridge"},
+      {"page": 46, "sinhala": "අතුරුපස", "english": "Desserts"},
+      {"page": 47, "sinhala": "ශාකවලින් ලැබෙන ආහාර", "english": "Foods from plants"},
+      {"page": 48, "sinhala": "සතුන්ගෙන් ලැබෙන ආහාර", "english": "Foods from animals"},
+      {"page": 49, "sinhala": "පලා වර්ග", "english": "Leafy greens"},
+      {"page": 50, "sinhala": "එළවළු වර්ග", "english": "Vegetables", "aliases": "elawalu"},
+      {"page": 51, "sinhala": "පලතුරු වර්ග", "english": "Fruits", "aliases": "palathuru"},
+      {"page": 52, "sinhala": "අල වර්ග", "english": "Tubers"},
+      {"page": 53, "sinhala": "ආහාර අපිරිසිදු වන ක්‍රම", "english": "Food contamination"},
+      {"page": 54, "sinhala": "යහපත් සෞඛ්‍ය පුරුදු", "english": "Healthy habits"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "අපට තොරතුරු ලැබෙන ආකාරය",
+    "english": "How we get information",
+    "aliases": "thorathuru",
+    "sheets": [
+      {"page": 55, "sinhala": "තොරතුරු ලබාගන්නා මාධ්‍ය", "english": "Sources of information"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "පරිසරයේ සිදුවන වෙනස්කම්",
+    "english": "Changes in the environment",
+    "aliases": "parisaraya wenas",
+    "sheets": [
+      {"page": 56, "sinhala": "වැස්සට පෙර පරිසරය", "english": "Before the rain"},
+      {"page": 57, "sinhala": "වැසි සහිත අවස්ථාව", "english": "Rainy weather"},
+      {"page": 58, "sinhala": "වැස්සට පසු පරිසරය", "english": "After the rain"},
+      {"page": 59, "sinhala": "අව්වෙන් වන හානි", "english": "Damage from heat"},
+      {"page": 60, "sinhala": "සුළඟෙන් වන හානි", "english": "Wind damage"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "අපේ යහ පැවැත්ම",
+    "english": "Good conduct",
+    "aliases": "yaha pawathma",
+    "sheets": [
+      {"page": 61, "sinhala": "යහපත් පුරුදු", "english": "Good habits"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "අපට ඕනෑ දේ ලැබෙන හැටි",
+    "english": "How we get what we need",
+    "aliases": "apata ona de",
+    "sheets": [
+      {"page": 62, "sinhala": "ගෙවත්තෙන් ලැබෙන දේ", "english": "Things from the garden"},
+      {"page": 63, "sinhala": "වෙළඳපොළ", "english": "Marketplace"},
+      {"page": 64, "sinhala": "එදිනෙදා ජීවිතයට අවශ්‍ය දේ", "english": "Everyday needs"},
+      {"page": 65, "sinhala": "අපට උදව් කරන අය", "english": "People who help us"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "ගමන් බිමන්",
+    "english": "Travel",
+    "aliases": "gaman biman wahana",
+    "sheets": [
+      {"page": 66, "sinhala": "නිවැරදි ඉරියව්", "english": "Correct posture"},
+      {"page": 67, "sinhala": "වාහන", "english": "Vehicles"},
+      {"page": 68, "sinhala": "පයින් යන විට ඇති අනතුරු", "english": "Pedestrian hazards"},
+      {"page": 69, "sinhala": "වාහනවල යන විට ඇති අනතුරු", "english": "Vehicle hazards"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "එළිය සමඟ සෙල්ලම්",
+    "english": "Playing with light",
+    "aliases": "eliya alokaya",
+    "sheets": [
+      {"page": 70, "sinhala": "ස්වාභාවික එළි", "english": "Natural sources of light"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "මිනිසුන් වැඩ කරන තැන්",
+    "english": "Workplaces",
+    "aliases": "wada karana than upakarana",
+    "sheets": [
+      {"page": 71, "sinhala": "මිනිසුන් වැඩ කරන ස්ථාන", "english": "Places people work"},
+      {"page": 72, "sinhala": "වැඩබිම්වල ආරක්ෂක ඇඳුම්", "english": "Protective clothing"},
+      {"page": 73, "sinhala": "ගොවිතැන් උපකරණ", "english": "Farming tools"},
+      {"page": 74, "sinhala": "පෙදරේරු උපකරණ", "english": "Masonry tools"},
+      {"page": 75, "sinhala": "වඩු උපකරණ", "english": "Carpentry tools"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "පරිසරයේ වෙනස් තැන්",
+    "english": "Different environments",
+    "aliases": "parisaraye wenas than",
+    "sheets": [
+      {"page": 76, "sinhala": "පැළයක් වැඩීමට අවශ්‍ය දේ", "english": "What plants need to grow"},
+      {"page": 77, "sinhala": "හොඳින් වැඩුණු පැළෑටි", "english": "Healthy plants"}
+    ]
+  },
+  {
+    "grade": 1,
+    "sinhala": "අපේ උදව් ඕනෑ අය",
+    "english": "People who need help",
+    "aliases": "udaw ona aya",
+    "sheets": [
+      {"page": 78, "sinhala": "අපේ උදව් අවශ්‍ය අය", "english": "People we can help"},
+      {"page": 79, "sinhala": "ආබාධ සහිත අය භාවිත කරන උපකරණ", "english": "Assistive devices"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "අපයි පාසලයි",
+    "english": "School",
+    "aliases": "api pasalai pasala",
+    "sheets": [
+      {"page": 2, "sinhala": "පාසලේ ස්ථාන", "english": "Places at school"},
+      {"page": 3, "sinhala": "සෙල්ලම් මිදුල හා පන්ති කාමර සැරසිලි", "english": "Playground and classroom decorations"},
+      {"page": 4, "sinhala": "පාසලේ සිටින පුද්ගලයින්", "english": "People at school"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "අපේ ගෙදර",
+    "english": "Our home",
+    "aliases": "ape gedara niwasa",
+    "sheets": [
+      {"page": 5, "sinhala": "අපේ ගෙදර", "english": "Our house"},
+      {"page": 6, "sinhala": "නිවසේ සිටින අය", "english": "People at home"},
+      {"page": 7, "sinhala": "නිවසට පැමිණෙන නෑදෑයින්", "english": "Relatives who visit"},
+      {"page": 8, "sinhala": "නිවසට පැමිණෙන වෙනත් අය", "english": "Other visitors"},
+      {"page": 9, "sinhala": "නිවසේ අය කරන කාර්යයන්", "english": "Household chores"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "වත්තට එන සතුන්",
+    "english": "Animals in the garden",
+    "aliases": "waththata ena sathun",
+    "sheets": [
+      {"page": 10, "sinhala": "වත්තට එන සතුන්", "english": "Garden animals"},
+      {"page": 11, "sinhala": "රංචු වශයෙන් හැසිරෙන සතුන්", "english": "Animals that live in groups"},
+      {"page": 12, "sinhala": "තනිව සිටින සතුන්", "english": "Solitary animals"},
+      {"page": 13, "sinhala": "ජෝඩු වශයෙන් හැසිරෙන සතුන්", "english": "Animals that live in pairs"},
+      {"page": 14, "sinhala": "පියාඹන සතුන්", "english": "Flying animals"},
+      {"page": 15, "sinhala": "බඩගා යන සතුන්", "english": "Crawling animals"},
+      {"page": 16, "sinhala": "ලේ උරා බොන සතුන්", "english": "Blood-feeding animals"},
+      {"page": 17, "sinhala": "ශාක භක්ෂක සතුන්", "english": "Herbivores"},
+      {"page": 18, "sinhala": "මාංශ භක්ෂක සතුන්", "english": "Carnivores"},
+      {"page": 19, "sinhala": "සර්වභක්ෂක සතුන්", "english": "Omnivores"},
+      {"page": 20, "sinhala": "වන විනාශයෙන් සතුන්ට වන හානි", "english": "Deforestation and animals"},
+      {"page": 21, "sinhala": "නිශාචර සතුන්", "english": "Nocturnal animals"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "ජලය සමඟ සෙල්ලම්",
+    "english": "Playing with water",
+    "aliases": "jalaya wathura",
+    "sheets": [
+      {"page": 22, "sinhala": "ජලයෙන් ඇති ප්‍රයෝජන", "english": "Uses of water"},
+      {"page": 23, "sinhala": "ජලය ලැබෙන ක්‍රම", "english": "Sources of water"},
+      {"page": 24, "sinhala": "නියඟයෙන් සිදුවන විපත්", "english": "Effects of drought"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "අවුරුදු කාලය",
+    "english": "New Year season",
+    "aliases": "awurudu aurudu",
+    "sheets": [
+      {"page": 25, "sinhala": "අවුරුද්දට පෙර පරිසරය", "english": "Environment before New Year"},
+      {"page": 26, "sinhala": "අවුරුද්දට පෙර සූදානම", "english": "New Year preparations"},
+      {"page": 27, "sinhala": "අලුත් අවුරුදු සිරිත් විරිත්", "english": "New Year customs"},
+      {"page": 28, "sinhala": "අවුරුදු කැවිලි", "english": "New Year sweets"},
+      {"page": 29, "sinhala": "අවුරුදු ක්‍රීඩා", "english": "New Year games"},
+      {"page": 30, "sinhala": "අවුරුදු කාලයේ අනතුරු", "english": "Accidents during New Year"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "අපට පෙනෙන අහස",
+    "english": "The sky we see",
+    "aliases": "ahasa",
+    "sheets": [
+      {"page": 31, "sinhala": "උදෑසන, දහවල, සවස හා රාත්‍රිය", "english": "Morning, noon, evening and night"},
+      {"page": 32, "sinhala": "අධික වැසි සහිත දිනයක්", "english": "A day of heavy rain"},
+      {"page": 33, "sinhala": "හිරු රැස් නිසා ශරීරයට වන හානි", "english": "Effects of sun exposure"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "අප කන බොන දේ",
+    "english": "What we eat and drink",
+    "aliases": "apa kana bona de kama ahara",
+    "sheets": [
+      {"page": 34, "sinhala": "එළවළු", "english": "Vegetables", "aliases": "elawalu"},
+      {"page": 35, "sinhala": "පලතුරු", "english": "Fruits", "aliases": "palathuru"},
+      {"page": 36, "sinhala": "පලා වර්ග", "english": "Leafy greens"},
+      {"page": 37, "sinhala": "දේශීය පලතුරු", "english": "Local fruits"},
+      {"page": 38, "sinhala": "ආහාර නාස්ති වන ආකාරය", "english": "Food waste"},
+      {"page": 39, "sinhala": "ආහාර වගා කරන මිනිසුන්", "english": "People who grow food"},
+      {"page": 40, "sinhala": "ආහාර වේලක අඩංගු දේ", "english": "What goes into a meal"},
+      {"page": 41, "sinhala": "යහපත් සෞඛ්‍ය පුරුදු", "english": "Healthy habits"},
+      {"page": 42, "sinhala": "වැරදි ආහාර පුරුදු නිසා ඇතිවන රෝග", "english": "Illnesses from poor eating habits"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "අපට තොරතුරු ලැබෙන ආකාරය",
+    "english": "How we get information",
+    "aliases": "thorathuru",
+    "sheets": [
+      {"page": 43, "sinhala": "තොරතුරු ලබාගන්නා මාධ්‍ය", "english": "Sources of information"},
+      {"page": 44, "sinhala": "උපකරණ භාවිතයෙන් සිදුවන හානි", "english": "Risks of using devices"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "පරිසරයේ සිදුවන වෙනස්කම්",
+    "english": "Changes in the environment",
+    "aliases": "parisaraya wenas",
+    "sheets": [
+      {"page": 45, "sinhala": "සුළඟ නිසා සිදුවන වෙනස්කම්", "english": "Changes caused by wind"},
+      {"page": 46, "sinhala": "වැස්සට පසු පරිසරය", "english": "After the rain"},
+      {"page": 47, "sinhala": "පස සෝදායාම වැළැක්වීම", "english": "Preventing soil erosion"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "අපට ඕනෑ දේ ලැබෙන හැටි",
+    "english": "How we get what we need",
+    "aliases": "apata ona de",
+    "sheets": [
+      {"page": 48, "sinhala": "අවශ්‍ය දේ ලබාගත හැකි ස්ථාන", "english": "Places to get what we need"},
+      {"page": 49, "sinhala": "එදිනෙදා අවශ්‍ය ද්‍රව්‍ය", "english": "Daily necessities"},
+      {"page": 50, "sinhala": "නිවසට පැමිණෙන අය", "english": "Visitors to the home"},
+      {"page": 51, "sinhala": "අන් අයට උදව් කරන අවස්ථා", "english": "Helping others"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "ගමන් බිමන්",
+    "english": "Travel",
+    "aliases": "gaman biman wahana",
+    "sheets": [
+      {"page": 52, "sinhala": "ගොඩබිම, ගුවන හා ජලයේ ගමන් කරන වාහන", "english": "Land, air and water transport"},
+      {"page": 53, "sinhala": "පොදු වාහන", "english": "Public transport"},
+      {"page": 54, "sinhala": "පෞද්ගලික වාහන", "english": "Private vehicles"},
+      {"page": 55, "sinhala": "වාහනවල ගමන් කරන විට නිවැරදි ඉරියව්", "english": "Safe posture while travelling"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "මිනිසුන් වැඩ කරන තැන්",
+    "english": "Workplaces",
+    "aliases": "wada karana than upakarana",
+    "sheets": [
+      {"page": 56, "sinhala": "වාහන අලුත්වැඩියා කරන ස්ථානය", "english": "Vehicle repair workshop"},
+      {"page": 57, "sinhala": "විවිධ වැඩ සඳහා උපකරණ හා ඇඳුම්", "english": "Work tools and clothing"},
+      {"page": 58, "sinhala": "එදිනෙදා කටයුතුවලට උදව් කරන අය", "english": "Community helpers"},
+      {"page": 59, "sinhala": "වැඩබිම්", "english": "Worksites"}
+    ]
+  },
+  {
+    "grade": 2,
+    "sinhala": "අපේ උදව් ඕනෑ අය",
+    "english": "People who need help",
+    "aliases": "udaw ona aya",
+    "sheets": [
+      {"page": 60, "sinhala": "අන් අයට උදව් කිරීම", "english": "Helping others"},
+      {"page": 61, "sinhala": "සාමූහිකව වැඩ කිරීම", "english": "Working together"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "අපේ යහ පැවැත්ම",
+    "english": "Good conduct",
+    "aliases": "yaha pawathma",
+    "sheets": [
+      {"page": 2, "sinhala": "පාසලේදී හැසිරිය යුතු ආකාරය", "english": "School behaviour"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "අපි ලක් වැසියෝ",
+    "english": "We are Sri Lankans",
+    "aliases": "api lak wasiyo lanka",
+    "sheets": [
+      {"page": 3, "sinhala": "ජාතික කොඩිය හා ජාතික ගීය", "english": "National flag and anthem"},
+      {"page": 4, "sinhala": "අවුරුදු ක්‍රීඩා", "english": "New Year games"},
+      {"page": 5, "sinhala": "සිංහල ඇඳුම් පැළඳුම්", "english": "Sinhala clothing"},
+      {"page": 6, "sinhala": "දෙමළ ඇඳුම් පැළඳුම්", "english": "Tamil clothing"},
+      {"page": 7, "sinhala": "මුස්ලිම් ඇඳුම් පැළඳුම්", "english": "Muslim clothing"},
+      {"page": 8, "sinhala": "ක්‍රිස්තියානි ඇඳුම් පැළඳුම්", "english": "Christian clothing"},
+      {"page": 9, "sinhala": "සිංහල ආහාර", "english": "Sinhala foods"},
+      {"page": 10, "sinhala": "දෙමළ ආහාර", "english": "Tamil foods"},
+      {"page": 11, "sinhala": "මුස්ලිම් ආහාර", "english": "Muslim foods"},
+      {"page": 12, "sinhala": "ක්‍රිස්තියානි ආහාර", "english": "Christian foods"},
+      {"page": 13, "sinhala": "ආගමික ස්ථාන", "english": "Places of worship"},
+      {"page": 14, "sinhala": "ආගමික සංකේත", "english": "Religious symbols"},
+      {"page": 15, "sinhala": "ආගමික උත්සව", "english": "Religious festivals"},
+      {"page": 16, "sinhala": "බෞද්ධ වතාවත් හා සැරසිලි", "english": "Buddhist rituals and decorations"},
+      {"page": 17, "sinhala": "හින්දු වතාවත් හා සැරසිලි", "english": "Hindu rituals and decorations"},
+      {"page": 18, "sinhala": "කතෝලික වතාවත් හා සැරසිලි", "english": "Catholic rituals and decorations"},
+      {"page": 19, "sinhala": "මුස්ලිම් වතාවත් හා සැරසිලි", "english": "Muslim rituals and decorations"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "පැළෑටි හා ගස්වැල්",
+    "english": "Plants and trees",
+    "aliases": "pelati palati gas wel shaka",
+    "sheets": [
+      {"page": 20, "sinhala": "ගස් වර්ග", "english": "Types of trees"},
+      {"page": 21, "sinhala": "වැල් වර්ග", "english": "Types of vines"},
+      {"page": 22, "sinhala": "පඳුරු වර්ග", "english": "Types of shrubs"},
+      {"page": 23, "sinhala": "පැළෑටි වර්ග", "english": "Types of small plants"},
+      {"page": 24, "sinhala": "විවෘත පරිසරයක ඇති ශාක", "english": "Plants in open spaces"},
+      {"page": 25, "sinhala": "සෙවණ සහිත තැන්වල ඇති ශාක", "english": "Plants in shaded areas"},
+      {"page": 26, "sinhala": "ජලය සහිත තැන්වල ඇති ශාක", "english": "Aquatic plants"},
+      {"page": 27, "sinhala": "මඩ සහිත තැන්වල ඇති ශාක", "english": "Plants in muddy areas"},
+      {"page": 28, "sinhala": "ශාකයක කොටස්", "english": "Parts of a plant"},
+      {"page": 29, "sinhala": "ශාකයක කොටස් (දෙවැනි පත්‍රය)", "english": "Parts of a plant (second sheet)"},
+      {"page": 30, "sinhala": "හැඩය අනුව ශාක පත්‍ර වර්ග", "english": "Leaf shapes"},
+      {"page": 31, "sinhala": "ශාකවලින් ඇති ප්‍රයෝජන", "english": "Uses of plants"},
+      {"page": 32, "sinhala": "පොල් ගසින් ඇති ප්‍රයෝජන", "english": "Uses of the coconut tree"},
+      {"page": 33, "sinhala": "දැවයෙන් සාදන භාණ්ඩ", "english": "Products made of wood"},
+      {"page": 34, "sinhala": "ප්ලාස්ටික්වලින් සාදන භාණ්ඩ", "english": "Products made of plastic"},
+      {"page": 35, "sinhala": "ආහාර රස කරන ශාක", "english": "Plants that flavour food"},
+      {"page": 36, "sinhala": "කටු සහිත ශාක", "english": "Thorny plants"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "අප අවට සත්තු",
+    "english": "Animals around us",
+    "aliases": "apa awata saththu sathun",
+    "sheets": [
+      {"page": 37, "sinhala": "ගෘහ ආශ්‍රිතව ඇති කරන සතුන්", "english": "Domestic animals"},
+      {"page": 38, "sinhala": "නිවස තුළ හා අවට සිටින සතුන්", "english": "Animals in and around the home"},
+      {"page": 39, "sinhala": "සුරතල් සතුන්", "english": "Pets"},
+      {"page": 40, "sinhala": "ආර්ථික වාසි සඳහා ඇති කරන සතුන්", "english": "Farm animals"},
+      {"page": 41, "sinhala": "නිවස අවට ගැවසෙන සතුන්", "english": "Animals around the home"},
+      {"page": 42, "sinhala": "මාළුවාගේ ශරීර කොටස්", "english": "Parts of a fish"},
+      {"page": 43, "sinhala": "පක්ෂියාගේ ශරීර කොටස්", "english": "Parts of a bird"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "අප පරිහරණය කරන දේ",
+    "english": "Things we use",
+    "aliases": "apa pariharanaya karana de",
+    "sheets": [
+      {"page": 44, "sinhala": "පන්ති කාමරයේ ලී භාණ්ඩ", "english": "Wooden classroom items"},
+      {"page": 45, "sinhala": "පන්ති කාමරයේ ප්ලාස්ටික් භාණ්ඩ", "english": "Plastic classroom items"},
+      {"page": 46, "sinhala": "පන්ති කාමරයේ කඩදාසි භාණ්ඩ", "english": "Paper classroom items"},
+      {"page": 47, "sinhala": "නිවසේ භාණ්ඩ හා උපකරණ", "english": "Household items and equipment"},
+      {"page": 48, "sinhala": "පාසලේ භාවිත කරන පොදු දේ", "english": "Shared school items"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "අප කන බොන දේ",
+    "english": "What we eat and drink",
+    "aliases": "apa kana bona de ape ahara kama",
+    "sheets": [
+      {"page": 49, "sinhala": "උදෑසන ආහාර", "english": "Breakfast foods"},
+      {"page": 50, "sinhala": "දහවල් ආහාර", "english": "Lunch foods"},
+      {"page": 51, "sinhala": "රාත්‍රී ආහාර", "english": "Dinner foods"},
+      {"page": 52, "sinhala": "නිවසේදී සාදන බීම", "english": "Homemade drinks"},
+      {"page": 53, "sinhala": "ශාකවලින් ලැබෙන ආහාර", "english": "Foods from plants"},
+      {"page": 54, "sinhala": "සතුන්ගෙන් ලැබෙන ආහාර", "english": "Foods from animals"},
+      {"page": 55, "sinhala": "සිරුරට හිතකර පාන හා කැඳ", "english": "Healthy drinks and porridge"},
+      {"page": 56, "sinhala": "ස්වාභාවික රසකාරක", "english": "Natural flavourings"},
+      {"page": 57, "sinhala": "ආහාර පිරමීඩය", "english": "Food pyramid"},
+      {"page": 58, "sinhala": "පැකට් කළ ආහාර", "english": "Packaged food"},
+      {"page": 59, "sinhala": "ආහාර පිළියෙල කිරීමට හා කෑමට භාවිත කරන දේ", "english": "Kitchen and table utensils"},
+      {"page": 60, "sinhala": "ශක්තිය වැඩියෙන් වැය වන ක්‍රීඩා", "english": "Energy-intensive sports"},
+      {"page": 61, "sinhala": "නරක් වූ ආහාර", "english": "Spoiled foods"},
+      {"page": 62, "sinhala": "ආහාර කල් තබා ගන්නා ක්‍රම", "english": "Food preservation"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "ආරක්ෂාව හා පරිස්සම",
+    "english": "Safety",
+    "aliases": "arakshawa parissama",
+    "sheets": [
+      {"page": 63, "sinhala": "පාසලේදී සිදුවන අනතුරු", "english": "School accidents"},
+      {"page": 64, "sinhala": "මඟතොටදී හා සතුන්ගෙන් වන අනතුරු", "english": "Outdoor accidents and animal hazards"},
+      {"page": 65, "sinhala": "ප්‍රථමාධාර සඳහා අවශ්‍ය දේ", "english": "First aid supplies"},
+      {"page": 66, "sinhala": "නිවසේදී සිදුවන අනතුරු", "english": "Home accidents"},
+      {"page": 67, "sinhala": "අනතුරකදී පිහිටට එන අය", "english": "Emergency helpers"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "ජලය",
+    "english": "Water",
+    "aliases": "jalaya wathura",
+    "sheets": [
+      {"page": 68, "sinhala": "ජලය නිසා පරිසරය සුන්දර වන අයුරු", "english": "Water in the landscape"},
+      {"page": 69, "sinhala": "ජලය ලැබෙන ක්‍රම", "english": "Sources of water"},
+      {"page": 70, "sinhala": "අතීතයේ ජලය පිරිසිදු කළ ක්‍රම", "english": "Traditional water purification"},
+      {"page": 71, "sinhala": "ජලයෙන් ලැබෙන ප්‍රයෝජන", "english": "Uses of water"},
+      {"page": 72, "sinhala": "ජලය නිසා සිදුවන අනතුරු", "english": "Water hazards"},
+      {"page": 73, "sinhala": "ජලයේ පාවෙන දේවල්", "english": "Things that float"},
+      {"page": 74, "sinhala": "ජලයේ ගිලෙන දේවල්", "english": "Things that sink"},
+      {"page": 75, "sinhala": "ජලයේ දියවන දේවල්", "english": "Things that dissolve"},
+      {"page": 76, "sinhala": "ජලයේ ගමන් කරන වාහන", "english": "Water transport"},
+      {"page": 77, "sinhala": "ජලයේ පැහැය වෙනස් කරන දේ", "english": "Things that change the colour of water"},
+      {"page": 78, "sinhala": "ජලය උරා ගන්නා දේ", "english": "Materials that absorb water"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "ගමනාගමනය",
+    "english": "Transport",
+    "aliases": "gamanagamanaya gaman biman wahana",
+    "sheets": [
+      {"page": 79, "sinhala": "පාසලට පැමිණෙන ක්‍රම", "english": "Ways to get to school"},
+      {"page": 80, "sinhala": "ආලෝක සංඥා", "english": "Traffic lights"},
+      {"page": 81, "sinhala": "මාර්ග සංඥා", "english": "Road signs"},
+      {"page": 82, "sinhala": "ගොඩබිම ගමන් කරන වාහන", "english": "Land transport"},
+      {"page": 83, "sinhala": "ගුවනේ ගමන් කරන වාහන", "english": "Air transport"},
+      {"page": 84, "sinhala": "ජලයේ ගමන් කරන වාහන", "english": "Water transport"},
+      {"page": 85, "sinhala": "අතීතයේ ගමනාගමන ක්‍රම", "english": "Historical transport"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "ගෙවත්ත",
+    "english": "Home garden",
+    "aliases": "gewaththa gewatta",
+    "sheets": [
+      {"page": 86, "sinhala": "ගෙවත්තක අංග", "english": "Parts of a home garden"},
+      {"page": 87, "sinhala": "ආදේශ බඳුන් භාවිතය", "english": "Alternative planting containers"},
+      {"page": 88, "sinhala": "එළවළු වර්ග", "english": "Vegetables", "aliases": "elawalu"},
+      {"page": 89, "sinhala": "පලතුරු වර්ග", "english": "Fruits", "aliases": "palathuru"},
+      {"page": 90, "sinhala": "මල් වර්ග", "english": "Flowers", "aliases": "mal"},
+      {"page": 91, "sinhala": "පලා වර්ග", "english": "Leafy greens"},
+      {"page": 92, "sinhala": "අල වර්ග", "english": "Tubers"},
+      {"page": 93, "sinhala": "ඖෂධීය ශාක", "english": "Medicinal plants"},
+      {"page": 94, "sinhala": "බීජ මඟින් බෝ වන ශාක", "english": "Plants grown from seeds"},
+      {"page": 95, "sinhala": "දඬු කැබලි මඟින් බෝ වන ශාක", "english": "Plants grown from cuttings"},
+      {"page": 96, "sinhala": "අල කැබලි මඟින් බෝ වන ශාක", "english": "Plants grown from tubers"},
+      {"page": 97, "sinhala": "මොරෙයියන් මඟින් බෝ වන ශාක", "english": "Plants grown from suckers"},
+      {"page": 98, "sinhala": "ගෙඩි සිටුවා බෝ කරන ශාක", "english": "Plants grown from fruits"},
+      {"page": 99, "sinhala": "ගෙවත්තේ සතුන්", "english": "Animals in the home garden"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "වැඩ පහසු කිරීමේ මං",
+    "english": "Making work easier",
+    "aliases": "wada pahasu upakarana",
+    "sheets": [
+      {"page": 100, "sinhala": "වැඩ සඳහා සතුන් යොදාගත් අයුරු", "english": "Animals used for work"},
+      {"page": 101, "sinhala": "එදිනෙදා වැඩ පහසු කරන උපකරණ", "english": "Everyday tools"},
+      {"page": 102, "sinhala": "මිටි වර්ග", "english": "Types of hammers"},
+      {"page": 103, "sinhala": "අඬු වර්ග", "english": "Types of tongs and pliers"},
+      {"page": 104, "sinhala": "කප්පි භාවිතය", "english": "Uses of pulleys"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "පොළව හා අහස",
+    "english": "Earth and sky",
+    "aliases": "polawa ahasa",
+    "sheets": [
+      {"page": 105, "sinhala": "භූමිය මතුපිට දැකිය හැකි දේ", "english": "Features of the land"},
+      {"page": 106, "sinhala": "සුළඟින් ව්‍යාප්ත වන බීජ", "english": "Wind-dispersed seeds"},
+      {"page": 107, "sinhala": "දිවා හා රාත්‍රී අහසේ දකින දේ", "english": "Day and night sky"},
+      {"page": 108, "sinhala": "උදෑසන හා දිවා කාලයේ පිපෙන මල්", "english": "Flowers that bloom during the day"},
+      {"page": 109, "sinhala": "සවස හා රාත්‍රියේ පිපෙන මල්", "english": "Night-blooming flowers"},
+      {"page": 110, "sinhala": "දිවා කාලයේ හැසිරෙන සතුන්", "english": "Diurnal animals"},
+      {"page": 111, "sinhala": "රාත්‍රී කාලයේ හැසිරෙන සතුන්", "english": "Nocturnal animals"},
+      {"page": 112, "sinhala": "භූමියේ විවිධත්වයට බලපාන සාධක", "english": "Factors that shape the land"},
+      {"page": 113, "sinhala": "සුළඟෙන් ලැබෙන ප්‍රයෝජන", "english": "Uses of wind"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "මිනිසා හා තොරතුරු",
+    "english": "People and information",
+    "aliases": "minisa thorathuru",
+    "sheets": [
+      {"page": 114, "sinhala": "අතීතයේ තොරතුරු හුවමාරුව", "english": "Historical communication"},
+      {"page": 115, "sinhala": "වර්තමානයේ තොරතුරු හුවමාරුව", "english": "Modern communication"}
+    ]
+  },
+  {
+    "grade": 3,
+    "sinhala": "අපේ අතීත විත්ති",
+    "english": "Our heritage",
+    "aliases": "ape atheetha withthi aithihasika",
+    "sheets": [
+      {"page": 116, "sinhala": "ඓතිහාසික ස්ථාන", "english": "Historic places"},
+      {"page": 117, "sinhala": "පැරණි ජන ක්‍රීඩා", "english": "Traditional games"},
+      {"page": 118, "sinhala": "ආදිවාසීන්ගේ ජීවන රටාව", "english": "Indigenous ways of life"},
+      {"page": 119, "sinhala": "ආදිවාසීන්ගේ ආහාර", "english": "Indigenous foods"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "අපේ යහ පැවැත්ම",
+    "english": "Good conduct",
+    "aliases": "yaha pawathma",
+    "sheets": [
+      {"page": 2, "sinhala": "සූර්ය නමස්කාරය", "english": "Sun salutation"},
+      {"page": 3, "sinhala": "පොදු ස්ථාන", "english": "Public places"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "අපි ලක් වැසියෝ",
+    "english": "We are Sri Lankans",
+    "aliases": "api lak wasiyo lanka",
+    "sheets": [
+      {"page": 4, "sinhala": "ජාතික කොඩිය", "english": "National flag"},
+      {"page": 5, "sinhala": "ජාතික සංකේත", "english": "National symbols"},
+      {"page": 6, "sinhala": "ශ්‍රී ලංකාවේ පළාත් පුෂ්ප", "english": "Provincial flowers of Sri Lanka"},
+      {"page": 7, "sinhala": "දළදා පෙරහැර", "english": "Dalada Perahera"},
+      {"page": 8, "sinhala": "වාද්‍ය භාණ්ඩ", "english": "Musical instruments"},
+      {"page": 9, "sinhala": "රටට සේවය කළ පුද්ගලයින්", "english": "People who served the country"},
+      {"page": 10, "sinhala": "ගංගා සිතියම", "english": "Map of rivers"},
+      {"page": 11, "sinhala": "පුරාවිද්‍යාත්මක, කලාත්මක හා පූජනීය ස්ථාන", "english": "Archaeological, artistic and sacred sites"},
+      {"page": 12, "sinhala": "සිංහල බෞද්ධ", "english": "Sinhala Buddhist culture"},
+      {"page": 13, "sinhala": "දෙමළ හින්දු", "english": "Tamil Hindu culture"},
+      {"page": 14, "sinhala": "මුස්ලිම් ඉස්ලාම්", "english": "Muslim Islamic culture"},
+      {"page": 15, "sinhala": "ක්‍රිස්තියානි", "english": "Christian culture"},
+      {"page": 16, "sinhala": "ශ්‍රී ලංකාවේ ආදිවාසීන්", "english": "Indigenous people of Sri Lanka"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "පැළෑටි හා ගස්වැල්",
+    "english": "Plants and trees",
+    "aliases": "pelati palati gas wel shaka mal",
+    "sheets": [
+      {"page": 17, "sinhala": "වසරේ කාලයකට පමණක් මල් පිපෙන ශාක", "english": "Seasonal flowers"},
+      {"page": 18, "sinhala": "කාල නියමයක් නැතිව පිපෙන මල්", "english": "Flowers without a fixed season"},
+      {"page": 19, "sinhala": "වද මලක කොටස්", "english": "Parts of a hibiscus flower"},
+      {"page": 20, "sinhala": "හැඩය අනුව ශාක පත්‍ර වර්ග", "english": "Leaf shapes"},
+      {"page": 21, "sinhala": "පලතුරු වර්ග", "english": "Fruits", "aliases": "palathuru"},
+      {"page": 22, "sinhala": "පලා වර්ග", "english": "Leafy greens"},
+      {"page": 23, "sinhala": "අල වර්ග", "english": "Tubers"},
+      {"page": 24, "sinhala": "ඖෂධීය ශාක", "english": "Medicinal plants"},
+      {"page": 25, "sinhala": "සවස හා රාත්‍රියේ පිපෙන මල්", "english": "Night-blooming flowers"},
+      {"page": 26, "sinhala": "මල් පැණි බීමට එන සතුන්", "english": "Animals that feed on nectar"},
+      {"page": 27, "sinhala": "ආහාරයට ගන්නා මල්", "english": "Edible flowers"},
+      {"page": 28, "sinhala": "ශාකවලින් සාදන දේ", "english": "Products made from plants"},
+      {"page": 29, "sinhala": "විවිධ ශාක වර්ග", "english": "Types of plants"},
+      {"page": 30, "sinhala": "තාල වර්ගයේ ශාක", "english": "Palms"},
+      {"page": 31, "sinhala": "පඳුරු වර්ග", "english": "Shrubs"},
+      {"page": 32, "sinhala": "ශාකයක කොටස්", "english": "Parts of a plant"},
+      {"page": 33, "sinhala": "ශාක පත්‍රයක කොටස්", "english": "Parts of a leaf"},
+      {"page": 34, "sinhala": "ඔත්තේ පෙති සංඛ්‍යාවක් ඇති මල්", "english": "Flowers with an odd number of petals"},
+      {"page": 35, "sinhala": "සතුන් ගොදුරු කර ගන්නා ශාක", "english": "Carnivorous plants"},
+      {"page": 36, "sinhala": "සුවඳ වැඩි මල්", "english": "Fragrant flowers"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "අප අවට සත්තු",
+    "english": "Animals around us",
+    "aliases": "apa awata saththu sathun",
+    "sheets": [
+      {"page": 37, "sinhala": "දිවා කාලයේ ගැවසෙන සතුන්", "english": "Diurnal animals"},
+      {"page": 38, "sinhala": "සවස හා රාත්‍රියේ ගැවසෙන සතුන්", "english": "Nocturnal animals"},
+      {"page": 39, "sinhala": "සතුන්ගේ විස්මිත නිර්මාණ", "english": "Animal constructions"},
+      {"page": 40, "sinhala": "ඒකදේශික පක්ෂීන්", "english": "Endemic birds"},
+      {"page": 41, "sinhala": "කෘමි සතුන්", "english": "Insects"},
+      {"page": 42, "sinhala": "නිවෙස් ආශ්‍රිතව ඇති කරන සතුන්", "english": "Domestic animals"},
+      {"page": 43, "sinhala": "කුඹුරුවල දක්නට ලැබෙන සතුන්", "english": "Animals in paddy fields"},
+      {"page": 44, "sinhala": "පොකුණුවල හා ජලාශවල සිටින සතුන්", "english": "Pond and reservoir animals"},
+      {"page": 45, "sinhala": "අං ඇති සතුන්", "english": "Animals with horns"},
+      {"page": 46, "sinhala": "පියාපත් ඇති සතුන්", "english": "Animals with wings"},
+      {"page": 47, "sinhala": "කුර ඇති සතුන්", "english": "Animals with hooves"},
+      {"page": 48, "sinhala": "ලෝම ඇති සතුන්", "english": "Animals with fur"},
+      {"page": 49, "sinhala": "පැන පැන යන සතුන්", "english": "Animals that hop"},
+      {"page": 50, "sinhala": "සමනලයාගේ ජීවන චක්‍රය", "english": "Butterfly life cycle"},
+      {"page": 51, "sinhala": "දිය ගොඩ දෙකෙහිම ජීවත් වන සතුන්", "english": "Animals that live on land and in water"},
+      {"page": 52, "sinhala": "පාද නොමැති සතුන්", "english": "Animals without legs"},
+      {"page": 53, "sinhala": "පාද හයක් ඇති සතුන්", "english": "Animals with six legs"},
+      {"page": 54, "sinhala": "ශාක භක්ෂක සතුන්", "english": "Herbivores"},
+      {"page": 55, "sinhala": "සතුන්ගේ ශරීර කොටස්", "english": "Animal body parts"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "අප පරිහරණය කරන දේ",
+    "english": "Things we use",
+    "aliases": "apa pariharanaya karana de upakarana",
+    "sheets": [
+      {"page": 56, "sinhala": "පෙදරේරු උපකරණ", "english": "Masonry tools"},
+      {"page": 57, "sinhala": "වඩු උපකරණ", "english": "Carpentry tools"},
+      {"page": 58, "sinhala": "පතල් උපකරණ", "english": "Mining tools"},
+      {"page": 59, "sinhala": "ධීවර උපකරණ", "english": "Fishing tools"},
+      {"page": 60, "sinhala": "කෘෂිකර්ම උපකරණ", "english": "Farming tools"},
+      {"page": 61, "sinhala": "විදුලි කාර්මික උපකරණ", "english": "Electrician tools"},
+      {"page": 62, "sinhala": "මෝටර් කාර්මික උපකරණ", "english": "Mechanic tools"},
+      {"page": 63, "sinhala": "කම්මල් උපකරණ", "english": "Blacksmith tools"},
+      {"page": 64, "sinhala": "ප්ලාස්ටික්වලින් සාදන උපකරණ", "english": "Plastic items"},
+      {"page": 65, "sinhala": "වීදුරුවලින් සාදන උපකරණ", "english": "Glass items"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "අපේ ආහාර",
+    "english": "Our food",
+    "aliases": "ape ahara apa kana bona de",
+    "sheets": [
+      {"page": 66, "sinhala": "ආහාර පිරමීඩය", "english": "Food pyramid"},
+      {"page": 67, "sinhala": "පෝෂ්‍යදායී ආහාර වේලක්", "english": "A nutritious meal"},
+      {"page": 68, "sinhala": "පලතුරු බීම", "english": "Fruit drinks"},
+      {"page": 69, "sinhala": "ශාක කොටස් තම්බා සකසන ඖෂධීය පාන", "english": "Herbal drinks"},
+      {"page": 70, "sinhala": "ගෙඩිවලින් ලබාගන්නා පාන", "english": "Drinks collected from fruit"},
+      {"page": 71, "sinhala": "ආහාර කල් තබා ගන්නා ක්‍රම", "english": "Food preservation"},
+      {"page": 72, "sinhala": "නරක් වූ ආහාර", "english": "Spoiled foods"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "ආරක්ෂාව හා පරිස්සම",
+    "english": "Safety",
+    "aliases": "arakshawa parissama",
+    "sheets": [
+      {"page": 73, "sinhala": "ස්වාභාවික අනතුරු", "english": "Natural hazards"},
+      {"page": 74, "sinhala": "මිනිස් ක්‍රියාකාරකම් නිසා සිදුවන අනතුරු", "english": "Human-caused hazards"},
+      {"page": 75, "sinhala": "අනාරක්ෂිත අවස්ථා", "english": "Unsafe situations"},
+      {"page": 76, "sinhala": "අනාරක්ෂිත ස්ථාන", "english": "Unsafe places"},
+      {"page": 77, "sinhala": "වෘත්තීන්ට අදාළ ඇඳුම් හා ආරක්ෂක උපකරණ", "english": "Workwear and safety equipment"},
+      {"page": 78, "sinhala": "පතල් කාර්මිකයන් හා පෑස්සුම්කරුවන්", "english": "Miners and welders"},
+      {"page": 79, "sinhala": "ගල් කඩන්නන් හා ලිපි බෙදන්නන්", "english": "Stone breakers and postal workers"},
+      {"page": 80, "sinhala": "හෙදියන් හා කම්මල්කරුවන්", "english": "Nurses and blacksmiths"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "ජලය",
+    "english": "Water",
+    "aliases": "jalaya wathura",
+    "sheets": [
+      {"page": 81, "sinhala": "නියඟය", "english": "Drought"},
+      {"page": 82, "sinhala": "ජලය දූෂණය වන ක්‍රම", "english": "Water pollution"},
+      {"page": 83, "sinhala": "ජල දූෂණය වැළැක්වීම", "english": "Preventing water pollution"},
+      {"page": 84, "sinhala": "ජලය ලැබෙන ක්‍රම", "english": "Sources of water"},
+      {"page": 85, "sinhala": "ජලයේ පාවෙන දේවල්", "english": "Things that float"},
+      {"page": 86, "sinhala": "ජලයේ ගිලෙන දේවල්", "english": "Things that sink"},
+      {"page": 87, "sinhala": "ජලයේ දියවන දේවල්", "english": "Things that dissolve"},
+      {"page": 88, "sinhala": "සතුන්ගේ ජීවන චක්‍ර", "english": "Animal life cycles"},
+      {"page": 89, "sinhala": "මදුරුවන් බෝ වන ස්ථාන", "english": "Mosquito breeding sites"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "ගමනාගමනය",
+    "english": "Transport",
+    "aliases": "gamanagamanaya gaman biman wahana",
+    "sheets": [
+      {"page": 90, "sinhala": "ආලෝක සංඥා", "english": "Traffic lights"},
+      {"page": 91, "sinhala": "අනතුරු ඇඟවීමේ සංඥා", "english": "Warning signs"},
+      {"page": 92, "sinhala": "විධාන සංඥා", "english": "Mandatory road signs"},
+      {"page": 93, "sinhala": "පොදු වාහන", "english": "Public transport"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "වැඩ පහසු කිරීමේ මං",
+    "english": "Making work easier",
+    "aliases": "wada pahasu upakarana",
+    "sheets": [
+      {"page": 94, "sinhala": "වැඩ පහසු කරන උපකරණ", "english": "Tools that make work easier"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "මිනිස් හැසිරීම",
+    "english": "Human behaviour",
+    "aliases": "minis hesireema",
+    "sheets": [
+      {"page": 95, "sinhala": "මිනිස් හැසිරීම", "english": "Human behaviour"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "පොළව හා අහස",
+    "english": "Earth and sky",
+    "aliases": "polawa ahasa",
+    "sheets": [
+      {"page": 96, "sinhala": "විවිධ බිම් වර්ග", "english": "Types of ground"},
+      {"page": 97, "sinhala": "ලුණු ලේවාය", "english": "Salt pans"},
+      {"page": 98, "sinhala": "පාංශු ජීවීන්", "english": "Soil organisms"},
+      {"page": 99, "sinhala": "සුළඟ ආධාරයෙන් ක්‍රියා කරන දේ", "english": "Things powered by wind"},
+      {"page": 100, "sinhala": "ශ්‍රී ලංකාවේ පළාත් සිතියම", "english": "Map of Sri Lankan provinces"},
+      {"page": 101, "sinhala": "ශ්‍රී ලංකාවේ දිස්ත්‍රික්ක සිතියම", "english": "Map of Sri Lankan districts"},
+      {"page": 102, "sinhala": "සුළඟින් ව්‍යාප්ත වන බීජ", "english": "Wind-dispersed seeds"},
+      {"page": 103, "sinhala": "ස්වාභාවික උපද්‍රව", "english": "Natural hazards"},
+      {"page": 104, "sinhala": "අහසේ දැකිය හැකි විස්මිත දේ", "english": "Sights in the sky"},
+      {"page": 105, "sinhala": "තරු රටා", "english": "Constellations"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "මිනිසා හා තොරතුරු",
+    "english": "People and information",
+    "aliases": "minisa thorathuru",
+    "sheets": [
+      {"page": 106, "sinhala": "අතීතයේ තොරතුරු හුවමාරුව", "english": "Historical communication"},
+      {"page": 107, "sinhala": "වර්තමානයේ තොරතුරු හුවමාරුව", "english": "Modern communication"},
+      {"page": 108, "sinhala": "මුහුණේ ඉරියව් මඟින් හැඟීම් දැක්වීම", "english": "Facial expressions"}
+    ]
+  },
+  {
+    "grade": 4,
+    "sinhala": "අපේ අතීත විත්ති",
+    "english": "Our heritage",
+    "aliases": "ape atheetha withthi aithihasika",
+    "sheets": [
+      {"page": 109, "sinhala": "ඓතිහාසික ස්ථාන", "english": "Historic places"},
+      {"page": 110, "sinhala": "පැරණි වැව්", "english": "Ancient reservoirs"},
+      {"page": 111, "sinhala": "ලංකාවේ මුල් තේ ගස හා මන්නාරමේ බඕබැබ් ගස", "english": "First tea plant and Mannar baobab"},
+      {"page": 112, "sinhala": "නාමල් උයන හා අම්බලම", "english": "Namal Uyana and ambalama"},
+      {"page": 113, "sinhala": "රටට කීර්තිය ගෙනදුන් චරිත", "english": "Notable Sri Lankans"},
+      {"page": 114, "sinhala": "ජන ක්‍රීඩා", "english": "Traditional games"},
+      {"page": 115, "sinhala": "කලා නිර්මාණ", "english": "Artwork"}
+    ]
+  }
+]

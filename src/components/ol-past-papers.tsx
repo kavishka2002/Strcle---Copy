@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedUi } from "@/components/app-language";
+
 import { ArrowUpRight, BookOpen, FileText, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { OlPaper, PaperExam } from "@/lib/ol-papers";
@@ -134,7 +136,7 @@ export function OlPastPapers() {
   };
 
   return (
-    <section className="ol-past-papers soft-card" aria-labelledby="ol-past-papers-title">
+    <LocalizedUi><section className="ol-past-papers soft-card" aria-labelledby="ol-past-papers-title">
       <header className="ol-past-papers-header">
         <div className="ol-past-papers-copy">
           <span className="ol-past-papers-icon" aria-hidden="true"><BookOpen size={19}/></span>
@@ -304,6 +306,6 @@ export function OlPastPapers() {
             : "Grade 5 Scholarship papers are available from 2017 to 2025."}
         </p>
       )}
-    </section>
+    </section></LocalizedUi>
   );
 }

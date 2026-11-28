@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedUi } from "@/components/app-language";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ExternalLink, FileText, History, Printer, Save, Search, Trash2 } from "lucide-react";
 import { AppToast } from "@/components/app-toast";
@@ -153,7 +155,7 @@ export function DocumentLibrary() {
     }
   };
 
-  return <div className="document-library">
+  return <LocalizedUi><div className="document-library">
     <section className="document-library-workspace">
       <div className="document-library-main">
         <div className="eyebrow">PAPERBLOOM · ලිපි සහ ලේඛන</div>
@@ -231,5 +233,5 @@ export function DocumentLibrary() {
     </section>
     {notice && <AppToast variant="success" message={notice} onClose={() => setNotice("")}/>}
     {error && <AppToast variant="error" message={error} onClose={() => setError("")}/>}
-  </div>;
+  </div></LocalizedUi>;
 }

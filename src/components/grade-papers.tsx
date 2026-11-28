@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedUi } from "@/components/app-language";
+
 import { ArrowUpRight, BookOpen, FileText, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { GradePaper } from "@/lib/grade-papers";
@@ -96,7 +98,7 @@ export function GradePapers() {
   };
 
   return (
-    <section className="ol-past-papers soft-card" aria-labelledby="grade-papers-title">
+    <LocalizedUi><section className="ol-past-papers soft-card" aria-labelledby="grade-papers-title">
       <header className="ol-past-papers-header">
         <div className="ol-past-papers-copy">
           <span className="ol-past-papers-icon" aria-hidden="true"><BookOpen size={19}/></span>
@@ -219,6 +221,6 @@ export function GradePapers() {
       <p className="ol-past-papers-note">
         Papers are downloaded from Google Drive when opened and are cached for offline use. One Grade 7 Drive PDF is incomplete and is disabled until the source file is repaired.
       </p>
-    </section>
+    </section></LocalizedUi>
   );
 }

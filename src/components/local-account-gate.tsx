@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { BookOpen, Download, Eye, EyeOff, Info, KeyRound, LogOut, Mail, Phone, RefreshCw, Search, ShieldCheck, Store, UserRound, Wifi, WifiOff, X } from "lucide-react";
-import { AppLanguageProvider, LanguageToggle, ThemeToggle, useAppLanguage } from "@/components/app-language";
+import { AppLanguageProvider, LanguageToggle, ThemeToggle, translateUiText, useAppLanguage } from "@/components/app-language";
 import { WelcomePopup, WhatsAppContact } from "@/components/bookshop-contact-widgets";
 import { TrialAccessBoundary, TrialNotice } from "@/components/trial-access";
 import {
@@ -47,8 +47,12 @@ const messages = {
     accountsBackup: "Exports include salted password hashes (never plaintext passwords). Treat the JSON file as sensitive."
   }
 } as const;
-function localizedAuthError(error: string, language: "si" | "en"): string {
-  if (language === "en") return error;
+const tamilMessages = Object.fromEntries(Object.entries(messages.en).map(([key, value]) =>
+  [key, translateUiText(value, "ta")]
+)) as Record<keyof typeof messages.en, string>;
+
+function localizedAuthError(error: string, language: "si" | "en" | "ta"): string {
+  if (language !== "si") return translateUiText(error, language);
   const translations: Record<string, string> = {
     "Username or password is incorrect.": "පරිශීලක නාමය හෝ මුරපදය නිවැරදි නැත.",
     "This account is inactive. Ask the administrator for help.": "මෙම ගිණුම අක්‍රියයි. පරිපාලකගෙන් සහාය ලබාගන්න.",
@@ -74,7 +78,7 @@ export function LocalAccountGate({ children }: { children: ReactNode }) {
 
 function GateContent({ children }: { children: ReactNode }) {
   const { language, setScope } = useAppLanguage();
-  const text = messages[language];
+  const text = language === "ta" ? tamilMessages : messages[language];
   const [ready, setReady] = useState(false);
   const [account, setAccount] = useState<LocalAccount | null>(null);
   const [pendingChange, setPendingChange] = useState<LocalAccount | null>(null);
@@ -256,7 +260,7 @@ function GateContent({ children }: { children: ReactNode }) {
 }
 
 function PasswordChangeRequired({ account, text, error, busy, onSubmit, onLanguageToggle }: {
-  account: LocalAccount; language: "si" | "en"; text: typeof messages.en | typeof messages.si; error: string; busy: boolean;
+  account: LocalAccount; language: "si" | "en" | "ta"; text: typeof tamilMessages; error: string; busy: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void; onLanguageToggle: ReactNode;
 }) {
   return <main className="auth-page"><section className="auth-card auth-change-card">
@@ -272,8 +276,8 @@ function PasswordChangeRequired({ account, text, error, busy, onSubmit, onLangua
   </section></main>;
 }
 
-function AccountManager({ language, onClose }: { language: "si" | "en"; onClose: () => void }) {
-  const text = messages[language];
+function AccountManager({ language, onClose }: { language: "si" | "en" | "ta"; onClose: () => void }) {
+  const text = language === "ta" ? tamilMessages : messages[language];
   const [accounts, setAccounts] = useState<PublicAccount[]>([]);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");

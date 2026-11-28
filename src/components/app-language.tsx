@@ -4,9 +4,11 @@ import React, {
   Children, cloneElement, createContext, isValidElement, useContext, useEffect, useMemo, useState,
   type ReactNode
 } from "react";
-import { Moon, Sun } from "lucide-react";
+import { ChevronDown, Languages, Moon, Sun } from "lucide-react";
 
-export type AppLanguage = "si" | "en";
+import { tamilUi } from "@/lib/tamil-ui";
+
+export type AppLanguage = "si" | "en" | "ta";
 export type AppTheme = "light" | "dark";
 
 const LANGUAGE_KEY = "little-paper-language";
@@ -15,6 +17,9 @@ const THEME_KEY = "little-paper-theme";
 const si: Record<string, string> = {
   Home: "මුල් පිටුව",
   Workspace: "වැඩබිම",
+  "Learning studio": "ඉගෙනුම් මැදිරිය",
+  "Kids Learning & Worksheet Maker": "ළමා ඉගෙනුම් සහ වැඩ පත්‍ර",
+  "Create notebook cover": "පොත් කවරයක් සාදන්න",
   "Your library": "ඔබගේ පුස්තකාලය",
   Production: "මුද්‍රණ කටයුතු",
   Preferences: "මනාප",
@@ -32,6 +37,17 @@ const si: Record<string, string> = {
   "Choose a light or dark workspace theme. Your choice is saved for this bookshop on this device.": "ආලෝක හෝ අඳුරු තේමාවක් තෝරන්න. තේරීම මෙම උපාංගයේ ඔබගේ පොත්හල සඳහා සුරැකේ.",
   Light: "ආලෝක",
   Dark: "අඳුරු",
+  "Design and print": "නිර්මාණය සහ මුද්‍රණය",
+  "Text fill": "අකුරු පාට",
+  "Fill style": "වර්ණ විලාසය",
+  Gradient: "වර්ණ මිශ්‍රණය",
+  "Start colour": "ආරම්භක පාට",
+  "End colour": "අවසාන පාට",
+  "Apply colour to all text": "සියලු අකුරුවලට මේ පාට යොදන්න",
+  "Create name stickers and notebook covers, or find the sheets you need for school.": "නම සහිත ස්ටිකර්, පොත් කවර සහ පාසලට අවශ්‍ය පත්‍ර එකම තැනකින් සකස් කරගන්න.",
+  "Quick access": "ඉක්මන් පිවිසුම්",
+  "Popular templates": "ජනප්‍රිය සැකිලි",
+  "Your designs will appear here.": "ඔබේ නිර්මාණ මෙහි පෙන්වනු ඇත.",
   "Your bookshop": "ඔබගේ පොත්හල",
   "Everything stays on this device": "සියල්ල මෙම උපාංගයේම සුරැකේ",
   "New design": "නව නිර්මාණය",
@@ -694,6 +710,11 @@ const sinhalaPatterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
 function translateText(value: string, language: AppLanguage): string {
   if (language === "en") return en[value] ?? value;
   const trimmed = value.trim();
+  if (language === "ta") {
+    const source = Object.hasOwn(en, trimmed) ? en[trimmed] : trimmed;
+    const translated = Object.hasOwn(tamilUi, trimmed) ? tamilUi[trimmed] : Object.hasOwn(tamilUi, source) ? tamilUi[source] : source;
+    return value.replace(trimmed, translated);
+  }
   const translated = si[trimmed];
   if (translated) return value.replace(trimmed, translated);
   for (const [pattern, format] of sinhalaPatterns) {
@@ -715,11 +736,14 @@ function localizedNode(node: ReactNode, language: AppLanguage): ReactNode {
 
   const element = node as React.ReactElement<Record<string, unknown>>;
   const className = typeof element.props.className === "string" ? element.props.className : "";
-  if (/(?:^|\s)(?:print-only|print-sheet|print-sticker|custom-print-page|sticker-canvas|preview-sticker|cv-print-root)(?:\s|$)/.test(className)) return node;
+  if (/(?:^|\s)(?:print-only|print-sheet|print-sticker|custom-print-page|sticker-canvas|preview-sticker|cv-print-root|kids-worksheet-page|document-paper|a4-notice-paper|hodiya-print-root)(?:\s|$)/.test(className)) return node;
   const props: Record<string, unknown> = { ...element.props };
   for (const attribute of ["placeholder", "title", "aria-label", "aria-description"]) {
     const value = props[attribute];
     if (typeof value === "string") props[attribute] = translateText(value, language);
+  }
+  if (element.type === "option" && props.value === undefined && typeof props.children === "string") {
+    props.value = props.children;
   }
   const children = "children" in props ? localizedNode(props.children as ReactNode, language) : undefined;
   return cloneElement(element, props, children);
@@ -728,26 +752,27 @@ function localizedNode(node: ReactNode, language: AppLanguage): ReactNode {
 const LanguageContext = createContext<{
   language: AppLanguage;
   theme: AppTheme;
-  toggle: () => void;
+  selectLanguage: (language: AppLanguage) => void;
   toggleTheme: () => void;
   setScope: (scope: string) => void;
 }>({
   language: "si",
-  theme: "light",
-  toggle: () => undefined,
+  theme: "dark",
+  selectLanguage: () => undefined,
   toggleTheme: () => undefined,
   setScope: () => undefined
 });
 
 export function AppLanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<AppLanguage>("si");
-  const [theme, setTheme] = useState<AppTheme>("light");
+  const [theme, setTheme] = useState<AppTheme>("dark");
   const [scope, setScope] = useState("global");
   useEffect(() => {
     try {
       const scoped = localStorage.getItem(`${LANGUAGE_KEY}:${scope}`);
-      const stored = scoped ?? (scope === "global" ? localStorage.getItem(LANGUAGE_KEY) : "si");
-      window.setTimeout(() => setLanguage(stored === "en" ? "en" : "si"), 0);
+      const stored = scoped === "ta" || scoped === "en" || scoped === "si" ? scoped : localStorage.getItem(LANGUAGE_KEY);
+      const timer = window.setTimeout(() => setLanguage(stored === "en" || stored === "ta" ? stored : "si"), 0);
+      return () => window.clearTimeout(timer);
     } catch (error) {
       console.error("Could not read the saved application language.", error);
     }
@@ -757,7 +782,7 @@ export function AppLanguageProvider({ children }: { children: ReactNode }) {
     try {
       const stored = localStorage.getItem(`${THEME_KEY}:${scope}`) ??
         (scope === "global" ? null : localStorage.getItem(`${THEME_KEY}:global`));
-      window.setTimeout(() => setTheme(stored === "dark" ? "dark" : "light"), 0);
+      window.setTimeout(() => setTheme(stored === "light" ? "light" : "dark"), 0);
     } catch (error) {
       console.error("Could not read the saved application theme.", error);
     }
@@ -766,6 +791,10 @@ export function AppLanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const value = useMemo(() => ({
     language,
@@ -781,8 +810,7 @@ export function AppLanguageProvider({ children }: { children: ReactNode }) {
         setTheme(next);
       }
     },
-    toggle: () => {
-      const next = language === "si" ? "en" : "si";
+    selectLanguage: (next: AppLanguage) => {
       try {
         localStorage.setItem(`${LANGUAGE_KEY}:${scope}`, next);
         if (scope === "global") localStorage.setItem(LANGUAGE_KEY, next);
@@ -801,21 +829,27 @@ export function useAppLanguage() {
 }
 
 export function LanguageToggle() {
-  const { language, toggle } = useAppLanguage();
-  return <button type="button" className="language-toggle" data-trial-allow aria-label={language === "si" ? "Switch to English" : "සිංහලට මාරු වන්න"} onClick={toggle}>
-    <span>සි</span>
-    <span>{language === "si" ? "සිංහල" : "English"}</span>
-  </button>;
+  const { language, selectLanguage } = useAppLanguage();
+  const label = language === "si" ? "භාෂාව" : translateUiText("Language", language);
+  return <label className="language-select" data-trial-allow>
+    <Languages size={16} aria-hidden="true"/>
+    <select value={language} aria-label={label} onChange={event => selectLanguage(event.target.value as AppLanguage)}>
+      <option value="si" lang="si">සිංහල</option>
+      <option value="en" lang="en">English</option>
+      <option value="ta" lang="ta">தமிழ்</option>
+    </select>
+    <ChevronDown size={13} aria-hidden="true"/>
+  </label>;
 }
 
 export function ThemeToggle() {
   const { language, theme, toggleTheme } = useAppLanguage();
   const nextMode = theme === "dark"
-    ? (language === "si" ? "ආලෝක තේමාවට මාරු වන්න" : "Switch to light mode")
-    : (language === "si" ? "අඳුරු තේමාවට මාරු වන්න" : "Switch to dark mode");
+    ? (language === "si" ? "ආලෝක තේමාවට මාරු වන්න" : translateUiText("Switch to light mode", language))
+    : (language === "si" ? "අඳුරු තේමාවට මාරු වන්න" : translateUiText("Switch to dark mode", language));
   return <button type="button" className="theme-toggle" data-trial-allow aria-label={nextMode} title={nextMode} onClick={toggleTheme}>
     {theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>}
-    <span>{theme === "dark" ? (language === "si" ? "අඳුරු" : "Dark") : (language === "si" ? "ආලෝක" : "Light")}</span>
+    <span>{theme === "dark" ? (language === "si" ? "අඳුරු" : translateUiText("Dark", language)) : (language === "si" ? "ආලෝක" : translateUiText("Light", language))}</span>
   </button>;
 }
 

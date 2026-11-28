@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { starterTemplates } from "../data/templates";
 import { createDesign, createSubjectDesign, templateFromDesign } from "./design";
+import { createPrintSticker } from "./printing";
+import { stickerFill, stickerTextPaint } from "./sticker-paint";
 import type { StickerTemplate } from "../types";
 
 const template: StickerTemplate = {
@@ -10,6 +12,20 @@ const template: StickerTemplate = {
 };
 
 describe("createDesign", () => {
+  it("carries gradients through saved templates and subject print copies", () => {
+    const values = { name: "Amaya", grade: "4", school: "", subject: "Maths" };
+    const original = createDesign(values.name, values, { ...template, backgroundGradientEnd: "#abcfff" }, "English");
+    const name = original.texts.find(field => field.field === "name")!;
+    name.gradientEnd = "#5233c0";
+    const saved = templateFromDesign(original, "Gradient");
+    const printed = createPrintSticker(createDesign(values.name, values, saved, "English"), "Science");
+    expect(stickerFill(printed.background, printed.backgroundGradientEnd)).toBe("linear-gradient(105deg, #ffffff, #abcfff)");
+    expect(stickerTextPaint(printed.texts.find(field => field.field === "name")!)).toMatchObject({
+      backgroundImage: "linear-gradient(105deg, #333333, #5233c0)",
+      backgroundClip: "text"
+    });
+    expect(stickerFill("#ffffff")).toBe("#ffffff");
+  });
   it("preserves mixed Sinhala and English exactly and hides empty optional fields", () => {
     const name = "අමායා Perera";
     const design = createDesign(name, { name, grade: "", subject: "", school: "" }, template, "Sinhala + English");

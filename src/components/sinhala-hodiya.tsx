@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedUi } from "@/components/app-language";
+
 import { useState } from "react";
 import { Printer, RotateCcw } from "lucide-react";
 import {
@@ -232,7 +234,7 @@ export function SinhalaHodiya() {
     }
   };
 
-  return <main className="sinhala-hodiya-page">
+  return <LocalizedUi><main className="sinhala-hodiya-page">
     <div className="sinhala-hodiya-screen">
       <header className="hodiya-page-header">
         <div><span className="eyebrow">LEARN · PRACTISE · PRINT</span><h1 className="page-title">සිංහල හෝඩිය <span className="text-base font-medium text-slate-400">· Sinhala Hodiya</span></h1><p className="mt-2 text-sm text-slate-500">Explore Sinhala letters and create a clear A4 learning worksheet for children.</p></div>
@@ -313,5 +315,5 @@ export function SinhalaHodiya() {
         </div>
       </section>))}
     </div>
-  </main>;
+  </main></LocalizedUi>;
 }

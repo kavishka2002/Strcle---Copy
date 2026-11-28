@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedUi } from "@/components/app-language";
+
 import {
   ArrowLeft, Copy, FileText, Printer, RotateCcw, Save, Search
 } from "lucide-react";
@@ -435,12 +437,12 @@ export function A4NoticeLibrary({
     </div>;
   };
 
-  return <div className="a4-notice-library" data-trial-allow>
+  return <LocalizedUi><div className="a4-notice-library" data-trial-allow>
     <div className="no-print">
       {message && <AppToast key={`notice-success-${message}`} variant="success" message={message} onClose={() => setMessage("")}/>}
       {error && <AppToast key={`notice-error-${error}`} variant="error" message={error} onClose={() => setError("")}/>}
       {draft ? renderEditor() : showSaved ? renderSaved() : renderLibrary()}
     </div>
     {draft && currentTemplate && <div className="a4-notice-print-host"><NoticePaper template={currentTemplate} draft={draft} print imageUrl={selectedPhotoUrl}/></div>}
-  </div>;
+  </div></LocalizedUi>;
 }

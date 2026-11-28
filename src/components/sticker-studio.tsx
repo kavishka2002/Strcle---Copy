@@ -5,9 +5,10 @@ import {
   FileText, FileUser, Flower2, FolderHeart, Heart, Home, ImagePlus, Layers, LayoutGrid, Menu, Minus, Palette, Shapes,
   Plus, Printer, RotateCcw, Save, Search, Settings, Sparkles, Trash2, Upload, WandSparkles, X
 } from "lucide-react";
-import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createStarterAsset, englishBookSubjectOptions, starterArtwork, starterTemplates, subjectPresets } from "@/data/templates";
+import { photoStickerAssets, photoStickerTemplates } from "@/data/photo-sticker-templates";
+import { stickerFill, stickerTextPaint } from "@/lib/sticker-paint";
 import { newDesignTemplateIds, newDesignTemplates } from "@/data/new-templates";
 import { customArtworkAssets, customArtworkTemplateIds, customArtworkTemplates } from "@/data/custom-art-templates";
 import { printableLabelGroupById, printableLabelGroups, printableLabelModeById, printableLabelTemplateIds, printableLabelTemplates, type PrintableLabelGroup } from "@/data/printable-label-templates";
@@ -52,7 +53,8 @@ const navGroups: Array<{ label: string; items: Array<{ title: Section; icon: typ
 const categories: AssetCategory[] = ["Cartoon", "Flowers", "Animals", "Nature", "School", "Sports", "Space", "Custom"];
 const colors = ["#000000", "#34465e", "#397b68", "#c88a3d", "#754fa1", "#428e73", "#356dba"];
 const uid = () => crypto.randomUUID();
-const allNewTemplateIds = new Set([...newDesignTemplateIds, ...customArtworkTemplateIds, ...printableLabelTemplateIds, CUSTOM_SIZE_TEMPLATE_ID]);
+const allNewTemplateIds = new Set([...photoStickerTemplates.map(template => template.id), ...newDesignTemplateIds, ...customArtworkTemplateIds, ...printableLabelTemplateIds, CUSTOM_SIZE_TEMPLATE_ID]);
+const photoShowcaseUrls = Object.fromEntries(photoStickerAssets.map(asset => [asset.id, `/custom-art/${asset.file}`]));
 const formatMeasurement = (millimeters: number, unit: MeasurementUnit) =>
   Number(millimetersToMeasurement(millimeters, unit).toFixed(3)).toString();
 const formatMillimeters = (millimeters: number) => Number(millimeters.toFixed(2)).toString();
@@ -156,7 +158,7 @@ async function loadStarterAssets(existingAssets: ImageAsset[]): Promise<ImageAss
     existingIds.add(CUSTOM_SIZE_ARTWORK_ID);
   }
 
-  for (const artwork of customArtworkAssets) {
+  for (const artwork of [...customArtworkAssets, ...photoStickerAssets]) {
     if (existingIds.has(artwork.id)) continue;
     const response = await fetch(`/${artwork.folder ?? "custom-art"}/${artwork.file}`);
     if (!response.ok) throw new Error(`Could not load supplied illustration "${artwork.name}".`);
@@ -251,7 +253,7 @@ export function StickerStudio() {
         favourite: storedTemplateById.get(template.id)?.favourite ?? template.favourite
       }));
       const starterTemplateIds = new Set(starterTemplates.map(template => template.id));
-      const seededNewTemplates = newDesignTemplates.map(template => ({
+      const seededNewTemplates = [...photoStickerTemplates, ...newDesignTemplates].map(template => ({
         ...template,
         favourite: storedTemplateById.get(template.id)?.favourite ?? template.favourite
       }));
@@ -317,7 +319,8 @@ export function StickerStudio() {
   }, []);
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(`little-paper-language:${getActiveTenantId()}`);
+      const tenantId = getActiveTenantId();
+      const stored = localStorage.getItem(`little-paper-design-language:${tenantId}`) ?? localStorage.getItem(`little-paper-language:${tenantId}`);
       if (stored === "English" || stored === "Sinhala" || stored === "Sinhala + English") setLanguage(stored);
       const storedTypingMode = localStorage.getItem(`little-paper-typing-mode:${getActiveTenantId()}`);
       if (storedTypingMode === "English" || storedTypingMode === "Sinhala Keyboard" || storedTypingMode === "Singlish to Sinhala") {
@@ -331,7 +334,7 @@ export function StickerStudio() {
   }, []);
   useEffect(() => {
     if (!preferencesLoaded.current) return;
-    try { localStorage.setItem(`little-paper-language:${getActiveTenantId()}`, language); }
+    try { localStorage.setItem(`little-paper-design-language:${getActiveTenantId()}`, language); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not save the language preference."); }
   }, [language]);
   useEffect(() => {
@@ -906,6 +909,7 @@ export function StickerStudio() {
       widthMm: hasCustomDimensions ? design.widthMm : template.widthMm,
       heightMm: hasCustomDimensions ? design.heightMm : template.heightMm,
       background: template.background,
+      backgroundGradientEnd: template.backgroundGradientEnd,
       backgroundAssetId: template.backgroundAssetId,
       decoration: template.decoration,
       borderColor: template.borderColor, borderStyle: template.borderStyle, radius: template.radius,
@@ -1158,35 +1162,61 @@ export function StickerStudio() {
   };
 
   function Dashboard() {
-    return <div className="space-y-8">
-      <div className="hero-panel relative overflow-hidden rounded-[28px] p-8 md:p-10">
-        <div className="relative z-10 max-w-[510px]">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/75 px-3 py-1.5 text-xs font-semibold text-[#8d5960]"><Sparkles size={14}/> PAPERBLOOM · STATIONERY &amp; CREATIVE STUDIO</div>
-          <h1 className="text-3xl font-bold leading-tight tracking-[-0.04em] md:text-[38px]">පුංචි නමක්,<br/><span className="text-[#397b68]">ලස්සන මතකයක්! 🌈</span></h1>
-          <p className="mt-3 max-w-md text-sm leading-6 text-[#756b70]">ඔබේ දරුවාගේ නමින්ම හැඩවුණු වර්ණවත් ලේබල් සහ ස්ටිකර්. ආදරයෙන් නිර්මාණය කර, මුද්‍රණයට සූදානම් කළ පුංචි ලස්සනක්!</p>
-          <p className="mt-3 max-w-md text-xs font-semibold leading-5 text-[#397b68]">PaperBloom | ඔබේ සිතුවිලිවලට ලස්සන හැඩයක්. 🌸</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button className="primary-button" data-trial-allow onClick={() => { setKind("sticker"); changeSection("Create sticker"); }}><Sparkles size={16}/> Create new sticker <ArrowRight size={15}/></button>
-            <button className="secondary-button" data-trial-allow onClick={() => { setKind("cover"); setSelectedTemplateId("cover-rose-garden"); changeSection("Create sticker"); }}><BookOpen size={16}/> Create notebook cover</button>
+    const favourites = templates.filter(template => template.favourite);
+    const availableTemplates = templates.length ? templates : photoStickerTemplates;
+    const featuredTemplates = (favourites.length ? favourites : availableTemplates.filter(template => template.kind === "sticker")).slice(0, 4);
+    const showcaseTemplates = photoStickerTemplates.filter(template =>
+      template.id === "photo-sticker-web-city" || template.id === "photo-sticker-sunset-fairy"
+    );
+    const shortcuts = [
+      ["Picture Colouring Library", ImagePlus],
+      ["Kids Learning & Worksheet Maker", BookOpen],
+      ["PNG assets", FileImage],
+      ["Saved designs", FolderHeart]
+    ] as const;
+    return <div className="studio-dashboard">
+      <section className="studio-hero">
+        <div className="studio-hero-copy">
+          <h1>Design and print</h1>
+          <p>Create name stickers and notebook covers, or find the sheets you need for school.</p>
+          <div className="studio-hero-actions">
+            <button className="primary-button" data-trial-allow onClick={() => { setKind("sticker"); changeSection("Create sticker"); }}>
+              <Sparkles size={18}/> Create new sticker
+            </button>
+            <button className="secondary-button" data-trial-allow onClick={() => { setKind("cover"); setSelectedTemplateId("cover-rose-garden"); changeSection("Create sticker"); }}>
+              <BookOpen size={18}/> Create notebook cover
+            </button>
           </div>
         </div>
-        <div className="hero-art" aria-hidden="true"><div className="hero-sun">✿</div><div className="hero-sticker"><span>✦</span><Image className="hero-sticker-logo" src="/bookshop-icon.svg" width={30} height={30} unoptimized alt=""/><b>PaperBloom</b><small>STATIONERY · CREATIVE</small></div><div className="hero-star">✷</div><div className="hero-pencil">✎</div></div>
-      </div>
-      <div className="grid gap-7 xl:grid-cols-[1fr_300px]">
-        <section>
-          <div className="mb-4 flex items-end justify-between"><div><h2 className="text-lg font-bold tracking-tight">Pick a happy starting point</h2><p className="mt-1 text-xs text-slate-500">A favourite style, ready to make your own.</p></div><button className="text-xs font-semibold text-[#397b68] hover:underline" onClick={() => changeSection("Templates")}>All templates <ArrowRight size={13} className="ml-1 inline"/></button></div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{templates.filter(t => t.favourite).slice(0, 4).map(t => <TemplateCard key={t.id} template={t} assetUrls={assetUrls} onChoose={() => { setKind(t.kind); setSelectedTemplateId(t.id); changeSection("Create sticker"); }}/>)}</div>
-          <div className="mb-4 mt-8 flex items-end justify-between"><div><h2 className="text-lg font-bold tracking-tight">Recently loved</h2><p className="mt-1 text-xs text-slate-500">Pick up where you left off.</p></div><button className="text-xs font-semibold text-[#397b68] hover:underline" onClick={() => changeSection("Recent designs")}>See recent <ArrowRight size={13} className="ml-1 inline"/></button></div>
-          {sortedRecent.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{sortedRecent.slice(0, 3).map(item => <DesignCard key={item.id} item={item} assetUrls={assetUrls} onOpen={() => void openDesign(item)}/>)}</div> : <div className="empty-strip">Your designs will show up here as you make them. <span>Ready when you are ✨</span></div>}
-        </section>
-        <aside className="space-y-4">
-          <div className="soft-card p-5"><div className="mb-3 flex items-center justify-between"><h3 className="font-bold">Your little toolkit</h3><span className="rounded-lg bg-[#f6e9df] p-2 text-[#bd7960]"><Flower2 size={17}/></span></div>
-            <button className="tool-link" onClick={() => changeSection("PNG assets")}><span className="tool-icon bg-[#e9f5ed] text-[#549572]"><ImagePlus size={17}/></span><span><b>PNG illustration library</b><small>Add your own artwork</small></span><ArrowRight size={14}/></button>
-            <button className="tool-link" onClick={() => changeSection("Saved designs")}><span className="tool-icon bg-[#fff1e1] text-[#c78a42]"><FolderHeart size={17}/></span><span><b>Saved designs</b><small>{designs.length} on this device</small></span><ArrowRight size={14}/></button>
-          </div>
-          <div className="tip-card"><span className="tip-bulb">✦</span><div><b>A little print tip</b><p>Choose “Actual size” in your print dialog so every sticker comes out just right.</p><button onClick={() => changeSection("A4 print studio")}>See print guide <ArrowRight size={13}/></button></div></div>
-        </aside>
-      </div>
+        <div className="studio-hero-art" aria-hidden="true">
+          {showcaseTemplates.map(template => <div className="studio-hero-sample" key={template.id}>
+            <StickerPreview design={previewForTemplate(template)} assetUrls={photoShowcaseUrls}/>
+          </div>)}
+        </div>
+      </section>
+      <section className="studio-quick">
+        <h2>Quick access</h2>
+        <div className="studio-shortcuts">
+          {shortcuts.map(([title, Icon]) => <button type="button" key={title} data-trial-allow onClick={() => changeSection(title)}>
+            <span className="studio-shortcut-icon"><Icon size={19} aria-hidden="true"/></span><span>{title}</span>
+          </button>)}
+        </div>
+      </section>
+      <section>
+        <div className="studio-section-heading">
+          <h2>Popular templates</h2>
+          <button type="button" className="secondary-button" data-trial-allow onClick={() => changeSection("Templates")}>All templates</button>
+        </div>
+        <div className="studio-template-grid">{featuredTemplates.map(t => <TemplateCard key={t.id} template={t} assetUrls={templates.length ? assetUrls : photoShowcaseUrls} onChoose={() => { setKind(t.kind); setSelectedTemplateId(t.id); changeSection("Create sticker"); }}/>)}</div>
+      </section>
+      <section>
+        <div className="studio-section-heading">
+          <h2>Recent designs</h2>
+          <button type="button" className="secondary-button" data-trial-allow onClick={() => changeSection("Recent designs")}>See recent</button>
+        </div>
+        {sortedRecent.length ? <div className="studio-template-grid">{sortedRecent.slice(0, 4).map(item => <DesignCard key={item.id} item={item} assetUrls={assetUrls} onOpen={() => void openDesign(item)}/>)}</div>
+          : <div className="empty-strip">Your designs will appear here.</div>}
+      </section>
     </div>;
   }
 
@@ -1238,7 +1268,7 @@ export function StickerStudio() {
       {section === "Templates" ? <div>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <button className={`filter-chip ${templateCollection === "existing" ? "selected" : ""}`} onClick={() => setTemplateCollection("existing")}>Existing templates</button>
-          <button className={`filter-chip ${templateCollection === "new" ? "selected" : ""}`} onClick={() => { setTemplateCollection("new"); setKind("sticker"); }}>New Designs · {newDesignTemplates.length + customArtworkTemplates.length + printableLabelTemplates.length + 1}</button>
+          <button className={`filter-chip ${templateCollection === "new" ? "selected" : ""}`} onClick={() => { setTemplateCollection("new"); setKind("sticker"); }}>New Designs · {allNewTemplateIds.size}</button>
           <span className="mx-1 h-5 w-px bg-[#eae6e0]"/>
           <button className={`filter-chip ${kind === "sticker" ? "selected" : ""}`} onClick={() => setKind("sticker")}>Name stickers</button>
           <button className={`filter-chip ${kind === "cover" ? "selected" : ""}`} onClick={() => { setTemplateCollection("existing"); setKind("cover"); }}>Notebook covers</button>
@@ -1356,7 +1386,7 @@ export function StickerStudio() {
         <div className="soft-card sticker-preview-column p-4 md:p-7">
           <div className="mb-4 flex items-center justify-between"><span className="eyebrow">LIVE PREVIEW · {design.widthMm} × {design.heightMm} MM</span><span className="text-[11px] text-slate-400">Click text to select · drag to move</span></div>
           {editorSubjects.length > 1 && <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Choose subject card preview"><span className="mr-1 text-xs font-semibold text-slate-500">Preview card</span>{editorSubjects.map(subject => <button type="button" key={subject} aria-pressed={activePreviewSubject === subject} className={`subject-pill ${activePreviewSubject === subject ? "chosen" : ""}`} onClick={() => setPreviewSubject(subject)}>{subject}</button>)}</div>}
-          <div className="editor-stage"><div className="sticker-canvas relative overflow-hidden" ref={canvasRef} onPointerMove={moveDrag} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} style={{ width: "min(100%, 620px)", aspectRatio: `${design.widthMm}/${design.heightMm}`, background: design.background, border: `${design.borderWidth}px ${design.borderStyle} ${design.borderColor}`, borderRadius: stickerCornerRadius(design), boxShadow: "0 8px 25px #29344a1a", touchAction: "none", containerType: "inline-size" }}>
+          <div className="editor-stage"><div className="sticker-canvas relative overflow-hidden" ref={canvasRef} onPointerMove={moveDrag} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} style={{ width: "min(100%, 620px)", aspectRatio: `${design.widthMm}/${design.heightMm}`, background: stickerFill(design.background, design.backgroundGradientEnd), border: `${design.borderWidth}px ${design.borderStyle} ${design.borderColor}`, borderRadius: stickerCornerRadius(design), boxShadow: "0 8px 25px #29344a1a", touchAction: "none", containerType: "inline-size" }}>
             {design.backgroundAssetId && assetUrls[design.backgroundAssetId] && <img src={assetUrls[design.backgroundAssetId]} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover"/>}
             {design.innerBorder && <div className="pointer-events-none absolute inset-[5px] rounded-[inherit]" style={{ border: `1px solid ${design.borderColor}88` }}/>}
             {design.showCutline && <div className="pointer-events-none absolute -inset-1 rounded-[inherit]" style={{ border: "1px dashed #888"}}/>}
@@ -1364,7 +1394,7 @@ export function StickerStudio() {
             {design.images.map(image => { const asset = assets.find(a => a.id === image.assetId); return asset && assetUrls[asset.id] ? <img key={image.id} src={assetUrls[asset.id]} alt={asset.name} draggable={false} onPointerDown={e => startDrag(e, image.id, "image", image.x, image.y)} className="absolute z-10 cursor-move object-contain" style={{ left: `${image.x}%`, top: `${image.y}%`, width: `${image.width}%`, transform: `translate(-50%,-50%) rotate(${image.rotation}deg)` }}/> : null; })}
             {editorPreviewDesign.texts.filter(t => t.visible && t.text).map(t => {
               const fit = getFittedFontSize(t, design.widthMm, design.heightMm);
-              return <div key={t.id} lang={containsSinhala(t.text) ? "si" : "en"} onClick={() => setSelectedText(t.id)} onPointerDown={e => startDrag(e, t.id, "text", t.x, t.y)} className={`absolute z-20 flex cursor-move select-none break-words px-1 ${selectedText === t.id || selectedText === t.field ? "outline outline-1 outline-dashed outline-[#397b68]/70" : ""}`} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, color: t.color, fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontWeight: resolvedFontWeight(t), textAlign: t.align, justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", alignItems: "center", whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw` }}>{getDisplayText(t)}</div>;
+              return <div key={t.id} lang={containsSinhala(t.text) ? "si" : "en"} onClick={() => setSelectedText(t.id)} onPointerDown={e => startDrag(e, t.id, "text", t.x, t.y)} className={`absolute z-20 flex cursor-move select-none break-words px-1 ${selectedText === t.id || selectedText === t.field ? "outline outline-1 outline-dashed outline-[#397b68]/70" : ""}`} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontWeight: resolvedFontWeight(t), textAlign: t.align, justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", alignItems: "center", whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw` }}>{getDisplayText(t)}</div>;
             })}
             {!design.texts.some(t => t.visible && t.text) && <div className="absolute inset-0 grid place-items-center text-sm text-slate-400">Your text will appear here</div>}
           </div></div>
@@ -1392,7 +1422,11 @@ export function StickerStudio() {
                 <div><div className="mb-2 flex justify-between"><span className="field-label">Font size</span><input type="number" min="5" max="60" value={text.fontSize} className="tiny-number" onChange={e => updateText(text.id, { fontSize: Math.max(5, Math.min(60, Number(e.target.value))) })}/></div><input type="range" min="5" max="60" value={text.fontSize} className="w-full accent-[#397b68]" onChange={e => updateText(text.id, { fontSize: Number(e.target.value) })}/><p className="mt-1 text-[10px] text-slate-400">Text automatically wraps and scales to fit its box. The A4 output uses the same fitted size.</p>{fittedText && !fittedText.fits && <p className="mt-1 text-[10px] font-semibold text-amber-700">This text is too long for its current box, even at the smallest readable size. Increase the box or move/shorten the text.</p>}{fittedText && fittedText.fontSize < 8 && <p className="mt-1 text-[10px] font-semibold text-amber-700">This text is being reduced below 8px to fit. Give it more space or shorten it for a clearer print.</p>}</div>
                 <div className="grid grid-cols-2 gap-3"><label className="field-label">Line spacing<input className="text-input mt-2" type="number" min="0.8" max="2" step="0.1" value={text.lineHeight} onChange={e => updateText(text.id, { lineHeight: Math.max(0.8, Math.min(2, Number(e.target.value))) })}/></label><label className="field-label">Letter spacing px<input className="text-input mt-2" type="number" min="-2" max="8" step="0.5" value={text.letterSpacing} onChange={e => updateText(text.id, { letterSpacing: Math.max(-2, Math.min(8, Number(e.target.value))) })}/></label></div>
                 <label className="field-label block">Wrap long text<input type="checkbox" className="ml-2 align-middle accent-[#397b68]" checked={text.wrap !== false} onChange={e => updateText(text.id, { wrap: e.target.checked })}/></label>
-                <div><span className="field-label">Text colour</span><div className="mt-2 flex gap-2">{colors.map(c => <button key={c} title={c} onClick={() => updateText(text.id, { color: c })} className={`color-dot ${text.color === c ? "selected" : ""}`} style={{ background: c }}/>)}</div><input aria-label="Custom text colour" type="color" className="mt-2 h-8 w-10 cursor-pointer rounded border-0 bg-transparent" value={text.color} onChange={e => updateText(text.id, { color: e.target.value })}/></div>
+                <div><span className="field-label">Text colour</span><div className="mt-2 flex gap-2">{colors.map(c => <button key={c} title={c} onClick={() => updateText(text.id, { color: c })} className={`color-dot ${text.color === c ? "selected" : ""}`} style={{ background: c }}/>)}</div><StickerFillControl label="Text fill" color={text.color} end={text.gradientEnd}
+                  onChange={(color, gradientEnd) => updateText(text.id, { color, gradientEnd })}/>
+                  <button type="button" className="small-action mt-2" onClick={() => patchDesign({
+                    texts: design.texts.map(field => ({ ...field, color: text.color, gradientEnd: text.gradientEnd }))
+                  })}>Apply colour to all text</button></div>
                 <div className="grid grid-cols-2 gap-3"><label className="field-label">Weight<select className="text-input mt-2" value={resolvedFontWeight(text)} onChange={e => { const fontWeight = Number(e.target.value) as 400 | 500 | 600 | 700; updateText(text.id, { fontWeight, bold: fontWeight >= 600 }); }}><option value={400}>Normal</option><option value={500}>Medium weight</option><option value={600}>Semibold</option><option value={700}>Bold</option></select></label><label className="field-label">Alignment<select className="text-input mt-2" value={text.align} onChange={e => updateText(text.id, { align: e.target.value as TextElement["align"] })}><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label></div>
                 <div className="grid grid-cols-2 gap-3"><label className="field-label">Box width (%)<input className="text-input mt-2" type="number" min="10" max="95" value={text.width} onChange={e => updateText(text.id, { width: Math.max(10, Math.min(95, Number(e.target.value))) })}/></label><label className="field-label">Box height (%)<input className="text-input mt-2" type="number" min="5" max="80" value={text.height ?? 20} onChange={e => updateText(text.id, { height: Math.max(5, Math.min(80, Number(e.target.value))) })}/></label></div>
                 <div className="grid grid-cols-2 gap-3"><label className="field-label">Rotation °<input className="text-input mt-2" type="number" min="-45" max="45" value={text.rotation} onChange={e => updateText(text.id, { rotation: Number(e.target.value) })}/></label><label className="field-label">Position X<input className="text-input mt-2" type="number" min="0" max="100" value={Math.round(text.x)} onChange={e => updateText(text.id, { x: Number(e.target.value) })}/></label></div>
@@ -1401,7 +1435,8 @@ export function StickerStudio() {
             </div>
           </div>
           <div className="soft-card overflow-hidden"><div className="panel-heading"><span className="panel-icon orange"><Palette size={16}/></span><div><b>Border & paper</b><small>Finishing touches all around</small></div></div><div className="space-y-4 p-4">
-            <label className="field-label block">Background<input type="color" className="ml-3 h-8 w-12 align-middle" value={design.background} onChange={e => patchDesign({ background: e.target.value })}/></label>
+            <StickerFillControl label="Background" color={design.background} end={design.backgroundGradientEnd}
+              onChange={(background, backgroundGradientEnd) => patchDesign({ background, backgroundGradientEnd })}/>
             {design.backgroundAssetId && <div className="flex items-center justify-between rounded-lg bg-[#f8f5f0] p-2 text-[10px]"><span>Background image: {assets.find(asset => asset.id === design.backgroundAssetId)?.name ?? "missing asset"}</span><button className="font-semibold text-[#d45a70]" onClick={() => patchDesign({ backgroundAssetId: undefined })}>Remove</button></div>}
             <label className="field-label block">Border colour<input type="color" className="ml-3 h-8 w-12 align-middle" value={design.borderColor} onChange={e => patchDesign({ borderColor: e.target.value })}/></label>
             <div><label className="field-label">Border thickness · {design.borderWidth} mm</label><input className="mt-2 w-full accent-[#397b68]" type="range" min="0.4" max="4" step="0.2" value={design.borderWidth} onChange={e => patchDesign({ borderWidth: Number(e.target.value) })}/></div>
@@ -1420,7 +1455,7 @@ export function StickerStudio() {
             </>}
             {customDimensionUnit && (design.widthMm < 35 || design.heightMm < 20 || design.texts.filter(item => item.visible && item.text.trim()).length > 5) && <p className="rounded-lg bg-amber-50 p-2 text-[10px] font-medium text-amber-800">This size or field count may make text hard to read. Check the text fit warnings and consider increasing the sticker dimensions.</p>}
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs"><label><input type="checkbox" checked={design.innerBorder} onChange={e => patchDesign({ innerBorder: e.target.checked })}/> Inner border</label><label><input type="checkbox" checked={design.showCutline} onChange={e => patchDesign({ showCutline: e.target.checked })}/> Cutting outline</label></div>
-            <button className="w-full rounded-xl border border-[#eee5de] py-2 text-xs font-semibold hover:bg-[#fff8f2]" onClick={() => patchDesign({ background: "#ffffff", borderColor: "#000000", borderWidth: 1.4, borderStyle: "solid", radius: 0, innerBorder: false, showCutline: false })}>Reset border</button>
+            <button className="w-full rounded-xl border border-[#eee5de] py-2 text-xs font-semibold hover:bg-[#fff8f2]" onClick={() => patchDesign({ background: "#ffffff", backgroundGradientEnd: undefined, borderColor: "#000000", borderWidth: 1.4, borderStyle: "solid", radius: 0, innerBorder: false, showCutline: false })}>Reset border</button>
           </div></div>
           {design.images.length > 0 && <div className="soft-card p-4"><b className="text-sm">Illustrations</b>{design.images.map(i => <div key={i.id} className="mt-3 flex flex-wrap items-center gap-2 text-xs"><select aria-label="Replace image" className="max-w-36 rounded-lg border border-[#eee9e2] p-1.5" value={i.assetId} onChange={e => updateImage(i.id, { assetId: e.target.value })}>{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.name}</option>)}</select><input aria-label="Image size" type="range" min="5" max="50" value={i.width} onChange={e => updateImage(i.id, { width: Number(e.target.value) })}/><button title="Rotate image" onClick={() => updateImage(i.id, { rotation: i.rotation + 15 })}><RotateCcw size={14}/></button><button title="Duplicate image" onClick={() => patchDesign({ images: [...design.images, { ...i, id: uid(), x: Math.min(95, i.x + 5), y: Math.min(95, i.y + 5) }] })}><Copy size={14}/></button><button title="Move image forward" onClick={() => { const images = [...design.images]; const index = images.findIndex(image => image.id === i.id); if (index < images.length - 1) [images[index], images[index + 1]] = [images[index + 1], images[index]]; patchDesign({ images }); }}>↑</button><button title="Move image backward" onClick={() => { const images = [...design.images]; const index = images.findIndex(image => image.id === i.id); if (index > 0) [images[index], images[index - 1]] = [images[index - 1], images[index]]; patchDesign({ images }); }}>↓</button><button title="Remove image" onClick={() => patchDesign({ images: design.images.filter(img => img.id !== i.id) })}><Trash2 size={14}/></button></div>)}</div>}
           <button className="primary-button w-full justify-center" disabled={design.customDimensionUnit !== undefined && !isSupportedCustomSize(measurementToMillimeters(Number(designWidthInput), design.customDimensionUnit), measurementToMillimeters(Number(designHeightInput), design.customDimensionUnit))} onClick={() => { setPrintPage(0); changeSection("A4 print studio"); }}><Printer size={15}/> Preview A4 print sheet</button>
@@ -1546,15 +1581,15 @@ export function StickerStudio() {
   }
 
   return <LocalizedUi><div className="studio-shell">
-    <aside className={`sidebar no-print ${isMobileNavOpen ? "mobile-open" : ""}`}><div className="brand"><div className="brand-mark"><img src="/bookshop-icon.svg" alt=""/></div><div><b>PaperBloom</b><small>CREATIVE STUDIO</small></div><button className="mobile-close" data-trial-allow onClick={() => setMobileNavOpen(false)}><X size={18}/></button></div>
+    <aside className={`sidebar no-print ${isMobileNavOpen ? "mobile-open" : ""}`}><div className="brand"><div className="brand-mark"><img src="/bookshop-icon.svg" alt=""/></div><div><b>PaperBloom</b><small>CREATIVE STUDIO</small></div><button className="mobile-close" aria-label="Close navigation" data-trial-allow onClick={() => setMobileNavOpen(false)}><X size={18}/></button></div>
       <nav className="sidebar-nav" aria-label="Main navigation">{navGroups.map(group => <div className="nav-group" key={group.label}><div className="sidebar-label">{group.label}</div>{group.items.map(({ title, icon: Icon }) => {
         const papersRequireFullAccess = title === "Past Paper Finder" || title === "Grade 6–9 Papers";
         return <button key={title} {...(papersRequireFullAccess && isTrial ? { "data-paid-feature": true, title: "Full access required" } : { "data-trial-allow": true })} className={`nav-item ${section === title ? "active" : ""}`} aria-current={section === title ? "page" : undefined} onClick={() => changeSection(title)}><Icon size={17} strokeWidth={1.8}/><span>{title}</span>{title === "Recent designs" && sortedRecent.length > 0 && <small>{sortedRecent.length}</small>}</button>;
       })}</div>)}</nav>
-      <div className="sidebar-bottom"><div className="offline-badge"><span/> Works offline on this device</div><div className="profile-card"><div className="profile-avatar"><img src="/bookshop-icon.svg" alt="" aria-hidden="true"/></div><div><b>PaperBloom</b><small>CREATIVE STUDIO</small></div><Settings size={15}/></div><div className="version">PaperBloom Studio · 1.0</div></div>
+      <div className="sidebar-bottom"><div className="offline-badge"><span/> Works offline on this device</div></div>
     </aside>
     {isMobileNavOpen && <button aria-label="Close menu" data-trial-allow className="mobile-overlay" onClick={() => setMobileNavOpen(false)}/>}
-    <main className="main-column"><header className="topbar no-print"><div className="flex min-w-0 items-center gap-3"><button className="secondary-button !px-3 !py-2" aria-label="Back to previous section" disabled={section === "Home" && sectionHistory.length === 0} onClick={goBack}><ArrowLeft size={14}/>Back</button><button className="menu-button" data-trial-allow aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={19}/></button><div className="breadcrumb truncate">Your bookshop <span>/</span> <b>{section}</b></div></div><div className="flex items-center gap-3"><span className="saved-indicator"><span/> Everything stays on this device</span><ThemeToggle/><LanguageToggle/><button className="top-new" data-trial-allow onClick={() => { setDesign(null); setGeneratedBatch([]); changeSection("Create sticker"); }}><Plus size={15}/> New design</button></div></header>
+    <main className="main-column"><header className="topbar no-print"><div className="flex min-w-0 items-center gap-3"><button className="secondary-button !px-3 !py-2" aria-label="Back to previous section" disabled={section === "Home" && sectionHistory.length === 0} onClick={goBack}><ArrowLeft size={14}/>Back</button><button className="menu-button" data-trial-allow aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={19}/></button><div className="breadcrumb truncate">Your bookshop <span>/</span> <b>{section}</b></div></div><div className="flex items-center gap-3"><ThemeToggle/><LanguageToggle/><button className="top-new" aria-label="New design" data-trial-allow onClick={() => { setDesign(null); setGeneratedBatch([]); changeSection("Create sticker"); }}><Plus size={17}/><span>New design</span></button></div></header>
       <div className="main-content" data-trial-allow={isTrial && section === "Create sticker" ? "" : undefined}>{isTrial && section === "Create sticker" && <p className="mb-4 rounded-xl border border-[#e5dced] bg-[#fbf9ff] px-4 py-3 text-xs leading-5 text-[#66558b]">Free trial: create and preview name stickers. Printing and both paper sections require full access.</p>}{content()}<DesktopUpdateManager showSettings={section === "Settings"} showPrompt={false}/></div>
       <div className="app-toast-stack no-print">
         {error && <AppToast key={`error-${error}`} variant="error" message={error} onClose={() => setError("")}/>}
@@ -1586,11 +1621,11 @@ function PrintSheet({
   const pageWidth = orientation === "portrait" ? 210 : 297;
   const pageHeight = orientation === "portrait" ? 297 : 210;
   return <div className={`print-sheet print-grid ${orientation === "landscape" ? "paper-landscape" : ""} ${pageIndex === selectedPage ? "print-current" : "print-hidden"} ${pageIndex === Math.ceil(stickerSubjects.length / perPage) - 1 ? "print-last" : ""}`} style={{ "--page-margin": `${margin}mm`, width: `${pageWidth}mm`, height: `${pageHeight}mm`, gridTemplateColumns: `repeat(${pageColumns}, ${design.widthMm}mm)`, gridTemplateRows: `repeat(${pageRows}, ${design.heightMm}mm)`, columnGap: `${gapX}mm`, rowGap: `${gapY}mm`, padding: `${margin}mm`, justifyContent: count < perPage ? "center" : "start", alignContent: count < perPage ? "center" : "start" } as React.CSSProperties}>
-    {design.backgroundAssetId && assetUrls[design.backgroundAssetId] && <img src={assetUrls[design.backgroundAssetId]} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}/>}
     {Array.from({ length: count }, (_, index) => {
       const subject = stickerSubjects[pageIndex * perPage + index] ?? "";
       const stickerDesign = createPrintSticker(design, subject);
-      return <div className="print-sticker" key={index} style={{ width: `${design.widthMm}mm`, height: `${design.heightMm}mm`, border: `${design.borderWidth}mm ${design.borderStyle} ${design.borderColor}`, outline: design.showCutline ? "0.25mm dashed #888" : "none", outlineOffset: design.showCutline ? "0.6mm" : "0", borderRadius: printCornerRadius(design), background: design.background, position: "relative", boxSizing: "border-box" }}>
+      return <div className="print-sticker" key={index} style={{ width: `${design.widthMm}mm`, height: `${design.heightMm}mm`, border: `${design.borderWidth}mm ${design.borderStyle} ${design.borderColor}`, outline: design.showCutline ? "0.25mm dashed #888" : "none", outlineOffset: design.showCutline ? "0.6mm" : "0", borderRadius: printCornerRadius(design), background: stickerFill(design.background, design.backgroundGradientEnd), position: "relative", boxSizing: "border-box" }}>
+      {design.backgroundAssetId && assetUrls[design.backgroundAssetId] && <img src={assetUrls[design.backgroundAssetId]} alt="" style={{ position: "absolute", borderRadius: "inherit", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}/>}
       {design.innerBorder && <span style={{ position: "absolute", inset: "1.2mm", border: `0.25mm solid ${design.borderColor}88`, borderRadius: printCornerRadius(design), pointerEvents: "none" }}/>}
       <StickerDecoration variant={design.decoration} accent={design.texts.find(text => text.field === "name")?.color ?? design.borderColor} secondary={design.texts.find(text => text.field === "grade")?.color ?? design.borderColor}/>
       {design.images.map(image => {
@@ -1599,7 +1634,7 @@ function PrintSheet({
       })}
       {stickerDesign.texts.filter(text => text.visible && text.text).map(text => {
         const fit = getFittedFontSize(text, design.widthMm, design.heightMm);
-        return <span key={text.id} lang={containsSinhala(text.text) ? "si" : "en"} style={{ position: "absolute", left: `${text.x}%`, top: `${text.y}%`, width: `${text.width}%`, height: `${design.heightMm * (text.height ?? 20) / 100}mm`, display: "flex", alignItems: "center", justifyContent: text.align === "left" ? "flex-start" : text.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${text.rotation}deg)`, color: text.color, fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646}mm`, fontWeight: resolvedFontWeight(text), textAlign: text.align, whiteSpace: text.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: text.lineHeight, letterSpacing: `${text.letterSpacing * 0.2646}mm` }}>{getDisplayText(text)}</span>;
+        return <span key={text.id} lang={containsSinhala(text.text) ? "si" : "en"} style={{ position: "absolute", left: `${text.x}%`, top: `${text.y}%`, width: `${text.width}%`, height: `${design.heightMm * (text.height ?? 20) / 100}mm`, display: "flex", alignItems: "center", justifyContent: text.align === "left" ? "flex-start" : text.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${text.rotation}deg)`, ...stickerTextPaint(text), fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646}mm`, fontWeight: resolvedFontWeight(text), textAlign: text.align, whiteSpace: text.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: text.lineHeight, letterSpacing: `${text.letterSpacing * 0.2646}mm` }}>{getDisplayText(text)}</span>;
       })}
     </div>;
     })}
@@ -1613,13 +1648,13 @@ function previewForTemplate(template: StickerTemplate): StickerDesign {
 function StickerPreview({ design, assetUrls, fitWithinStage = false }: { design: StickerDesign; assetUrls: Record<string, string>; fitWithinStage?: boolean }) {
   const previewScale = Math.min(220 / design.widthMm, 180 / design.heightMm);
   const stageSize = fitWithinStage ? { width: `${design.widthMm * previewScale}px`, height: `${design.heightMm * previewScale}px`, flex: "none" } : {};
-  return <div className="preview-sticker" style={{ ...stageSize, aspectRatio: `${design.widthMm}/${design.heightMm}`, background: design.background, border: `${Math.max(1, design.borderWidth)}px ${design.borderStyle} ${design.borderColor}`, borderRadius: stickerCornerRadius(design), containerType: "inline-size" }}>
+  return <div className="preview-sticker" style={{ ...stageSize, aspectRatio: `${design.widthMm}/${design.heightMm}`, background: stickerFill(design.background, design.backgroundGradientEnd), border: `${Math.max(1, design.borderWidth)}px ${design.borderStyle} ${design.borderColor}`, borderRadius: stickerCornerRadius(design), containerType: "inline-size" }}>
     {design.backgroundAssetId && assetUrls[design.backgroundAssetId] && <img src={assetUrls[design.backgroundAssetId]} alt="" className="absolute inset-0 h-full w-full object-cover"/>}
     <StickerDecoration variant={design.decoration} accent={design.texts.find(text => text.field === "name")?.color ?? design.borderColor} secondary={design.texts.find(text => text.field === "grade")?.color ?? design.borderColor}/>
     {design.images.map(img => assetUrls[img.assetId] && <img key={img.id} src={assetUrls[img.assetId]} alt="" style={{ position: "absolute", left: `${img.x}%`, top: `${img.y}%`, width: `${img.width}%`, transform: `translate(-50%,-50%) rotate(${img.rotation}deg)` }}/>)}
     {design.texts.filter(t => t.visible && t.text).map(t => {
       const fit = getFittedFontSize(t, design.widthMm, design.heightMm);
-      return <span key={t.id} lang={containsSinhala(t.text) ? "si" : "en"} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, display: "flex", alignItems: "center", justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, color: t.color, fontWeight: resolvedFontWeight(t), textAlign: t.align, whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw`, fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily) }}>{getDisplayText(t)}</span>;
+      return <span key={t.id} lang={containsSinhala(t.text) ? "si" : "en"} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, display: "flex", alignItems: "center", justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontWeight: resolvedFontWeight(t), textAlign: t.align, whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw`, fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily) }}>{getDisplayText(t)}</span>;
     })}
   </div>;
 }
@@ -1637,4 +1672,27 @@ function TemplateCard({ template, assetUrls, onChoose, compact = false, selected
 
 function DesignCard({ item, assetUrls, onOpen }: { item: StickerDesign; assetUrls: Record<string, string>; onOpen: () => void }) {
   return <button className="soft-card design-card text-left" onClick={onOpen}><div className="design-card-preview"><StickerPreview design={item} assetUrls={assetUrls}/></div><div className="p-3"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-slate-400">{new Date(item.updatedAt).toLocaleDateString()}</small></div></button>;
+}
+
+
+function StickerFillControl({ label, color, end, onChange }: {
+  label: string;
+  color: string;
+  end?: string;
+  onChange: (color: string, end?: string) => void;
+}) {
+  return <fieldset className="sticker-fill-control">
+    <legend className="field-label">{label}</legend>
+    <label className="field-label">Fill style
+      <select className="text-input mt-1" value={end ? "gradient" : "solid"} onChange={event =>
+        onChange(color, event.target.value === "gradient" ? "#9bc5ff" : undefined)}>
+        <option value="solid">Solid</option>
+        <option value="gradient">Gradient</option>
+      </select>
+    </label>
+    <div className="sticker-fill-colors">
+      <label className="field-label">{end ? "Start colour" : "Colour"}<input type="color" value={color} onChange={event => onChange(event.target.value, end)}/></label>
+      {end && <label className="field-label">End colour<input type="color" value={end} onChange={event => onChange(color, event.target.value)}/></label>}
+    </div>
+  </fieldset>;
 }

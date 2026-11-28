@@ -39,11 +39,11 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: { icon: "/bookshop-icon.svg", apple: "/bookshop-icon.svg" }
 };
-export const viewport: Viewport = { themeColor: "#214d3d" };
+export const viewport: Viewport = { themeColor: "#081427" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <body><ServiceWorkerRegistration/>{children}</body>
     </html>
   );

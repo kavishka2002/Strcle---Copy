@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedUi } from "@/components/app-language";
+
 import {
   ArrowDown, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Download, FileText, Flower2,
   GraduationCap, Grid2X2, Heart, Lightbulb, ListChecks, Palette, Pencil, Printer,
@@ -348,7 +350,7 @@ export function WorksheetMaker() {
 
   const fontOptions = [...englishFonts.map(font => font.family), ...sinhalaFonts.map(font => font.family)];
 
-  return <section className="kids-maker">
+  return <LocalizedUi><section className="kids-maker">
     <div className="kids-hero">
       <div className="kids-hero-copy">
         <div className="kids-eyebrow"><Sparkles size={14}/> PAPERBLOOM LEARNING STUDIO</div>
@@ -493,5 +495,5 @@ export function WorksheetMaker() {
         return batchPages.map((page, index) => <WorksheetPage key={`${printDraft.id}-${page.answerSheet ? "answers" : "worksheet"}-${index}`} draft={printDraft} exercises={page.items} pageNumber={page.pageNumber} answerSheet={page.answerSheet}/>);
       })}
     </div>}
-  </section>;
+  </section></LocalizedUi>;
 }

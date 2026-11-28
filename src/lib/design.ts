@@ -38,7 +38,7 @@ export function createDesign(
     labelMode: template.labelMode ?? "full",
     ...(template.customDimensionUnit ? { customDimensionUnit: template.customDimensionUnit } : {}),
     ...(template.customStyleTemplateId ? { customStyleTemplateId: template.customStyleTemplateId } : {}),
-    background: template.background, backgroundAssetId: template.backgroundAssetId, decoration: template.decoration, borderColor: template.borderColor, borderWidth: template.borderWidth ?? 1.4,
+    background: template.background, backgroundGradientEnd: template.backgroundGradientEnd, backgroundAssetId: template.backgroundAssetId, decoration: template.decoration, borderColor: template.borderColor, borderWidth: template.borderWidth ?? 1.4,
     borderStyle: template.borderStyle, radius: template.radius, innerBorder: template.innerBorder ?? false, showCutline: template.showCutline ?? false,
     texts: [...texts, ...customTexts], images: template.images?.map(image => ({ ...image, id: crypto.randomUUID() })) ?? [], favourite: false, createdAt: now, updatedAt: now, lastUsedAt: now
   };
@@ -81,7 +81,7 @@ export function templateFromDesign(design: StickerDesign, name: string): Sticker
     id: crypto.randomUUID(), name, kind: design.kind, widthMm: design.widthMm, heightMm: design.heightMm,
     ...(design.customDimensionUnit ? { customDimensionUnit: design.customDimensionUnit } : {}),
     ...(design.customStyleTemplateId ? { customStyleTemplateId: design.customStyleTemplateId } : {}),
-    background: design.background, backgroundAssetId: design.backgroundAssetId, borderColor: design.borderColor, accent: design.texts[0]?.color ?? "#35465d",
+    background: design.background, backgroundGradientEnd: design.backgroundGradientEnd, backgroundAssetId: design.backgroundAssetId, borderColor: design.borderColor, accent: design.texts[0]?.color ?? "#35465d",
     borderStyle: design.borderStyle, radius: design.radius, borderWidth: design.borderWidth, innerBorder: design.innerBorder,
     showCutline: design.showCutline, layout: design.layout ?? "centered", decoration: design.decoration ?? "✦", labelMode: design.labelMode,
     texts: design.texts.map(text => ({ ...text, text: "" })),

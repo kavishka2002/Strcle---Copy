@@ -48,8 +48,8 @@ function AppDialog({ dialog, onClose }: { dialog: DialogSpec; onClose: (result: 
   const { language } = useAppLanguage();
   const title = translateUiText(dialog.title, language);
   const message = translateUiText(dialog.message, language);
-  const cancel = language === "si" ? "අවලංගු කරන්න" : "Cancel";
-  const confirm = language === "si" ? (dialog.mode === "prompt" ? "සුරකින්න" : "තහවුරු කරන්න") : (dialog.mode === "prompt" ? "Save" : "Confirm");
+  const cancel = language === "si" ? "අවලංගු කරන්න" : translateUiText("Cancel", language);
+  const confirm = language === "si" ? (dialog.mode === "prompt" ? "සුරකින්න" : "තහවුරු කරන්න") : translateUiText(dialog.mode === "prompt" ? "Save" : "Confirm", language);
 
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -75,7 +75,7 @@ function AppDialog({ dialog, onClose }: { dialog: DialogSpec; onClose: (result: 
       }
     }}>
       <div className="app-dialog-icon"><AlertTriangle size={21}/></div>
-      <button className="app-dialog-x" type="button" aria-label={language === "si" ? "වසන්න" : "Close"} onClick={() => onClose(null)}><X size={17}/></button>
+      <button className="app-dialog-x" type="button" aria-label={language === "si" ? "වසන්න" : translateUiText("Close", language)} onClick={() => onClose(null)}><X size={17}/></button>
       <h2 id="app-dialog-title">{title}</h2>
       <p id="app-dialog-message">{message}</p>
       {dialog.mode === "prompt" && <input aria-label={title} className="text-input mt-4" value={value} onChange={event => setValue(event.target.value)} onKeyDown={event => { if (event.key === "Enter") onClose(value); }}/>}

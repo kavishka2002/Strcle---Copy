@@ -33,6 +33,7 @@ export interface TextElement {
   height?: number;
   wrap?: boolean;
   color: string;
+  gradientEnd?: string;
   bold: boolean;
   align: "left" | "center" | "right";
   x: number;
@@ -70,6 +71,7 @@ export interface StickerDesign {
   customDimensionUnit?: MeasurementUnit;
   customStyleTemplateId?: string;
   background: string;
+  backgroundGradientEnd?: string;
   backgroundAssetId?: string;
   decoration?: string;
   borderColor: string;
@@ -104,6 +106,7 @@ export interface StickerTemplate {
   customStyleTemplateId?: string;
   labelMode?: "full" | "name" | "subject";
   background: string;
+  backgroundGradientEnd?: string;
   backgroundAssetId?: string;
   borderColor: string;
   accent: string;

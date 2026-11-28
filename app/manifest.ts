@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "PaperBloom stationery, printable designs, and creative templates.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f5f7f5",
-    theme_color: "#214d3d",
+    background_color: "#081427",
+    theme_color: "#081427",
     icons: [{ src: "/bookshop-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }]
   };
 }
