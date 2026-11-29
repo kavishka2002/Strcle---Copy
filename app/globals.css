@@ -583,7 +583,6 @@ textarea.cv-input { min-height: 78px; resize: vertical; line-height: 1.55; }
 .document-print-root { container-type: inline-size; overflow: auto; border-top: 1px solid #efedf4; background: #f4f3f8; padding: 15px; }
 .document-paper { display: flex; container-type: inline-size; width: min(100%,210mm,49.5vh); aspect-ratio: 210 / 297; flex-direction: column; margin: 0 auto; overflow: hidden; background: white; padding: 9.5238%; box-shadow: 0 4px 22px rgb(39 38 57 / 12%); color: #171717; font-family: "Noto Sans Sinhala","Inter",sans-serif; }
 .document-paper-content { min-height: 0; flex: 1; margin: 0; overflow: hidden; color: inherit; font: inherit; font-size: clamp(6px,1.85cqw,11pt); line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
-.document-paper-footer { margin-top: auto; border-top: 1px solid #dedede; padding-top: 1.4286%; color: #777; font-size: clamp(4.5px,1.05cqw,8pt); line-height: 1.5; }
 .document-empty-state { display: grid; min-height: 240px; align-content: center; justify-items: center; padding: 28px; text-align: center; }
 .document-empty-state p { max-width: 280px; }
 .official-directory { display: grid; gap: 10px; padding: 14px; }
@@ -627,7 +626,6 @@ textarea.cv-input { min-height: 78px; resize: vertical; line-height: 1.55; }
   html.document-print-mode .document-print-root { display: block !important; position: static !important; overflow: visible !important; width: 210mm !important; margin: 0 !important; padding: 0 !important; background: white !important; }
   html.document-print-mode .document-paper { display: block !important; width: 210mm !important; height: auto !important; min-height: 297mm !important; aspect-ratio: auto !important; margin: 0 !important; overflow: visible !important; padding: 20mm !important; box-shadow: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html.document-print-mode .document-paper-content { min-height: auto !important; overflow: visible !important; font-family: "Noto Sans Sinhala","Inter",sans-serif !important; font-size: 11pt !important; line-height: 1.9 !important; }
-  html.document-print-mode .document-paper-footer { margin-top: 16mm !important; padding-top: 3mm !important; font-size: 8pt !important; }
 }
 
 .coloring-sheet-print-root { display: none; }

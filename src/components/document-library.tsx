@@ -224,7 +224,6 @@ export function DocumentLibrary() {
               <div className="document-print-root" aria-label="A4 document print preview">
                 <div className="document-paper" lang="si">
                   <pre className="document-paper-content">{documentContent}</pre>
-                  <footer className="document-paper-footer">PaperBloom ලිපි සහ ලේඛන පුස්තකාලය · සකස් කළ ලේඛනයකි, නිල සහතිකයක් නොවේ</footer>
                 </div>
               </div>
             </>}
