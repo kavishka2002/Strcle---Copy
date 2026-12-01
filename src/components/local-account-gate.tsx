@@ -232,7 +232,7 @@ function GateContent({ children }: { children: ReactNode }) {
     </div>}
   </main>;
 
-  return <TrialAccessBoundary enabled={Boolean(account.isTrial)}><div className="auth-app-shell">
+  return <TrialAccessBoundary enabled={Boolean(account.isTrial)} editable><div className="auth-app-shell">
     <div className="auth-session-bar no-print"><div className="auth-session-brand"><div className="auth-session-icon"><Image src="/bookshop-icon.svg" width={29} height={29} alt="" aria-hidden="true"/></div><span>PaperBloom</span></div><div className="auth-session-info"><span className="auth-session-shop">{account.bookshopName}</span><span className="auth-session-user">{account.username}</span>{account.role === "admin" && <button className="auth-manage-link" data-trial-allow onClick={() => setShowManager(true)}><ShieldCheck size={15}/>{text.manager}</button>}<button className="auth-logout" data-trial-allow onClick={logout}><LogOut size={15}/>{text.logout}</button></div></div>
     {account.isTrial && <TrialNotice/>}
     <div className="auth-app-content">{showManager && account.role === "admin" ? <AccountManager language={language} onClose={() => setShowManager(false)}/> : children}</div>
