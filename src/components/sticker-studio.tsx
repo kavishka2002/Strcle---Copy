@@ -309,7 +309,7 @@ export function StickerStudio() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load local studio data.");
     }
-  }, []);
+  }, [setError]);
 
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
@@ -510,7 +510,7 @@ export function StickerStudio() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save this design.");
     }
-  }, []);
+  }, [setError, setMessage]);
 
   const patchDesign = (patch: Partial<StickerDesign>) => {
     if (!design) return;
