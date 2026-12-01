@@ -17,11 +17,11 @@ export const P321_WORKSPACE_ID = "admin-p321";
 export const provisionedAccountSeeds: ProvisionedAccountSeed[] = [
   {
     id: P321_WORKSPACE_ID,
-    username: "P321",
+    username: "BC76",
     shopName: "Little Paper Bookshop",
     ownerContact: "",
-    passwordHash: "iwbRXrlnVVAAKGuhtOvj2ArW736A62jZooTr3Y9MaTM=",
-    salt: "i0BGr6kR/6/wbXAYMynwGA==",
+    passwordHash: "SnY9j6juaYKRx09arklDx3rhEIGWqBsqM6QyXVXCTQc=",
+    salt: "WIvfsXpvT3CQkcStd2xyNg==",
     active: true,
     createdAt: 1792755911000,
     role: "admin",

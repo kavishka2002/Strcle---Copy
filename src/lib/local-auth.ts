@@ -1,10 +1,9 @@
-import { provisionedAccountSeeds } from "../data/local-account-seeds";
+import { P321_WORKSPACE_ID, provisionedAccountSeeds } from "../data/local-account-seeds";
 
 const AUTH_DB = "little-paper-local-accounts";
 const AUTH_VERSION = 1;
 const PBKDF2_ITERATIONS = 310_000;
-const DEMO_USERNAME = "P321";
-const DEMO_PASSWORD = "1234";
+const LEGACY_ADMIN_USERNAME = "p321";
 const DEMO_BOOKSHOP_NAME = "PaperBloom";
 const LEGACY_DEMO_BOOKSHOP_NAME = "Little Paper Demo Bookshop";
 
@@ -91,7 +90,6 @@ export function validateUsername(username: string): string {
 }
 
 export async function initializeLocalAccounts(): Promise<void> {
-  const current = await request<LocalAccount[]>("accounts", "readonly", store => store.getAll());
   const seeds = provisionedAccountSeeds.map(seed => {
     if (!seed || typeof seed.id !== "string" || typeof seed.username !== "string" ||
         typeof seed.shopName !== "string" || typeof seed.ownerContact !== "string" ||
@@ -130,13 +128,6 @@ export async function initializeLocalAccounts(): Promise<void> {
   if (seeds.filter(seed => seed.role === "admin").length > 1) {
     throw new Error("Only one source-provisioned administrator account is allowed.");
   }
-  const hasSeedAdmin = seeds.some(seed => seed.role === "admin");
-  const password = current.length === 0 && !hasSeedAdmin ? await createPasswordRecord(DEMO_PASSWORD) : undefined;
-  const admin: LocalAccount | undefined = password ? {
-    id: crypto.randomUUID(), username: DEMO_USERNAME, normalizedUsername: normalize(DEMO_USERNAME),
-    bookshopName: DEMO_BOOKSHOP_NAME, ownerContact: "", role: "admin", active: true,
-    mustChangePassword: true, ...password, createdAt: Date.now(), failedAttempts: 0, lockedUntil: 0
-  } : undefined;
   const database = await openAuthDb();
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction("accounts", "readwrite");
@@ -152,30 +143,21 @@ export async function initializeLocalAccounts(): Promise<void> {
             accounts[accounts.indexOf(account)] = updated;
           }
         }
-        if (accounts.length === 0) {
-          if (hasSeedAdmin) {
-            const seededAdmin = seeds.find(seed => seed.role === "admin");
-            if (seededAdmin) {
-              store.add(seededAdmin);
-              accounts.push(seededAdmin);
-            }
-          } else if (admin) {
-            store.add(admin);
-            accounts.push(admin);
-          }
-        }
         for (const seed of seeds) {
+          const isLegacyAdmin = (account: LocalAccount) =>
+            seed.id === P321_WORKSPACE_ID && account.role === "admin" && account.normalizedUsername === LEGACY_ADMIN_USERNAME;
           const existing = accounts.find(account => account.id === seed.id) ??
-            accounts.find(account => account.normalizedUsername === seed.normalizedUsername && account.role === "admin" && seed.role === "admin");
+            accounts.find(account => isLegacyAdmin(account) ||
+              (account.normalizedUsername === seed.normalizedUsername && account.role === "admin" && seed.role === "admin"));
           if (existing) {
             if (existing.role !== seed.role ||
-                (existing.id === seed.id && existing.normalizedUsername !== seed.normalizedUsername)) {
+                (existing.normalizedUsername !== seed.normalizedUsername && !isLegacyAdmin(existing))) {
               throw new Error(`Source-provisioned account ID ${seed.id} is already in use.`);
             }
             if (accounts.some(account => account.id !== existing.id && account.normalizedUsername === seed.normalizedUsername)) {
               throw new Error(`Source-provisioned username ${seed.username} is already in use.`);
             }
-            const updated = { ...existing };
+            const updated = { ...existing, username: seed.username, normalizedUsername: seed.normalizedUsername };
             if (existing.provisionedPasswordHash !== seed.passwordHash) {
               updated.mustChangePassword = seed.mustChangePassword;
               updated.salt = seed.salt;
@@ -188,8 +170,7 @@ export async function initializeLocalAccounts(): Promise<void> {
             accounts[accounts.indexOf(existing)] = updated;
             continue;
           }
-          if (accounts.some(account => account.normalizedUsername === seed.normalizedUsername) ||
-              (admin?.normalizedUsername === seed.normalizedUsername && accounts.length === 0)) {
+          if (accounts.some(account => account.normalizedUsername === seed.normalizedUsername)) {
             throw new Error(`Source-provisioned username ${seed.username} is already in use.`);
           }
           store.add(seed);
