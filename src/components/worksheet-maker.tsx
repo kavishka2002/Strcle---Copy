@@ -411,7 +411,7 @@ export function WorksheetMaker() {
       <div className="kids-section-heading"><div><span className="kids-eyebrow">MAKE IT YOURS</span><h2>Worksheet editor</h2><p>Changes appear in your live A4 preview.</p></div><div className="kids-editor-actions">
         <button className="kids-secondary" onClick={() => void saveDraft()}><Save size={15}/> Save</button>
         {draft.sourceTemplateId && <button className="kids-secondary" onClick={restoreDefault}>Restore default</button>}
-        <button className="kids-secondary" onClick={downloadCopy}><Download size={15}/> Backup</button>
+        <button className="kids-secondary" data-paid-feature onClick={downloadCopy}><Download size={15}/> Backup</button>
       </div></div>
       <div className="kids-workspace">
         <div className="kids-controls">
@@ -471,13 +471,13 @@ export function WorksheetMaker() {
             <div className="kids-preview-pager"><button aria-label="Previous preview page" disabled={selectedPage <= 0} onClick={() => setSelectedPage(page => Math.max(0, page - 1))}><ArrowLeft size={15}/></button><span>{selectedPage + 1} / {pages.length || 1}</span><button aria-label="Next preview page" disabled={selectedPage >= maxPreview} onClick={() => setSelectedPage(page => Math.min(maxPreview, page + 1))}><ArrowRight size={15}/></button></div>
           </div>
           <div className="kids-preview-stage">{pages[selectedPage] && <WorksheetPage draft={draft} exercises={pages[selectedPage].items} pageNumber={pages[selectedPage].pageNumber} answerSheet={pages[selectedPage].answerSheet}/>}</div>
-          <div className="kids-print-actions"><button className="kids-primary" onClick={() => void print(false)}><FileText size={16}/> Preview / PDF</button><button className="kids-secondary" onClick={() => void print(true)}><Printer size={16}/> Print</button><span><Check size={13}/> A4 · {draft.orientation}</span></div>
+          <div className="kids-print-actions"><button className="kids-primary" data-paid-feature onClick={() => void print(false)}><FileText size={16}/> Preview / PDF</button><button className="kids-secondary" data-paid-feature onClick={() => void print(true)}><Printer size={16}/> Print</button><span><Check size={13}/> A4 · {draft.orientation}</span></div>
           <div className="kids-print-hint">Desktop opens PaperBloom’s local PDF preview. Use Print to choose your printer, or select “Microsoft Print to PDF” to save a PDF.</div>
         </div>
       </div>
     </div>}
 
-    <div className="kids-section-heading kids-saved-heading"><div><span className="kids-eyebrow">YOUR DEVICE LIBRARY</span><h2>Saved &amp; recent worksheets</h2><p>Saved locally for this bookshop account. Reopen or make a copy anytime.</p></div><div className="kids-editor-actions"><span className="kids-template-count">{saved.length} saved</span>{selectedSaved.length > 0 && <button className="kids-secondary" onClick={() => void print(true, true)}><Printer size={14}/> Print selected ({selectedSaved.length})</button>}</div></div>
+    <div className="kids-section-heading kids-saved-heading"><div><span className="kids-eyebrow">YOUR DEVICE LIBRARY</span><h2>Saved &amp; recent worksheets</h2><p>Saved locally for this bookshop account. Reopen or make a copy anytime.</p></div><div className="kids-editor-actions"><span className="kids-template-count">{saved.length} saved</span>{selectedSaved.length > 0 && <button className="kids-secondary" data-paid-feature onClick={() => void print(true, true)}><Printer size={14}/> Print selected ({selectedSaved.length})</button>}</div></div>
     {isLoading ? <div className="kids-empty-card">Loading your saved worksheets…</div> : error && !draft ? <div className="kids-error-banner">{error}</div> : saved.length ? <div className="kids-saved-grid">{saved.map(item => <article className="kids-saved-card" key={item.id}>
       <input type="checkbox" aria-label={`Select ${item.title} for batch printing`} checked={selectedSaved.includes(item.id)} onChange={event => setSelectedSaved(current => event.target.checked ? [...new Set([...current, item.id])] : current.filter(id => id !== item.id))}/>
       <div className="kids-saved-icon"><FileText size={18}/></div><div className="kids-saved-info"><b>{item.title}</b><small>{item.category} · Grade {item.grade} · {new Date(item.updatedAt).toLocaleDateString()}</small></div>

@@ -10,7 +10,7 @@ export function useTrialAccess(): boolean {
   return useContext(TrialAccessContext);
 }
 
-export function TrialAccessBoundary({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+export function TrialAccessBoundary({ enabled, editable = false, children }: { enabled: boolean; editable?: boolean; children: ReactNode }) {
   const [paymentOpen, setPaymentOpen] = useState(false);
 
   useEffect(() => {
@@ -24,6 +24,7 @@ export function TrialAccessBoundary({ enabled, children }: { enabled: boolean; c
         setPaymentOpen(true);
         return;
       }
+      if (editable) return;
       if (event.target instanceof Element) {
         const action = event.target.closest("input, select, textarea, [contenteditable]:not([contenteditable='false'])");
         if (action && !action.closest("[data-trial-allow]")) {
@@ -33,6 +34,18 @@ export function TrialAccessBoundary({ enabled, children }: { enabled: boolean; c
         }
       }
     };
+    if (editable) {
+      const openPrintNotice = () => setPaymentOpen(true);
+      document.addEventListener("keydown", handleKeyDown, true);
+      window.addEventListener("beforeprint", openPrintNotice);
+      window.addEventListener("trial-print-blocked", openPrintNotice);
+      return () => {
+        delete root.dataset.trialAccess;
+        document.removeEventListener("keydown", handleKeyDown, true);
+        window.removeEventListener("beforeprint", openPrintNotice);
+        window.removeEventListener("trial-print-blocked", openPrintNotice);
+      };
+    }
     const blockEditing = (event: Event) => {
       if (!(event.target instanceof Element)) return;
       const target = event.target.closest("input, select, textarea, [contenteditable]:not([contenteditable='false'])");
@@ -85,7 +98,7 @@ export function TrialAccessBoundary({ enabled, children }: { enabled: boolean; c
       document.removeEventListener("paste", blockEditing, true);
       document.removeEventListener("contextmenu", handleContextMenu, true);
     };
-  }, [enabled]);
+  }, [editable, enabled]);
 
   const blockTrialAction = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (!enabled || !(event.target instanceof Element)) return;
@@ -96,6 +109,7 @@ export function TrialAccessBoundary({ enabled, children }: { enabled: boolean; c
       setPaymentOpen(true);
       return;
     }
+    if (editable) return;
     const action = event.target.closest("button, a[href], input, select, textarea, label:has(input), label[for], [role='button'], [contenteditable]:not([contenteditable='false'])");
     if (!action || action.closest("[data-trial-allow]")) return;
     if (action instanceof HTMLAnchorElement && /^(tel:|mailto:|https:\/\/wa\.me\/)/i.test(action.href)) return;
@@ -114,8 +128,8 @@ export function TrialAccessBoundary({ enabled, children }: { enabled: boolean; c
           <button className="trial-payment-close" type="button" data-trial-allow aria-label="වසන්න" onClick={() => setPaymentOpen(false)}><X size={18}/></button>
           <div className="trial-payment-icon"><LockKeyhole size={23}/></div>
           <p className="trial-payment-eyebrow">PAPERBLOOM · FULL ACCESS</p>
-          <h2 id="trial-payment-title">Full access ලබාගන්න · முழு அணுகலைப் பெறுங்கள்</h2>
-          <p className="trial-payment-copy">Free trial එකෙන් නම ස්ටිකර් සකස් කර පෙරදසුන් බලන්න පුළුවන්; මුද්‍රණය සහ විභාග ප්‍රශ්න පත්‍ර සඳහා සම්පූර්ණ ප්‍රවේශය අවශ්‍යයි. இலவச சோதனையில் பெயர் ஸ்டிக்கர்களை உருவாக்கி முன்னோட்டம் பார்க்கலாம்; அச்சிடவும் தேர்வுத் தாள்களை அணுகவும் முழு அணுகல் தேவை. Create and preview name stickers in the free trial; printing and exam papers require full access.</p>
+          <h2 id="trial-payment-title">{editable ? "Printing requires the Windows app" : <>Full access ලබාගන්න · முழு அணுகலைப் பெறுங்கள்</>}</h2>
+          {editable ? <p className="trial-payment-copy">You can create, edit, and preview designs in the web demo. Get the Windows app and activate it to print or save as PDF.</p> : <p className="trial-payment-copy">Free trial එකෙන් නම ස්ටිකර් සකස් කර පෙරදසුන් බලන්න පුළුවන්; මුද්‍රණය සහ විභාග ප්‍රශ්න පත්‍ර සඳහා සම්පූර්ණ ප්‍රවේශය අවශ්‍යයි. இலவச சோதனையில் பெயர் ஸ்டிக்கர்களை உருவாக்கி முன்னோட்டம் பார்க்கலாம்; அச்சிடவும் தேர்வுத் தாள்களை அணுகவும் முழு அணுகல் தேவை. Create and preview name stickers in the free trial; printing and exam papers require full access.</p>}
           <p className="trial-payment-price">රු. 1,499</p>
           <a className="trial-payment-whatsapp" href={`https://wa.me/94767660922?text=${encodeURIComponent(paymentMessage)}`} target="_blank" rel="noopener noreferrer">
             <MessageCircle size={17}/> WhatsApp හරහා විමසන්න · 0767660922

@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("littlePaperDesktop", Object.freeze({
   isDesktop: true,
+  getActivationStatus: () => ipcRenderer.invoke("activation-status"),
+  activateLicense: code => ipcRenderer.invoke("activate-license", code),
   printCurrentPage: options => ipcRenderer.invoke("print-current-page", options),
   printWithDialog: options => ipcRenderer.invoke("print-with-dialog", options),
   printResource: url => ipcRenderer.invoke("print-resource", url),

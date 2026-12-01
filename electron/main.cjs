@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain, shell } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const { randomUUID } = require("node:crypto");
 const { spawn } = require("node:child_process");
@@ -6,6 +6,7 @@ const { createServer } = require("node:net");
 const { access, mkdir, readFile, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 const { downloadDrivePdf } = require("./drive-pdf-download.cjs");
+const { openActivation } = require("./activation.cjs");
 const { papers: OL_PAPER_MANIFEST } = require("../src/data/ol-papers-manifest.json");
 const { papers: GRADE_PAPER_MANIFEST } = require("../src/data/grade-papers-manifest.json");
 
@@ -33,6 +34,7 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   let mainWindow;
+  let activation;
   let serverProcess;
   let serverReady = false;
   let isQuitting = false;
@@ -436,13 +438,28 @@ if (!app.requestSingleInstanceLock()) {
     return openPdfPreview(Buffer.from(pdf));
   }
 
-  ipcMain.handle("print-current-page", async (event, options) => {
+  ipcMain.handle("activation-status", event => {
     assertMainWindowSender(event);
+    return activation.status();
+  });
+
+  ipcMain.handle("activate-license", (event, code) => {
+    assertMainWindowSender(event);
+    return activation.activate(code);
+  });
+
+  function assertActivated(event) {
+    assertMainWindowSender(event);
+    if (!activation.status().allowed) throw new Error("Activate LittlePaper to use this feature.");
+  }
+
+  ipcMain.handle("print-current-page", async (event, options) => {
+    assertActivated(event);
     return createPrintPreview(mainWindow.webContents, options);
   });
 
   ipcMain.handle("print-with-dialog", (event, options) => {
-    assertMainWindowSender(event);
+    assertActivated(event);
     const printOptions = getPrintPageOptions(options);
     return new Promise((resolve, reject) => {
       mainWindow.webContents.print({
@@ -463,7 +480,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   ipcMain.handle("print-pdf-data", async (event, pdfData) => {
-    assertMainWindowSender(event);
+    assertActivated(event);
     if (!(pdfData instanceof Uint8Array) || pdfData.byteLength > 100 * 1024 * 1024) {
       throw new Error("The selected PDF is invalid or exceeds the 100 MB print limit.");
     }
@@ -471,7 +488,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   ipcMain.handle("download-drive-pdf", async (event, request = {}) => {
-    assertMainWindowSender(event);
+    assertActivated(event);
     const paper = request && typeof request === "object"
       ? DRIVE_PAPERS_BY_FILE_ID.get(request.fileId)
       : undefined;
@@ -537,7 +554,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   ipcMain.handle("print-resource", async (event, rawUrl) => {
-    assertMainWindowSender(event);
+    assertActivated(event);
     if (typeof rawUrl !== "string") throw new TypeError("A print resource URL is required.");
     const url = new URL(rawUrl, appOrigin);
     if (url.origin !== appOrigin) throw new Error("Only resources from this LittlePaper installation can be printed.");
@@ -571,6 +588,7 @@ if (!app.requestSingleInstanceLock()) {
     try {
       await loadDismissedUpdateVersion();
       const origin = await startNextServer();
+      activation = await openActivation(app.getPath("userData"), safeStorage);
       appOrigin = origin;
       await createMainWindow(origin);
       if (updateSnapshot.enabled) {

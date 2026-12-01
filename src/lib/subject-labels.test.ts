@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { subjectPresets } from "../data/templates";
-import { englishSubjectName, isEnglishCardSubject, subjectNameForLanguage } from "./subject-labels";
+import { englishSubjectName, isEnglishCardSubject, localizeEnteredSubject, subjectNameForLanguage } from "./subject-labels";
 
 describe("English subject labels", () => {
   it.each([
@@ -38,6 +38,13 @@ describe("English subject labels", () => {
     expect(isEnglishCardSubject("English Pupil Book 1-5")).toBe(true);
     expect(isEnglishCardSubject("English Workbook")).toBe(true);
     expect(isEnglishCardSubject("ගණිතය")).toBe(false);
+  });
+
+  it("localizes built-in and recognized typed subjects between English and Tamil", () => {
+    expect(subjectNameForLanguage({ en: "Mathematics", si: "ගණිතය" }, "Tamil")).toBe("கணிதம்");
+    expect(subjectNameForLanguage({ en: "English Workbook", si: "English Workbook" }, "Tamil")).toBe("ஆங்கிலப் பயிற்சிப் புத்தகம்");
+    expect(localizeEnteredSubject("கணிதம்", "English")).toBe("Mathematics");
+    expect(localizeEnteredSubject("My reading log", "Tamil")).toBe("My reading log");
   });
 
   it("includes the requested Grade 1-5 writing and book subjects", () => {

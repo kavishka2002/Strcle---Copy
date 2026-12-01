@@ -173,6 +173,12 @@ const notebookCoverTemplates: StickerTemplate[] = [
 
 export const starterTemplates: StickerTemplate[] = [
   ...starterArtwork.map(artworkTemplate),
+  {
+    id: "strcle-plain-black", name: "Strcle · Plain Black", kind: "sticker",
+    widthMm: 70, heightMm: 35, background: "#ffffff", accent: "#000000",
+    borderColor: "#000000", borderWidth: 1, borderStyle: "solid",
+    radius: 0, decoration: "", layout: "centered", favourite: false, createdAt: now, updatedAt: now
+  },
   ...notebookCoverTemplates
 ];
 

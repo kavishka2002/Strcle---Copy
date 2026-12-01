@@ -2,16 +2,13 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { starterArtwork, starterTemplates } from "./templates";
-import { createSubjectDesign } from "../lib/design";
+import { createDesign, createSubjectDesign } from "../lib/design";
 import { calculateSheetLayout } from "../lib/layout";
 
 describe("illustration-based starter templates", () => {
   it("uses a real bundled PNG for every artwork template", () => {
-    const stickerTemplates = starterTemplates.filter(template => template.kind === "sticker");
-
-    expect(stickerTemplates).toHaveLength(starterArtwork.length);
     for (const artwork of starterArtwork) {
-      const template = stickerTemplates.find(item => item.id === artwork.templateId);
+      const template = starterTemplates.find(item => item.id === artwork.templateId);
       expect(template, `${artwork.templateName} template`).toBeDefined();
       expect(existsSync(join(process.cwd(), "public", "starter-art", artwork.file))).toBe(true);
       expect(template?.images).toHaveLength(1);
@@ -27,6 +24,14 @@ describe("illustration-based starter templates", () => {
       expect(template?.texts?.find(text => text.field === "school")?.fontSize).toBeGreaterThanOrEqual(12);
       expect(template?.texts?.every(text => text.wrap && (text.height ?? 0) > 0)).toBe(true);
     }
+  });
+
+  it("creates the Strcle sticker with black text and a plain black border", () => {
+    const template = starterTemplates.find(item => item.id === "strcle-plain-black")!;
+    const design = createDesign("Strcle", { name: "அமயா", grade: "தரம் 5", school: "", subject: "கணிதம்" }, template, "Tamil");
+    expect(design).toMatchObject({ background: "#ffffff", borderColor: "#000000", borderStyle: "solid", decoration: "", images: [] });
+    expect(design.texts.filter(text => text.visible).map(text => [text.text, text.color]))
+      .toEqual([["அமயா", "#000000"], ["தரம் 5", "#000000"], ["கணிதம்", "#000000"]]);
   });
 
   it("provides full-page notebook cover designs sized for one A4 cover per page", () => {

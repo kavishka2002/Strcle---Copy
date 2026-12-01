@@ -12,9 +12,11 @@ export interface ProvisionedAccountSeed {
   isTrial?: boolean;
 }
 
+export const P321_WORKSPACE_ID = "admin-p321";
+
 export const provisionedAccountSeeds: ProvisionedAccountSeed[] = [
   {
-    id: "admin-p321",
+    id: P321_WORKSPACE_ID,
     username: "P321",
     shopName: "Little Paper Bookshop",
     ownerContact: "",

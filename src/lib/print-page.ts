@@ -14,6 +14,12 @@ export interface PrintPageOptions {
   customHeightMm?: number;
 }
 
+function requirePrintAccess() {
+  if (document.documentElement.dataset.trialAccess !== "locked") return;
+  window.dispatchEvent(new Event("trial-print-blocked"));
+  throw new Error("Printing and saving as PDF require the activated Windows app.");
+}
+
 async function waitForPageToRender(): Promise<void> {
   if (typeof document === "undefined") return;
 
@@ -48,6 +54,7 @@ async function waitForPageToRender(): Promise<void> {
 }
 
 export async function printCurrentPage(options?: PrintPageOptions): Promise<PrintPageResult> {
+  requirePrintAccess();
   if (window.littlePaperDesktop?.isDesktop) {
     if (typeof window.littlePaperDesktop.printCurrentPage !== "function") {
       throw new Error("This desktop app needs the latest print update. Reinstall LittlePaper to print.");
@@ -60,6 +67,7 @@ export async function printCurrentPage(options?: PrintPageOptions): Promise<Prin
 }
 
 export async function printCurrentPageWithDialog(options?: PrintPageOptions): Promise<PrintDialogResult> {
+  requirePrintAccess();
   if (window.littlePaperDesktop?.isDesktop) {
     if (typeof window.littlePaperDesktop.printWithDialog !== "function") {
       throw new Error("This desktop app needs the latest print update. Reinstall LittlePaper to print.");
@@ -73,6 +81,7 @@ export async function printCurrentPageWithDialog(options?: PrintPageOptions): Pr
 }
 
 export async function printResource(url: string): Promise<PrintPageResult> {
+  requirePrintAccess();
   if (window.littlePaperDesktop?.isDesktop) {
     if (typeof window.littlePaperDesktop.printResource !== "function") {
       throw new Error("This desktop app needs the latest print update. Reinstall LittlePaper to print.");
@@ -84,6 +93,7 @@ export async function printResource(url: string): Promise<PrintPageResult> {
 }
 
 export async function printPdfBlob(blob: Blob): Promise<PrintPageResult> {
+  requirePrintAccess();
   if (!window.littlePaperDesktop?.isDesktop) {
     throw new Error("Opening a local PDF print preview is only supported in the desktop app.");
   }

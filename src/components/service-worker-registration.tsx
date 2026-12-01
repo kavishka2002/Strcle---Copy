@@ -23,10 +23,14 @@ export interface DesktopDrivePdfDownloadProgress {
   percent?: number;
 }
 
+export type DesktopActivationStatus = { allowed: boolean; deviceId: string; message?: string };
+
 declare global {
   interface Window {
     littlePaperDesktop?: Readonly<{
       isDesktop: true;
+      getActivationStatus: () => Promise<DesktopActivationStatus>;
+      activateLicense: (code: string) => Promise<DesktopActivationStatus>;
       printCurrentPage?: (options?: { orientation?: "portrait" | "landscape"; paperSize?: "A4" | "A5" | "A6"; customWidthMm?: number; customHeightMm?: number }) => Promise<{ status: "previewed" }>;
       printWithDialog?: (options?: { orientation?: "portrait" | "landscape"; paperSize?: "A4" | "A5" | "A6"; customWidthMm?: number; customHeightMm?: number }) => Promise<{ status: "printed"; printerName: string } | { status: "cancelled" }>;
       printResource?: (url: string) => Promise<{ status: "previewed" }>;

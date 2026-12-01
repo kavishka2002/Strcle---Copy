@@ -64,7 +64,7 @@ export function textFontStack(
   sinhala: SinhalaFontFamily = "Noto Sans Sinhala"
 ): string {
   const normalized = normalizeFontSelection(english, sinhala);
-  return `"${normalized.english}", "${normalized.sinhala}", "Noto Sans Sinhala", sans-serif`;
+  return `"${normalized.english}", "${normalized.sinhala}", "Noto Sans Sinhala", "Noto Sans Tamil", "Nirmala UI", "Latha", sans-serif`;
 }
 
 export function resolvedFontWeight(text: Pick<TextElement, "fontWeight" | "bold">): FontWeight {

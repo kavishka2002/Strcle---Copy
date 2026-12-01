@@ -12,7 +12,7 @@ describe("local font catalog", () => {
   });
 
   it("uses a Sinhala-capable fallback and preserves the old bold-field default", () => {
-    expect(textFontStack("Poppins", "Abhaya Libre")).toBe('"Poppins", "Abhaya Libre", "Noto Sans Sinhala", sans-serif');
+    expect(textFontStack("Poppins", "Abhaya Libre")).toBe('"Poppins", "Abhaya Libre", "Noto Sans Sinhala", "Noto Sans Tamil", "Nirmala UI", "Latha", sans-serif');
     expect(normalizeFontSelection("Noto Sans Sinhala")).toEqual({ english: "Inter", sinhala: "Noto Sans Sinhala" });
     expect(normalizeFontSelection("Maname")).toEqual({ english: "Inter", sinhala: "Maname" });
     expect(normalizeFontSelection("AdBhashitha")).toEqual({ english: "Inter", sinhala: "AdBhashitha" });

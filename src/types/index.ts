@@ -1,5 +1,5 @@
-export type LanguageMode = "English" | "Sinhala" | "Sinhala + English";
-export type TextInputMode = "Sinhala Keyboard" | "Singlish to Sinhala" | "English";
+export type LanguageMode = "English" | "Tamil" | "Sinhala" | "Sinhala + English";
+export type TextInputMode = "Sinhala Keyboard" | "Singlish to Sinhala" | "English" | "Tamil Keyboard";
 export type EnglishFontFamily =
   | "Poppins"
   | "Nunito"

@@ -6,6 +6,7 @@ export function formatGradeForLanguage(value: string, language: LanguageMode): s
   const grade = Number(number);
   if (grade < 1 || grade > 13) return value;
   if (language === "Sinhala") return `${grade} ශ්‍රේණිය`;
+  if (language === "Tamil") return `தரம் ${grade}`;
   if (language === "Sinhala + English") return `Grade ${grade} / ${grade} ශ්‍රේණිය`;
   return `Grade ${grade}`;
 }
@@ -36,7 +37,7 @@ export function formatGradeAndClass(
       ? `${Number(number)}-${division}`
       : `${formattedGrade}-${division}`;
   }
-  if (format === "class-label") return `${formattedGrade} · Class ${division}`;
+  if (format === "class-label") return `${formattedGrade} · ${language === "Tamil" && !englishSubject ? "வகுப்பு" : "Class"} ${division}`;
   const number = /\d{1,2}/.exec(formattedGrade)?.[0];
   const gradeText = (englishSubject || language === "English") && number && Number(number) >= 1 && Number(number) <= 13
     ? `Grade ${number.padStart(2, "0")}`

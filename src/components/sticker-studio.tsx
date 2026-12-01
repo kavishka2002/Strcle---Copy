@@ -23,7 +23,7 @@ import { initializeSinglish, transliterateSinglish, updateLiveTransliterationDra
 import { getDisplayText, getFittedFontSize } from "@/lib/text-layout";
 import { formatGradeAndClass, formatGradeForCard, type GradeClassFormat } from "@/lib/grade";
 import { addMissingStarterSubjects } from "@/lib/subject-presets";
-import { englishSubjectName, isEnglishCardSubject, subjectNameForLanguage } from "@/lib/subject-labels";
+import { isEnglishCardSubject, localizeEnteredSubject, subjectNameForLanguage } from "@/lib/subject-labels";
 import { StickerDecoration } from "@/components/sticker-decoration";
 import { CustomPrintStudio } from "@/components/custom-print-studio";
 import { OlPastPapers } from "@/components/ol-past-papers";
@@ -58,7 +58,8 @@ const photoShowcaseUrls = Object.fromEntries(photoStickerAssets.map(asset => [as
 const formatMeasurement = (millimeters: number, unit: MeasurementUnit) =>
   Number(millimetersToMeasurement(millimeters, unit).toFixed(3)).toString();
 const formatMillimeters = (millimeters: number) => Number(millimeters.toFixed(2)).toString();
-const subjectLabel = (subject: { en: string; si: string }) => englishSubjectName(subject);
+const textLanguage = (value: string, fallback = "en") => /[\u0B80-\u0BFF]/.test(value) ? "ta" : containsSinhala(value) ? "si" : fallback;
+const containsLocalScript = (value: string) => textLanguage(value) !== "en";
 const containsSinhala = (value: string) => /[\u0D80-\u0DFF]/.test(value);
 const isCircularSticker = (design: Pick<StickerDesign, "widthMm" | "heightMm" | "radius">) =>
   design.widthMm === design.heightMm && design.radius * 0.2646 >= design.widthMm / 2 - 0.1;
@@ -71,7 +72,7 @@ function SubjectQuantityRow({ subject, copies, onChange, onRemove }: {
   onRemove?: () => void;
 }) {
   return <div className="subject-quantity-row">
-    <span className="subject-quantity-name" lang={containsSinhala(subject) ? "si" : "en"} dir="auto">{subject || "No subject"}</span>
+    <span className="subject-quantity-name" lang={textLanguage(subject)} dir="auto">{subject || "No subject"}</span>
     <div className="subject-quantity-controls">
       <button type="button" aria-label={`Decrease ${subject} copies`} disabled={copies <= 1} onClick={() => onChange(Math.max(1, copies - 1))}><Minus size={13}/></button>
       <input type="number" min="1" max="1000" step="1" aria-label={`Copies for ${subject}`} value={copies} onChange={event => {
@@ -204,7 +205,12 @@ export function StickerStudio() {
   const [previewSubject, setPreviewSubject] = useState("");
   const [selectedText, setSelectedText] = useState<string>("name");
   const [language, setLanguage] = useState<LanguageMode>("English");
+  const changeLanguage = (value: LanguageMode) => {
+    setLanguage(value);
+    setTypingMode(value === "Tamil" ? "Tamil Keyboard" : value === "English" ? "English" : "Sinhala Keyboard");
+  };
   const [typingMode, setTypingMode] = useState<TextInputMode>("English");
+  const inputLanguage = typingMode === "Tamil Keyboard" ? "ta" : typingMode === "English" ? "en" : "si";
   const [transliterationStatus, setTransliterationStatus] = useState<"loading" | "ready" | "error">("loading");
   const [transliterationError, setTransliterationError] = useState("");
   const [student, setStudent] = useState({
@@ -321,9 +327,9 @@ export function StickerStudio() {
     try {
       const tenantId = getActiveTenantId();
       const stored = localStorage.getItem(`little-paper-design-language:${tenantId}`) ?? localStorage.getItem(`little-paper-language:${tenantId}`);
-      if (stored === "English" || stored === "Sinhala" || stored === "Sinhala + English") setLanguage(stored);
+      if (stored === "Tamil" || stored === "English" || stored === "Sinhala" || stored === "Sinhala + English") setLanguage(stored);
       const storedTypingMode = localStorage.getItem(`little-paper-typing-mode:${getActiveTenantId()}`);
-      if (storedTypingMode === "English" || storedTypingMode === "Sinhala Keyboard" || storedTypingMode === "Singlish to Sinhala") {
+      if (storedTypingMode === "Tamil Keyboard" || storedTypingMode === "English" || storedTypingMode === "Sinhala Keyboard" || storedTypingMode === "Singlish to Sinhala") {
         setTypingMode(storedTypingMode);
       }
       preferencesLoaded.current = true;
@@ -395,12 +401,12 @@ export function StickerStudio() {
   const selectedSubjectEntries = useMemo(() => [
     ...subjectsSelected.map(value => {
       const option = availableSubjects.find(subject => subject.en === value);
-      const subject = option ? subjectNameForLanguage(option, language) : value;
+      const subject = option ? subjectNameForLanguage(option, language) : localizeEnteredSubject(value, language);
       return { key: value, label: student.stream ? `${student.stream} · ${subject}` : subject };
     }),
-    ...customSubjects.map(subject => ({ key: subject, label: subject })),
+    ...customSubjects.map(subject => ({ key: subject, label: localizeEnteredSubject(subject, language) })),
     ...(student.customSubject.trim() && ![...subjectsSelected, ...customSubjects].some(subject => subject.toLocaleLowerCase() === student.customSubject.trim().toLocaleLowerCase())
-      ? [{ key: student.customSubject.trim(), label: student.customSubject.trim() }]
+      ? [{ key: student.customSubject.trim(), label: localizeEnteredSubject(student.customSubject, language) }]
       : [])
   ], [availableSubjects, customSubjects, language, student.customSubject, student.stream, subjectsSelected]);
   const selectedSubjectLabels = useMemo(() => selectedSubjectEntries.map(item => item.label), [selectedSubjectEntries]);
@@ -413,11 +419,10 @@ export function StickerStudio() {
       return;
     }
     if (isEnglishCardSubject(value)) {
-      const includesSinhala = (text: string) => /[\u0D80-\u0DFF]/.test(text);
       setStudent(previous => ({
         ...previous,
-        englishName: previous.englishName || (includesSinhala(previous.name) ? "" : previous.name),
-        englishSchool: previous.englishSchool || (includesSinhala(previous.school) ? "" : previous.school)
+        englishName: previous.englishName || (containsLocalScript(previous.name) ? "" : previous.name),
+        englishSchool: previous.englishSchool || (containsLocalScript(previous.school) ? "" : previous.school)
       }));
     }
     setCustomSubjects(previous => [...previous, value]);
@@ -437,11 +442,10 @@ export function StickerStudio() {
       return;
     }
     if (isEnglishCardSubject(value)) {
-      const includesSinhala = (text: string) => /[\u0D80-\u0DFF]/.test(text);
       setStudent(previous => ({
         ...previous,
-        englishName: previous.englishName || (includesSinhala(previous.name) ? "" : previous.name),
-        englishSchool: previous.englishSchool || (includesSinhala(previous.school) ? "" : previous.school)
+        englishName: previous.englishName || (containsLocalScript(previous.name) ? "" : previous.name),
+        englishSchool: previous.englishSchool || (containsLocalScript(previous.school) ? "" : previous.school)
       }));
     }
     setSubjectsSelected(previous => [...previous, value]);
@@ -451,7 +455,7 @@ export function StickerStudio() {
     const queries = new Set([subjectSearch.toLocaleLowerCase()]);
     if (language === "Sinhala" && transliterationStatus === "ready") queries.add(transliterateSinglish(subjectSearch).toLocaleLowerCase());
     return availableSubjects.filter(subject => {
-      const labels = `${subject.en} ${subject.si}`.toLocaleLowerCase();
+      const labels = `${subject.en} ${subject.si} ${subjectNameForLanguage(subject, language)}`.toLocaleLowerCase();
       return [...queries].some(query => labels.includes(query));
     });
   }, [availableSubjects, language, subjectSearch, transliterationStatus]);
@@ -741,7 +745,7 @@ export function StickerStudio() {
     }
     const textFor = (field: TextElement["field"]) => design.texts.find(text => text.field === field)?.text ?? "";
     const savedGrade = design.defaultCardGrade ?? textFor("grade");
-    const savedClass = /^(.+?)(?:\s*[-–]\s*|\s*·\s*class\s+)(?:class\s+)?(.+)$/i.exec(savedGrade);
+    const savedClass = /^(.+?)(?:\s*[-–]\s*|\s*·\s*(?:class|வகுப்பு)\s+)(?:class\s+)?(.+)$/i.exec(savedGrade);
     setShowClassDivision(Boolean(savedClass));
     setClassDivisionCustom(Boolean(savedClass?.[2] && !["A", "B", "C", "D", "E", "F"].includes(savedClass[2].toUpperCase())));
     setStudent(previous => ({
@@ -757,12 +761,13 @@ export function StickerStudio() {
       englishName: design.englishCardName ?? previous.englishName,
       englishSchool: design.englishCardSchool ?? previous.englishSchool,
       stream: restoredStream,
-      customSubject: ""
+      customSubject: design.labelMode === "subject" ? textFor("subject") : ""
     }));
     setSubjectsSelected(selectedOptions);
     setCustomSubjects(restoredCustomSubjects);
     setSubjectCopies(restoredSubjectCopies);
     setKind(design.kind);
+    if (language !== design.language) changeLanguage(design.language);
     setSelectedTemplateId(design.templateId);
     setPreviewSubject("");
     try {
@@ -783,22 +788,21 @@ export function StickerStudio() {
     if (selectedLabelMode !== "subject" && !student.name.trim()) { setError("Add the student name to create a sticker."); return; }
     if (selectedLabelMode === "subject" && !student.customSubject.trim()) { setError("Enter a subject name to create this label."); return; }
     const subjectLabels = selectedLabelMode === "subject"
-      ? [student.customSubject.trim()]
+      ? [localizeEnteredSubject(student.customSubject, language)]
       : selectedLabelMode === "name" ? [] : selectedSubjectLabels;
     const englishSelected = subjectLabels.some(isEnglishCardSubject);
-    const hasSinhalaText = containsSinhala;
-    const englishCardName = student.englishName.trim() || (!hasSinhalaText(student.name) ? student.name.trim() : "");
-    const englishCardSchool = student.englishSchool.trim() || (!hasSinhalaText(student.school) ? student.school.trim() : "");
+    const englishCardName = student.englishName.trim() || (!containsLocalScript(student.name) ? student.name.trim() : "");
+    const englishCardSchool = student.englishSchool.trim() || (!containsLocalScript(student.school) ? student.school.trim() : "");
     const englishCardGrade = formatGradeAndClass(student.grade, showClassDivision ? student.classDivision : "", language, true, gradeClassFormat);
-    if (selectedLabelMode === "full" && englishSelected && (!englishCardName || hasSinhalaText(englishCardName))) {
+    if (selectedLabelMode === "full" && englishSelected && (!englishCardName || containsLocalScript(englishCardName))) {
       setError("Enter the student name in English for the English subject card.");
       return;
     }
-    if (selectedLabelMode === "full" && englishSelected && (hasSinhalaText(englishCardSchool) || (student.school.trim() && !englishCardSchool))) {
+    if (selectedLabelMode === "full" && englishSelected && (containsLocalScript(englishCardSchool) || (student.school.trim() && !englishCardSchool))) {
       setError("Enter the school name in English for the English subject card.");
       return;
     }
-    if (selectedLabelMode === "full" && englishSelected && student.grade.trim() && (!englishCardGrade || hasSinhalaText(englishCardGrade))) {
+    if (selectedLabelMode === "full" && englishSelected && student.grade.trim() && (!englishCardGrade || containsLocalScript(englishCardGrade))) {
       setError("Enter a grade number for the English subject card.");
       return;
     }
@@ -1235,18 +1239,17 @@ export function StickerStudio() {
         ?? starterTemplates.find(template => template.kind === kind)
         ?? starterTemplates[0];
     const selectedPreviewSubjects = selectedLabelMode === "subject"
-      ? [student.customSubject.trim()].filter(Boolean)
+      ? [localizeEnteredSubject(student.customSubject, language)].filter(Boolean)
       : selectedLabelMode === "name" ? [] : selectedSubjectLabels;
     const previewSubject = selectedPreviewSubjects.find(isEnglishCardSubject)
       ?? selectedPreviewSubjects[0]
       ?? (selectedLabelMode === "subject" ? student.customSubject.trim() || "Subject" : "");
     const englishPreview = isEnglishCardSubject(previewSubject);
-    const hasSinhalaText = (value: string) => /[\u0D80-\u0DFF]/.test(value);
     const previewName = englishPreview
-      ? student.englishName.trim() || (!hasSinhalaText(student.name) ? student.name.trim() : "Student Name")
+      ? student.englishName.trim() || (!containsLocalScript(student.name) ? student.name.trim() : "Student Name")
       : student.name.trim() || "Student Name";
     const previewSchool = englishPreview
-      ? student.englishSchool.trim() || (!hasSinhalaText(student.school) ? student.school.trim() : "")
+      ? student.englishSchool.trim() || (!containsLocalScript(student.school) ? student.school.trim() : "")
       : student.school;
     const previewGrade = formatGradeAndClass(student.grade || "5", showClassDivision ? student.classDivision : "", language, englishPreview, gradeClassFormat);
     const livePreview = createDesign(previewName, {
@@ -1283,19 +1286,19 @@ export function StickerStudio() {
       : <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="soft-card p-5 md:p-7">
           <div className="mb-5 flex items-center justify-between"><div><h2 className="font-bold">{kind === "cover" ? "Create a notebook cover" : "Who’s this for?"}</h2><p className="mt-1 text-xs text-slate-500">{kind === "cover" ? "Enter the student once; every selected subject prints as its own A4 cover." : "Just the name is enough to get started."}</p></div><span className="step-number">01</span></div>
-          {selectedLabelMode !== "subject" && <label className="field-label">Student name <span className="required">*</span><input ref={element => { studentInputRefs.current.name = element; }} onFocus={() => beginStudentInput("name")} onCompositionStart={() => composingStudentFields.current.add("name")} lang={containsSinhala(student.name) || typingMode !== "English" ? "si" : "en"} dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input mt-2" placeholder={typingMode === "Singlish to Sinhala" ? "Type Singlish · amma → අම්මා as you type" : "e.g. Amaya Perera / අමායා පෙරේරා"} value={student.name} onChange={e => updateStudentInput("name", e.target.value, e.target.selectionStart ?? e.target.value.length, composingStudentFields.current.has("name"))} onCompositionEnd={e => finishStudentComposition("name", e.currentTarget.value, e.currentTarget.selectionStart ?? e.currentTarget.value.length)}/></label>}
+          <label className="field-label mt-4 block">Sticker language <select className="text-input mt-2" value={language} onChange={e => changeLanguage(e.target.value as LanguageMode)}><option value="English">English</option><option value="Tamil">Tamil</option><option value="Sinhala">Sinhala</option><option value="Sinhala + English">Sinhala + English</option></select></label>
+          {selectedLabelMode !== "subject" && <label className="field-label">Student name <span className="required">*</span><input ref={element => { studentInputRefs.current.name = element; }} onFocus={() => beginStudentInput("name")} onCompositionStart={() => composingStudentFields.current.add("name")} lang={textLanguage(student.name, inputLanguage)} dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input mt-2" placeholder={typingMode === "Singlish to Sinhala" ? "Type Singlish · amma → අම්මා as you type" : inputLanguage === "ta" ? "எ.கா. அமயா" : inputLanguage === "en" ? "e.g. Amaya Perera" : "e.g. Amaya Perera / අමායා පෙරේරා"} value={student.name} onChange={e => updateStudentInput("name", e.target.value, e.target.selectionStart ?? e.target.value.length, composingStudentFields.current.has("name"))} onCompositionEnd={e => finishStudentComposition("name", e.currentTarget.value, e.currentTarget.selectionStart ?? e.currentTarget.value.length)}/></label>}
           {selectedLabelMode === "full" && <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <label className="field-label">{language === "Sinhala" ? "ශ්‍රේණිය" : language === "Sinhala + English" ? "Grade / ශ්‍රේණිය" : "Grade"} <input lang={language === "English" ? "en" : "si"} list="grade-options" dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input mt-2" placeholder={language === "Sinhala" ? "1 සිට 13 දක්වා" : language === "Sinhala + English" ? "Grade 1–13 / 1–13 ශ්‍රේණිය" : "Optional — Grade 1 to 13"} value={student.grade} onChange={e => { const grade = updateStudentInput("grade", e.target.value); const gradeNumber = Number(grade.replace(/\D/g, "")); setStudent(previous => ({ ...previous, stream: gradeNumber >= 12 ? previous.stream : "" })); }}/><datalist id="grade-options">{Array.from({ length: 13 }, (_, i) => <option key={i + 1} value={language === "English" ? `Grade ${i + 1}` : language === "Sinhala" ? `${i + 1} ශ්‍රේණිය` : `Grade ${i + 1} / ${i + 1} ශ්‍රේණිය`}/>)}</datalist></label>
+            <label className="field-label">{language === "Tamil" ? "தரம்" : language === "Sinhala" ? "ශ්‍රේණිය" : language === "Sinhala + English" ? "Grade / ශ්‍රේණිය" : "Grade"} <input lang={language === "Tamil" ? "ta" : language === "English" ? "en" : "si"} list="grade-options" dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input mt-2" placeholder={language === "Sinhala" ? "1 සිට 13 දක්වා" : language === "Sinhala + English" ? "Grade 1–13 / 1–13 ශ්‍රේණිය" : "Optional — Grade 1 to 13"} value={student.grade} onChange={e => { const grade = updateStudentInput("grade", e.target.value); const gradeNumber = Number(grade.replace(/\D/g, "")); setStudent(previous => ({ ...previous, stream: gradeNumber >= 12 ? previous.stream : "" })); }}/><datalist id="grade-options">{Array.from({ length: 13 }, (_, i) => <option key={i + 1} value={language === "Tamil" ? `தரம் ${i + 1}` : language === "English" ? `Grade ${i + 1}` : language === "Sinhala" ? `${i + 1} ශ්‍රේණිය` : `Grade ${i + 1} / ${i + 1} ශ්‍රේණිය`}/>)}</datalist></label>
             <label className="field-label">Class / Division · optional<select className="text-input mt-2" value={classDivisionCustom ? "__custom__" : student.classDivision} onChange={event => { const custom = event.target.value === "__custom__"; setClassDivisionCustom(custom); setStudent(previous => ({ ...previous, classDivision: custom ? "" : event.target.value })); }}><option value="">No class</option>{["A", "B", "C", "D", "E", "F"].map(value => <option key={value} value={value}>{value}</option>)}<option value="__custom__">Custom…</option></select>{classDivisionCustom && <input className="text-input mt-2" value={student.classDivision} onChange={event => setStudent(previous => ({ ...previous, classDivision: event.target.value }))} placeholder="e.g. 5-A, 6-B, 12 Science"/>}</label>
             <label className="field-label">Grade / class display format<select className="text-input mt-2" value={gradeClassFormat} onChange={event => setGradeClassFormat(event.target.value as GradeClassFormat)}><option value="grade-class">Grade 05 - A</option><option value="compact">5-A</option><option value="class-label">Grade 5 · Class A</option></select></label>
-            <label className="field-label">Grade display language <select className="text-input mt-2" value={language} onChange={e => setLanguage(e.target.value as LanguageMode)}><option value="English">English</option><option value="Sinhala">Sinhala</option><option value="Sinhala + English">Sinhala + English</option></select></label>
             <label className="field-label sm:col-span-2"><input type="checkbox" className="mr-2 align-middle accent-[#397b68]" checked={showClassDivision} onChange={event => setShowClassDivision(event.target.checked)}/>Show class / division on the sticker</label>
           </div>}
-          <label className="field-label mt-4 block">Text input mode <select className="text-input mt-2 max-w-sm" value={typingMode} onChange={e => setTypingMode(e.target.value as TextInputMode)}><option value="English">English</option><option value="Sinhala Keyboard">Sinhala Keyboard</option><option value="Singlish to Sinhala" disabled={transliterationStatus !== "ready"}>Singlish to Sinhala{transliterationStatus === "loading" ? " · loading" : transliterationStatus === "error" ? " · unavailable" : ""}</option></select></label>
+          <label className="field-label mt-4 block">Text input mode <select className="text-input mt-2 max-w-sm" value={typingMode} onChange={e => setTypingMode(e.target.value as TextInputMode)}><option value="English">English</option><option value="Tamil Keyboard">Tamil Keyboard</option><option value="Sinhala Keyboard">Sinhala Keyboard</option><option value="Singlish to Sinhala" disabled={transliterationStatus !== "ready"}>Singlish to Sinhala{transliterationStatus === "loading" ? " · loading" : transliterationStatus === "error" ? " · unavailable" : ""}</option></select></label>
           {selectedLabelMode === "subject" && <section className="mt-4 rounded-2xl border border-[#e7e2ee] bg-[#fcfaff] p-4">
-            <label className="field-label block">Subject name <span className="required">*</span><input ref={element => { studentInputRefs.current.customSubject = element; }} onFocus={() => beginStudentInput("customSubject")} onCompositionStart={() => composingStudentFields.current.add("customSubject")} lang={containsSinhala(student.customSubject) || typingMode !== "English" ? "si" : "en"} dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input mt-2" placeholder="e.g. ගණිතය, විද්‍යාව, English" value={student.customSubject} onChange={event => updateStudentInput("customSubject", event.target.value, event.target.selectionStart ?? event.target.value.length, composingStudentFields.current.has("customSubject"))} onCompositionEnd={event => finishStudentComposition("customSubject", event.currentTarget.value, event.currentTarget.selectionStart ?? event.currentTarget.value.length)}/></label>
-            <p className="mt-3 text-[10px] text-slate-500">Choose a common subject or enter any custom name in Sinhala or English.</p>
-            <div className="mt-2 flex flex-wrap gap-2">{["ගණිතය", "විද්‍යාව", "English", "සිංහල", "Mathematics", "Science", "தமிழ்", "ICT"].map(subject => <button type="button" key={subject} className={`subject-pill ${student.customSubject === subject ? "chosen" : ""}`} onClick={() => setStudent(previous => ({ ...previous, customSubject: subject }))}>{subject}</button>)}</div>
+            <label className="field-label block">Subject name <span className="required">*</span><input ref={element => { studentInputRefs.current.customSubject = element; }} onFocus={() => beginStudentInput("customSubject")} onCompositionStart={() => composingStudentFields.current.add("customSubject")} lang={textLanguage(student.customSubject, inputLanguage)} dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input mt-2" placeholder="e.g. ගණිතය, විද්‍යාව, English" value={student.customSubject} onChange={event => updateStudentInput("customSubject", event.target.value, event.target.selectionStart ?? event.target.value.length, composingStudentFields.current.has("customSubject"))} onCompositionEnd={event => finishStudentComposition("customSubject", event.currentTarget.value, event.currentTarget.selectionStart ?? event.currentTarget.value.length)}/></label>
+            <p className="mt-3 text-[10px] text-slate-500">Choose a common subject or type your own.</p>
+            <div className="mt-2 flex flex-wrap gap-2">{["ගණිතය", "විද්‍යාව", "English", "සිංහල", "Mathematics", "Science", "தமிழ்", "ICT"].map(subject => <button type="button" key={subject} className={`subject-pill ${student.customSubject === localizeEnteredSubject(subject, language) ? "chosen" : ""}`} onClick={() => setStudent(previous => ({ ...previous, customSubject: localizeEnteredSubject(subject, language) }))}>{localizeEnteredSubject(subject, language)}</button>)}</div>
           </section>}
           {kind === "cover" && <details className="mt-4 rounded-xl border border-[#eee9e2] bg-[#fbfaf7] p-4">
             <summary className="cursor-pointer text-sm font-semibold">Optional cover details · title, teacher, year, index</summary>
@@ -1322,13 +1325,13 @@ export function StickerStudio() {
           </label>}
           <p className="mt-2 rounded-xl bg-[#f1f6f2] px-3 py-2 text-[10px] leading-5 text-[#527565]">{typingMode === "Singlish to Sinhala" ? <>Sinhala updates as you type. Use Sinhala Keyboard or English mode when you want to edit direct Unicode text without conversion.</> : <>Text is kept exactly as entered. Sinhala Keyboard mode accepts the characters from your operating-system keyboard or IME without transliteration.</>}</p>
           {transliterationError && language === "Sinhala" && <p className="mt-2 text-xs text-rose-600" role="alert">{transliterationError} Direct Sinhala keyboard input is still available.</p>}
-          {selectedLabelMode === "full" && <label className="field-label mt-4 block">School name <span className="font-normal text-slate-400">· optional</span><input ref={element => { studentInputRefs.current.school = element; }} onFocus={() => beginStudentInput("school")} onCompositionStart={() => composingStudentFields.current.add("school")} lang={containsSinhala(student.school) || typingMode !== "English" ? "si" : "en"} dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input mt-2" placeholder="Sinhala, English, or mixed text" value={student.school} onChange={e => updateStudentInput("school", e.target.value, e.target.selectionStart ?? e.target.value.length, composingStudentFields.current.has("school"))} onCompositionEnd={e => finishStudentComposition("school", e.currentTarget.value, e.currentTarget.selectionStart ?? e.currentTarget.value.length)}/></label>}
+          {selectedLabelMode === "full" && <label className="field-label mt-4 block">School name <span className="font-normal text-slate-400">· optional</span><input ref={element => { studentInputRefs.current.school = element; }} onFocus={() => beginStudentInput("school")} onCompositionStart={() => composingStudentFields.current.add("school")} lang={textLanguage(student.school, inputLanguage)} dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input mt-2" placeholder="Enter the school name" value={student.school} onChange={e => updateStudentInput("school", e.target.value, e.target.selectionStart ?? e.target.value.length, composingStudentFields.current.has("school"))} onCompositionEnd={e => finishStudentComposition("school", e.currentTarget.value, e.currentTarget.selectionStart ?? e.currentTarget.value.length)}/></label>}
           {selectedLabelMode === "full" && student.grade && <div className="subject-picker-panel mt-4 rounded-2xl border border-[#f0e9e2] bg-[#fffdfa] p-4">
             <div className="mb-3 flex items-center justify-between"><div><b className="text-sm">Add subjects</b><p className="mt-1 text-[11px] text-slate-500">English subject labels stay in English; other subjects follow the selected display language. Each selected subject gets its own sticker on the A4 sheet.</p></div><span className="rounded-full bg-[#f5ecfa] px-2.5 py-1 text-[10px] font-semibold text-[#80609a]">{Number(student.grade.replace(/\D/g, "")) ? `Grade ${student.grade.replace(/\D/g, "")} ideas` : "Subject ideas"}</span></div>
             {unavailableSubjects.length > 0 && <p className="mb-3 rounded-lg bg-amber-50 p-2 text-[10px] text-amber-800">The selected subject(s) may not match this grade: {unavailableSubjects.join(", ")}. Review them before generating.</p>}
             {Number(student.grade.replace(/\D/g, "")) >= 12 && <label className="field-label mb-3 block">Stream or subject combination<select className="text-input mt-2" value={student.stream} onChange={e => setStudent({ ...student, stream: e.target.value })}><option value="">Optional — choose a stream</option>{["Biological Science", "Physical Science", "Commerce", "Arts", "Technology", "Custom combination"].map(option => <option key={option}>{option}</option>)}</select></label>}
             <label className="search-box mb-3 flex w-full"><Search size={15}/><input aria-label="Search subjects" lang="en" dir="auto" spellCheck={false} placeholder="Search subjects" value={subjectSearch} onChange={e => setSubjectSearch(e.target.value)}/></label>
-            <div className="flex flex-wrap gap-2">{filteredSubjects.map(subject => <button key={subject.en} onClick={() => toggleSubjectSelection(subject.en)} className={`subject-pill ${subjectsSelected.includes(subject.en) ? "chosen" : ""}`}>{subjectsSelected.includes(subject.en) && <Check size={12}/>} {subjectLabel(subject)}</button>)}</div>
+            <div className="flex flex-wrap gap-2">{filteredSubjects.map(subject => <button key={subject.en} onClick={() => toggleSubjectSelection(subject.en)} className={`subject-pill ${subjectsSelected.includes(subject.en) ? "chosen" : ""}`}>{subjectsSelected.includes(subject.en) && <Check size={12}/>} {subjectNameForLanguage(subject, language)}</button>)}</div>
             {filteredSubjects.length === 0 && <p className="mt-2 text-xs text-slate-500">No subjects match that search.</p>}
             {selectedSubjectLabels.some(isEnglishCardSubject) && <div className="mt-3 grid gap-3 rounded-xl border border-[#e7eee9] bg-[#fbfdfb] p-3 sm:grid-cols-2">
               <label className="field-label">Name in English <span className="required">*</span>
@@ -1337,9 +1340,9 @@ export function StickerStudio() {
               <label className="field-label">School in English <span className="font-normal text-slate-400">· optional</span>
                 <input ref={element => { studentInputRefs.current.englishSchool = element; }} onFocus={() => beginStudentInput("englishSchool")} lang="en" dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="words" autoCorrect="off" className="text-input mt-2" placeholder="e.g. ABC College" value={student.englishSchool} onChange={event => updateStudentInput("englishSchool", event.target.value)}/>
               </label>
-              <p className="text-[10px] leading-5 text-slate-500 sm:col-span-2">These English details are used only on English subject and book cards. Other subject cards keep their original details and Sinhala grade.</p>
+              <p className="text-[10px] leading-5 text-slate-500 sm:col-span-2">These English details are used only on English subject and book cards.</p>
             </div>}
-            {customSubjects.length > 0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Added custom subjects">{customSubjects.map(subject => <span key={subject} className="subject-pill chosen">{subject}<button type="button" className="ml-1 rounded-full p-0.5 hover:bg-white/70" aria-label={`Remove ${subject}`} onClick={() => setCustomSubjects(previous => previous.filter(item => item !== subject))}><X size={12}/></button></span>)}</div>}
+            {customSubjects.length > 0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Added custom subjects">{customSubjects.map(subject => <span key={subject} className="subject-pill chosen">{localizeEnteredSubject(subject, language)}<button type="button" className="ml-1 rounded-full p-0.5 hover:bg-white/70" aria-label={`Remove ${subject}`} onClick={() => setCustomSubjects(previous => previous.filter(item => item !== subject))}><X size={12}/></button></span>)}</div>}
             {selectedSubjectLabels.length > 0 && <p className="mt-3 text-[11px] font-medium text-[#397b68]">{selectedSubjectLabels.length} subject{selectedSubjectLabels.length === 1 ? "" : "s"} selected.</p>}
             {selectedSubjectEntries.length > 0 && <section className="subject-quantity-panel mt-3" aria-label="Selected Subjects & Copies">
               <div className="subject-quantity-heading"><div><b>Selected Subjects &amp; Copies</b><p>Set the number of stickers needed for each subject.</p></div><strong>{selectedSubjectEntries.reduce((total, item) => total + (subjectCopies[item.key] ?? 1), 0)} total</strong></div>
@@ -1358,7 +1361,7 @@ export function StickerStudio() {
                 }}/>)}</div>
             </section>}
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <input ref={element => { studentInputRefs.current.customSubject = element; }} onFocus={() => beginStudentInput("customSubject")} onCompositionStart={() => composingStudentFields.current.add("customSubject")} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addCustomSubject(); } }} lang={containsSinhala(student.customSubject) || typingMode !== "English" ? "si" : "en"} dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input min-w-0 flex-1 py-2 text-xs" placeholder="Add any subject you need" value={student.customSubject} onChange={e => updateStudentInput("customSubject", e.target.value, e.target.selectionStart ?? e.target.value.length, composingStudentFields.current.has("customSubject"))} onCompositionEnd={e => finishStudentComposition("customSubject", e.currentTarget.value, e.currentTarget.selectionStart ?? e.currentTarget.value.length)}/>
+              <input ref={element => { studentInputRefs.current.customSubject = element; }} onFocus={() => beginStudentInput("customSubject")} onCompositionStart={() => composingStudentFields.current.add("customSubject")} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addCustomSubject(); } }} lang={textLanguage(student.customSubject, inputLanguage)} dir="auto" spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off" className="text-input min-w-0 flex-1 py-2 text-xs" placeholder="Add any subject you need" value={student.customSubject} onChange={e => updateStudentInput("customSubject", e.target.value, e.target.selectionStart ?? e.target.value.length, composingStudentFields.current.has("customSubject"))} onCompositionEnd={e => finishStudentComposition("customSubject", e.currentTarget.value, e.currentTarget.selectionStart ?? e.currentTarget.value.length)}/>
               <button type="button" className="secondary-button w-full shrink-0 justify-center sm:w-auto" onClick={addCustomSubject}><Plus size={14}/> Add subject</button>
             </div>
           </div>}
@@ -1394,7 +1397,7 @@ export function StickerStudio() {
             {design.images.map(image => { const asset = assets.find(a => a.id === image.assetId); return asset && assetUrls[asset.id] ? <img key={image.id} src={assetUrls[asset.id]} alt={asset.name} draggable={false} onPointerDown={e => startDrag(e, image.id, "image", image.x, image.y)} className="absolute z-10 cursor-move object-contain" style={{ left: `${image.x}%`, top: `${image.y}%`, width: `${image.width}%`, transform: `translate(-50%,-50%) rotate(${image.rotation}deg)` }}/> : null; })}
             {editorPreviewDesign.texts.filter(t => t.visible && t.text).map(t => {
               const fit = getFittedFontSize(t, design.widthMm, design.heightMm);
-              return <div key={t.id} lang={containsSinhala(t.text) ? "si" : "en"} onClick={() => setSelectedText(t.id)} onPointerDown={e => startDrag(e, t.id, "text", t.x, t.y)} className={`absolute z-20 flex cursor-move select-none break-words px-1 ${selectedText === t.id || selectedText === t.field ? "outline outline-1 outline-dashed outline-[#397b68]/70" : ""}`} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontWeight: resolvedFontWeight(t), textAlign: t.align, justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", alignItems: "center", whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw` }}>{getDisplayText(t)}</div>;
+              return <div key={t.id} lang={textLanguage(t.text)} onClick={() => setSelectedText(t.id)} onPointerDown={e => startDrag(e, t.id, "text", t.x, t.y)} className={`absolute z-20 flex cursor-move select-none break-words px-1 ${selectedText === t.id || selectedText === t.field ? "outline outline-1 outline-dashed outline-[#397b68]/70" : ""}`} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontWeight: resolvedFontWeight(t), textAlign: t.align, justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", alignItems: "center", whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw` }}>{getDisplayText(t)}</div>;
             })}
             {!design.texts.some(t => t.visible && t.text) && <div className="absolute inset-0 grid place-items-center text-sm text-slate-400">Your text will appear here</div>}
           </div></div>
@@ -1409,9 +1412,9 @@ export function StickerStudio() {
               {design.texts.map(t => <button key={t.id} onClick={() => setSelectedText(t.id)} className={`field-tab ${selectedText === t.id || selectedText === t.field ? "chosen" : ""}`}>{t.field === "custom" ? t.customLabel || "Custom text" : t.field[0].toUpperCase() + t.field.slice(1)}{t.visible ? "" : " · hidden"}</button>)}
               {text && <><label className="field-label mt-2 block">Show on sticker<input type="checkbox" className="ml-2 align-middle accent-[#397b68]" checked={text.visible} onChange={e => updateText(text.id, { visible: e.target.checked })}/></label>
                 {text.field === "custom" && <div><label className="field-label block">Field label<input className="text-input mt-2" value={text.customLabel ?? ""} placeholder="e.g. Student ID" onChange={e => updateText(text.id, { customLabel: e.target.value })}/></label><button className="mt-2 text-[10px] font-semibold text-rose-600 hover:underline" onClick={() => removeCustomText(text.id)}>Remove this extra field</button></div>}
-                <label className="field-label block">Text input mode<select className="text-input mt-2" value={typingMode} onChange={event => { setTypingMode(event.target.value as TextInputMode); beginStickerTextInput(text); }}><option value="English">English</option><option value="Sinhala Keyboard">Sinhala Keyboard</option><option value="Singlish to Sinhala" disabled={transliterationStatus !== "ready"}>Singlish to Sinhala{transliterationStatus === "loading" ? " · loading" : transliterationStatus === "error" ? " · unavailable" : ""}</option></select></label>
+                <label className="field-label block">Text input mode<select className="text-input mt-2" value={typingMode} onChange={event => { setTypingMode(event.target.value as TextInputMode); beginStickerTextInput(text); }}><option value="English">English</option><option value="Tamil Keyboard">Tamil Keyboard</option><option value="Sinhala Keyboard">Sinhala Keyboard</option><option value="Singlish to Sinhala" disabled={transliterationStatus !== "ready"}>Singlish to Sinhala{transliterationStatus === "loading" ? " · loading" : transliterationStatus === "error" ? " · unavailable" : ""}</option></select></label>
                 <p className="mt-2 text-[10px] leading-5 text-slate-500">{typingMode === "Singlish to Sinhala" ? "Type Singlish to convert as you type. Existing Sinhala text stays as entered." : typingMode === "Sinhala Keyboard" ? "Type Sinhala with your device's Sinhala keyboard or input method." : "Type English, or paste Sinhala text directly."}</p>
-                <label className="field-label block">Displayed text<textarea ref={stickerTextInputRef} lang={containsSinhala(text.text) || typingMode !== "English" ? "si" : "en"} dir="auto" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="text-input mt-2 min-h-16 resize-y" style={{ fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontWeight: resolvedFontWeight(text) }} value={text.text} onFocus={event => { beginStickerTextInput(text, event.currentTarget.value); rememberStickerTextSelection(text.id, event.currentTarget); }} onSelect={event => rememberStickerTextSelection(text.id, event.currentTarget)} onBlur={event => rememberStickerTextSelection(text.id, event.currentTarget)} onCompositionStart={() => composingStudentFields.current.add(`sticker:${text.id}`)} onCompositionEnd={event => { const key = `sticker:${text.id}`; composingStudentFields.current.delete(key); rememberStickerTextSelection(text.id, event.currentTarget); updateStickerTextInput(text, event.currentTarget.value, event.currentTarget.selectionStart); }} onChange={event => { rememberStickerTextSelection(text.id, event.target); updateStickerTextInput(text, event.target.value, event.target.selectionStart, composingStudentFields.current.has(`sticker:${text.id}`)); }}/></label>
+                <label className="field-label block">Displayed text<textarea ref={stickerTextInputRef} lang={textLanguage(text.text, inputLanguage)} dir="auto" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="text-input mt-2 min-h-16 resize-y" style={{ fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontWeight: resolvedFontWeight(text) }} value={text.text} onFocus={event => { beginStickerTextInput(text, event.currentTarget.value); rememberStickerTextSelection(text.id, event.currentTarget); }} onSelect={event => rememberStickerTextSelection(text.id, event.currentTarget)} onBlur={event => rememberStickerTextSelection(text.id, event.currentTarget)} onCompositionStart={() => composingStudentFields.current.add(`sticker:${text.id}`)} onCompositionEnd={event => { const key = `sticker:${text.id}`; composingStudentFields.current.delete(key); rememberStickerTextSelection(text.id, event.currentTarget); updateStickerTextInput(text, event.currentTarget.value, event.currentTarget.selectionStart); }} onChange={event => { rememberStickerTextSelection(text.id, event.target); updateStickerTextInput(text, event.target.value, event.target.selectionStart, composingStudentFields.current.has(`sticker:${text.id}`)); }}/></label>
                 <div className="sticker-font-controls space-y-3 rounded-xl border border-[#eee9e2] bg-[#fffdfa] p-3">
                   <label className="field-label block">English font<select className="text-input mt-2" value={text.fontFamily} onChange={e => updateText(text.id, { fontFamily: e.target.value as EnglishFontFamily })}>{fontCategories.map(category => <optgroup key={category} label={category}>{englishFonts.filter(font => font.category === category).map(font => <option key={font.family} value={font.family}>{font.family}</option>)}</optgroup>)}</select></label>
                   <div className="rounded-lg bg-white p-2 text-sm" style={{ fontFamily: `"${text.fontFamily}", sans-serif` }}>{fontPreviewText.english}</div>
@@ -1564,7 +1567,7 @@ export function StickerStudio() {
       <div className="eyebrow">A FEW HOUSEKEEPING DETAILS</div><h1 className="page-title">Settings</h1><p className="mt-2 text-sm text-slate-500">Your designs, fonts and artwork live right here on this device.</p>
       <div className="mt-6 space-y-4">
         <div className="soft-card flex flex-wrap items-center justify-between gap-4 p-5"><div><h3 className="font-bold">Appearance</h3><p className="mt-1 text-xs text-slate-500">Choose a light or dark workspace theme. Your choice is saved for this bookshop on this device.</p></div><ThemeToggle/></div>
-        <div className="soft-card p-5"><h3 className="font-bold">Text input mode</h3><p className="mt-1 text-xs text-slate-500">Choose how new text is entered. Sinhala Keyboard accepts operating-system keyboard/IME characters as typed. In Singlish to Sinhala mode, text converts live while you type; English and pasted Sinhala characters are retained as entered.</p><select className="text-input mt-4 max-w-xs" value={typingMode} onChange={e => setTypingMode(e.target.value as TextInputMode)}><option value="Sinhala Keyboard">Sinhala Keyboard</option><option value="Singlish to Sinhala" disabled={transliterationStatus !== "ready"}>Singlish to Sinhala{transliterationStatus === "loading" ? " · loading" : transliterationStatus === "error" ? " · unavailable" : ""}</option><option value="English">English</option></select><p className="mt-2 text-xs text-slate-500">Subject display language: <select className="ml-2 rounded-lg border border-[#eee9e2] bg-white px-2 py-1" value={language} onChange={e => setLanguage(e.target.value as LanguageMode)}><option value="English">English</option><option value="Sinhala">Sinhala</option><option value="Sinhala + English">Sinhala + English</option></select></p></div>
+        <div className="soft-card p-5"><h3 className="font-bold">Text input mode</h3><p className="mt-1 text-xs text-slate-500">Choose how new text is entered. Sinhala Keyboard accepts operating-system keyboard/IME characters as typed. In Singlish to Sinhala mode, text converts live while you type. Use Tamil Keyboard to enter Tamil with your operating-system keyboard.</p><select className="text-input mt-4 max-w-xs" value={typingMode} onChange={e => setTypingMode(e.target.value as TextInputMode)}><option value="Tamil Keyboard">Tamil Keyboard</option><option value="Sinhala Keyboard">Sinhala Keyboard</option><option value="Singlish to Sinhala" disabled={transliterationStatus !== "ready"}>Singlish to Sinhala{transliterationStatus === "loading" ? " · loading" : transliterationStatus === "error" ? " · unavailable" : ""}</option><option value="English">English</option></select><p className="mt-2 text-xs text-slate-500">Sticker language <select className="ml-2 rounded-lg border border-[#eee9e2] bg-white px-2 py-1" value={language} onChange={e => changeLanguage(e.target.value as LanguageMode)}><option value="English">English</option><option value="Tamil">Tamil</option><option value="Sinhala">Sinhala</option><option value="Sinhala + English">Sinhala + English</option></select></p></div>
         <div className="soft-card p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold">Subject suggestions</h3><p className="mt-1 max-w-xl text-xs leading-5 text-slate-500">Edit the offline starter options for each grade band. These are suggestions, not a fixed curriculum; names can be entered in both languages.</p></div><button className="secondary-button !py-2" onClick={() => { const values = [...(subjectOptions[subjectGroup] ?? []), { en: "New subject", si: "" }]; void saveSubjectGroup(subjectGroup, values); }}> <Plus size={14}/> Add subject</button></div>
           <div className="mt-4 flex flex-wrap gap-2">{["1-5", "6-11", "12-13"].map(group => <button key={group} className={`filter-chip ${subjectGroup === group ? "selected" : ""}`} onClick={() => setSubjectGroup(group)}>Grades {group}</button>)}</div>
           <div className="mt-3 space-y-2">{(subjectOptions[subjectGroup] ?? []).map((option, index) => <div key={`${subjectGroup}-${index}`} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2"><input className="text-input" aria-label="English subject name" value={option.en} onChange={e => setSubjectOptions(previous => ({ ...previous, [subjectGroup]: previous[subjectGroup].map((item, i) => i === index ? { ...item, en: e.target.value } : item) }))}/><input className="text-input sinhala" aria-label="Sinhala subject name" value={option.si} placeholder="Sinhala name (optional)" onChange={e => setSubjectOptions(previous => ({ ...previous, [subjectGroup]: previous[subjectGroup].map((item, i) => i === index ? { ...item, si: e.target.value } : item) }))}/><button className="icon-action danger" aria-label={`Remove ${option.en}`} onClick={() => void confirm("Remove subject", `Remove ${option.en || "this subject"} from this grade band?`).then(confirmed => { if (confirmed) void saveSubjectGroup(subjectGroup, subjectOptions[subjectGroup].filter((_, i) => i !== index)); })}><Trash2 size={14}/></button></div>)}</div>
@@ -1634,7 +1637,7 @@ function PrintSheet({
       })}
       {stickerDesign.texts.filter(text => text.visible && text.text).map(text => {
         const fit = getFittedFontSize(text, design.widthMm, design.heightMm);
-        return <span key={text.id} lang={containsSinhala(text.text) ? "si" : "en"} style={{ position: "absolute", left: `${text.x}%`, top: `${text.y}%`, width: `${text.width}%`, height: `${design.heightMm * (text.height ?? 20) / 100}mm`, display: "flex", alignItems: "center", justifyContent: text.align === "left" ? "flex-start" : text.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${text.rotation}deg)`, ...stickerTextPaint(text), fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646}mm`, fontWeight: resolvedFontWeight(text), textAlign: text.align, whiteSpace: text.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: text.lineHeight, letterSpacing: `${text.letterSpacing * 0.2646}mm` }}>{getDisplayText(text)}</span>;
+        return <span key={text.id} lang={textLanguage(text.text)} style={{ position: "absolute", left: `${text.x}%`, top: `${text.y}%`, width: `${text.width}%`, height: `${design.heightMm * (text.height ?? 20) / 100}mm`, display: "flex", alignItems: "center", justifyContent: text.align === "left" ? "flex-start" : text.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${text.rotation}deg)`, ...stickerTextPaint(text), fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646}mm`, fontWeight: resolvedFontWeight(text), textAlign: text.align, whiteSpace: text.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: text.lineHeight, letterSpacing: `${text.letterSpacing * 0.2646}mm` }}>{getDisplayText(text)}</span>;
       })}
     </div>;
     })}
@@ -1654,7 +1657,7 @@ function StickerPreview({ design, assetUrls, fitWithinStage = false }: { design:
     {design.images.map(img => assetUrls[img.assetId] && <img key={img.id} src={assetUrls[img.assetId]} alt="" style={{ position: "absolute", left: `${img.x}%`, top: `${img.y}%`, width: `${img.width}%`, transform: `translate(-50%,-50%) rotate(${img.rotation}deg)` }}/>)}
     {design.texts.filter(t => t.visible && t.text).map(t => {
       const fit = getFittedFontSize(t, design.widthMm, design.heightMm);
-      return <span key={t.id} lang={containsSinhala(t.text) ? "si" : "en"} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, display: "flex", alignItems: "center", justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontWeight: resolvedFontWeight(t), textAlign: t.align, whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw`, fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily) }}>{getDisplayText(t)}</span>;
+      return <span key={t.id} lang={textLanguage(t.text)} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, display: "flex", alignItems: "center", justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontWeight: resolvedFontWeight(t), textAlign: t.align, whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw`, fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily) }}>{getDisplayText(t)}</span>;
     })}
   </div>;
 }
