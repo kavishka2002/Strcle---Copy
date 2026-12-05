@@ -1,31 +1,71 @@
-name: Publish Windows desktop release
+﻿name: Prepare Windows desktop release
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing version tag to build and publish
+        description: Existing version tag in the private source repository
         required: true
         type: string
+      create_draft:
+        description: Upload the verified assets to a GitHub release draft
+        default: false
+        type: boolean
+      verify_release_access:
+        description: Check access to PaperBloom-Releases without building or uploading
+        default: false
+        type: boolean
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: windows-release-${{ inputs.release_tag }}
+  cancel-in-progress: false
 
 jobs:
-  release:
+  verify-release-access:
+    if: ${{ inputs.verify_release_access && !inputs.create_draft && (github.repository == 'kavishka2002/Strcle---Copy' || github.event.repository.private) && github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check public feed access with the configured secret
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PAPERBLOOM_RELEASE_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo 'Set the PAPERBLOOM_RELEASE_TOKEN Actions secret in the repository running this workflow.' >&2
+            exit 1
+          fi
+          gh api user --silent
+          test "$(gh api repos/kavishka2002/PaperBloom-Releases --jq .visibility)" = public
+          echo 'Authenticated read access to the public PaperBloom-Releases repository verified.' >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    if: ${{ github.event.repository.private && !inputs.verify_release_access }}
     runs-on: windows-latest
     timeout-minutes: 90
     env:
-      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      MIGRATION_BASELINE: 47197a0e929254e596ae0d150eac270c73cd4d1c
+    outputs:
+      destination: ${{ steps.route.outputs.destination }}
     steps:
+      - name: Validate the source tag format
+        shell: bash
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Use a stable vMAJOR.MINOR.PATCH source tag." >&2
+            exit 1
+          fi
+
       - name: Check out the tagged commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: refs/tags/${{ inputs.release_tag }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -33,114 +73,207 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Verify the tag, package version, and checked-out commit
+      - name: Verify source version and installer identity
         shell: bash
         run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "Release tags must use stable vMAJOR.MINOR.PATCH versions." >&2
-            exit 1
-          fi
-          tag_version="${RELEASE_TAG#v}"
-          package_version="$(node -p 'require("./package.json").version')"
-          lock_version="$(node -p 'require("./package-lock.json").version')"
-          root_lock_version="$(node -p 'require("./package-lock.json").packages[""].version')"
-          if [[ "$tag_version" != "$package_version" ||
-                "$package_version" != "$lock_version" ||
-                "$package_version" != "$root_lock_version" ]]; then
-            echo "Tag, package.json, and package-lock.json versions must all match." >&2
-            exit 1
-          fi
-          checked_out_commit="$(git rev-parse HEAD)"
-          tagged_commit="$(git rev-parse "${RELEASE_TAG}^{commit}")"
-          if [[ "$checked_out_commit" != "$tagged_commit" ]]; then
-            echo "The checked-out commit does not match the release tag." >&2
-            exit 1
-          fi
+          node --input-type=commonjs <<'NODE'
+          const assert = require("node:assert/strict");
+          const { execFileSync } = require("node:child_process");
+          const pkg = require("./package.json");
+          const lock = require("./package-lock.json");
+          assert.equal(process.env.RELEASE_TAG, `v${pkg.version}`);
+          assert.equal(pkg.version, lock.version);
+          assert.equal(pkg.version, lock.packages[""].version);
+          assert.equal(pkg.build.appId, "lk.littlepaper.desktop");
+          assert.equal(pkg.build.productName, "LittlePaper");
+          if (pkg.version === "1.0.15") {
+            const baselineFile = file => JSON.parse(execFileSync(
+              "git", ["show", `${process.env.MIGRATION_BASELINE}:${file}`], { encoding: "utf8" }
+            ));
+            const oldPackage = baselineFile("package.json");
+            const oldLock = baselineFile("package-lock.json");
+            oldPackage.version = pkg.version;
+            oldPackage.build.publish = pkg.build.publish;
+            oldLock.version = pkg.version;
+            oldLock.packages[""].version = pkg.version;
+            assert.deepEqual(pkg, oldPackage);
+            assert.deepEqual(lock, oldLock);
+          }
+          NODE
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
-        run: npm test
-
-      - name: Run lint
-        run: npm run lint
-
-      - name: Check types
-        run: npm run typecheck
+      - name: Test and check the source
+        shell: bash
+        run: |
+          npm test
+          npm run lint
+          npm run typecheck
 
       - name: Build desktop production files
-        run: npm run desktop:build
+        shell: pwsh
+        run: |
+          $buildRoot = $env:GITHUB_WORKSPACE
+          if ($env:RELEASE_TAG -eq 'v1.0.15') {
+            # Ship the deployed runtime in the bridge. Carry over only packaging metadata.
+            $buildRoot = Join-Path $env:RUNNER_TEMP 'paperbloom-migration-runtime'
+            git worktree add --detach $buildRoot $env:MIGRATION_BASELINE
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            foreach ($file in @('package.json', 'package-lock.json')) {
+              Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE $file) -Destination $buildRoot
+            }
+            Set-Location -LiteralPath $buildRoot
+            npm ci
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          "DESKTOP_BUILD_DIRECTORY=$($buildRoot.Replace('\', '/'))" >> $env:GITHUB_ENV
+          npm run desktop:build
 
       - name: Build Windows installer without publishing
-        run: npx electron-builder --win nsis --publish never
+        working-directory: ${{ env.DESKTOP_BUILD_DIRECTORY }}
+        shell: bash
+        run: |
+          signing_options=()
+          if [[ -n "$CSC_LINK" || -n "$CSC_KEY_PASSWORD" ]]; then
+            signing_options+=("-c.forceCodeSigning=true")
+          fi
+          npx electron-builder --win nsis --publish never "${signing_options[@]}"
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
 
-      - name: Validate generated update assets
+      - name: Validate the embedded update feed and generated release assets
+        id: route
         shell: bash
         run: |
           version="${RELEASE_TAG#v}"
-          node scripts/verify-desktop-release.cjs release "$version"
+          output="$DESKTOP_BUILD_DIRECTORY/release"
+          destination="$(node scripts/desktop-release-routing.cjs "$version" "$output/win-unpacked/resources/app-update.yml")"
+          node scripts/verify-desktop-release.cjs "$output" "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "destination=$destination" >> "$GITHUB_OUTPUT"
+          echo "Draft destination for $RELEASE_TAG is $destination" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Refuse to alter an existing release
-        shell: bash
+      - name: Verify installer signing against the deployed baseline
+        if: ${{ inputs.create_draft }}
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_MODE: ${{ vars.WINDOWS_SIGNING_MODE }}
+          WINDOWS_SIGNING_SUBJECT: ${{ vars.WINDOWS_SIGNING_SUBJECT }}
         run: |
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "A release for $RELEASE_TAG already exists; refusing to overwrite it." >&2
+          $version = $env:RELEASE_TAG.Substring(1)
+          $installer = Join-Path $env:DESKTOP_BUILD_DIRECTORY "release/LittlePaper-Setup-$version.exe"
+          $signature = Get-AuthenticodeSignature -LiteralPath $installer
+          switch ($env:WINDOWS_SIGNING_MODE) {
+            'signed' {
+              if (!$env:WINDOWS_SIGNING_SUBJECT -or $signature.Status -ne 'Valid' -or
+                  $signature.SignerCertificate.Subject -ne $env:WINDOWS_SIGNING_SUBJECT) {
+                throw 'The installer signature does not match the expected publisher.'
+              }
+            }
+            'unsigned' {
+              if ($signature.Status -ne 'NotSigned') { throw 'Unexpected installer signature.' }
+            }
+            default { throw 'Set WINDOWS_SIGNING_MODE from the deployed installer before creating a draft.' }
+          }
+
+      - name: Store only the verified installer assets in the private workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release-${{ inputs.release_tag }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ env.DESKTOP_BUILD_DIRECTORY }}/release/LittlePaper-Setup-${{ steps.route.outputs.version }}.exe
+            ${{ env.DESKTOP_BUILD_DIRECTORY }}/release/LittlePaper-Setup-${{ steps.route.outputs.version }}.exe.blockmap
+            ${{ env.DESKTOP_BUILD_DIRECTORY }}/release/latest.yml
+
+  draft:
+    if: ${{ inputs.create_draft && github.event.repository.private }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: windows-release-drafts
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      DESTINATION: ${{ needs.build.outputs.destination }}
+    steps:
+      - name: Retrieve the verified Windows assets
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-release-${{ inputs.release_tag }}
+          path: release
+
+      - name: Upload and verify a draft on the approved public tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ needs.build.outputs.destination == 'kavishka2002/Strcle---Copy' && secrets.LEGACY_RELEASE_TOKEN || needs.build.outputs.destination == 'kavishka2002/PaperBloom-Releases' && secrets.PAPERBLOOM_RELEASE_TOKEN || '' }}
+          LEGACY_RELEASE_COMMIT: ${{ vars.LEGACY_RELEASE_COMMIT }}
+          PAPERBLOOM_RELEASE_COMMIT: ${{ vars.PAPERBLOOM_RELEASE_COMMIT }}
+        run: |
+          case "$DESTINATION" in
+            kavishka2002/Strcle---Copy)
+              approved_commit="$LEGACY_RELEASE_COMMIT"
+              notes="This Windows update moves the automatic update feed to PaperBloom-Releases."
+              ;;
+            kavishka2002/PaperBloom-Releases)
+              approved_commit="$PAPERBLOOM_RELEASE_COMMIT"
+              notes="Windows desktop update."
+              ;;
+            *)
+              echo "Unexpected draft destination." >&2
+              exit 1
+              ;;
+          esac
+          if [[ -z "$GH_TOKEN" || ! "$approved_commit" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Configure the destination token and approved public release commit first." >&2
             exit 1
           fi
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          if [[ "$DESTINATION" == "$GITHUB_REPOSITORY" ||
+                "$(gh api "repos/$DESTINATION" --jq .visibility)" != public ]]; then
+            echo "The destination must be a separate public distribution repository." >&2
+            exit 1
+          fi
+          actual_commit="$(gh api "repos/$DESTINATION/git/ref/tags/$RELEASE_TAG" \
+            --jq '.object | select(.type == "commit") | .sha')"
+          if [[ "$actual_commit" != "$approved_commit" ]]; then
+            echo "The destination must have a lightweight tag on the reviewed public distribution commit." >&2
+            exit 1
+          fi
+          tree="$(gh api "repos/$DESTINATION/commits/$actual_commit" --jq .commit.tree.sha)"
+          if [[ "$(gh api "repos/$DESTINATION/git/trees/$tree" --jq '.tree[] | [.type, .path] | join(":")')" != "blob:README.md" ]]; then
+            echo "The public release tag must contain only the distribution README." >&2
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" --repo "$DESTINATION" >/dev/null 2>&1; then
+            echo "A release or draft already exists for this tag." >&2
+            exit 1
+          fi
 
-      - name: Create draft release
-        shell: bash
-        run: |
-          gh release create "$RELEASE_TAG" \
-            --draft \
-            --verify-tag \
-            --title "LittlePaper $RELEASE_TAG" \
-            --notes "LittlePaper $RELEASE_TAG Windows desktop release" \
-            --repo "$GITHUB_REPOSITORY"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload validated update assets
-        shell: bash
-        run: |
-          version="$(node -p 'require("./package.json").version')"
-          gh release upload "$RELEASE_TAG" \
-            "release/LittlePaper-Setup-${version}.exe" \
-            "release/latest.yml" \
-            "release/LittlePaper-Setup-${version}.exe.blockmap" \
-            --repo "$GITHUB_REPOSITORY"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Download and verify published draft assets
-        shell: bash
-        run: |
-          version="$(node -p 'require("./package.json").version')"
-          installer="LittlePaper-Setup-${version}.exe"
-          blockmap="${installer}.blockmap"
-          assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' --repo "$GITHUB_REPOSITORY")"
-          for asset in "$installer" "latest.yml" "$blockmap"; do
-            if ! grep -Fxq -- "$asset" <<< "$assets"; then
-              echo "Required release asset is missing: $asset" >&2
-              exit 1
-            fi
+          version="${RELEASE_TAG#v}"
+          installer="LittlePaper-Setup-$version.exe"
+          assets=("$installer" "$installer.blockmap" "latest.yml")
+          for asset in "${assets[@]}"; do
+            test -s "release/$asset"
           done
-          verify_directory="$(node -e 'const fs = require("node:fs"); const os = require("node:os"); const path = require("node:path"); process.stdout.write(fs.mkdtempSync(path.join(os.tmpdir(), "littlepaper-release-verify-")))')"
-          gh release download "$RELEASE_TAG" \
-            --pattern "$installer" \
-            --pattern "latest.yml" \
-            --pattern "$blockmap" \
-            --dir "$verify_directory" \
-            --repo "$GITHUB_REPOSITORY"
-          node scripts/verify-desktop-release.cjs release "$version" "$verify_directory"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish verified release
-        shell: bash
-        run: gh release edit "$RELEASE_TAG" --draft=false --repo "$GITHUB_REPOSITORY"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          gh release create "$RELEASE_TAG" --repo "$DESTINATION" --draft --verify-tag \
+            --title "LittlePaper $RELEASE_TAG" --notes "$notes" \
+            "release/$installer" "release/$installer.blockmap" "release/latest.yml"
+
+          expected="$(printf '%s\n' "${assets[@]}" | sort)"
+          uploaded="$(gh release view "$RELEASE_TAG" --repo "$DESTINATION" --json assets,isDraft \
+            --jq 'select(.isDraft) | .assets[].name' | sort)"
+          if [[ "$expected" != "$uploaded" ]]; then
+            echo "The draft must contain exactly the three approved assets." >&2
+            exit 1
+          fi
+          verify_directory="$(mktemp -d)"
+          gh release download "$RELEASE_TAG" --repo "$DESTINATION" --dir "$verify_directory" \
+            --pattern "$installer" --pattern "$installer.blockmap" --pattern "latest.yml"
+          for asset in "${assets[@]}"; do
+            cmp -- "release/$asset" "$verify_directory/$asset"
+          done
+          echo "Verified draft in $DESTINATION. Publish manually after approval." >> "$GITHUB_STEP_SUMMARY"
