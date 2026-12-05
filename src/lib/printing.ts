@@ -1,7 +1,9 @@
-import type { PrintSubjectCopy, StickerDesign } from "@/types";
+import type { PrintSubjectCopy, StickerDesign, StickerTemplate } from "@/types";
+import { createDesign } from "./design";
 import { isEnglishCardSubject } from "./subject-labels";
 
 export function getPrintSubjects(design: StickerDesign): string[] {
+  if (design.labelMode === "name") return [""];
   const selectedSubjects = design.printSubjects?.map(subject => subject.trim()).filter(Boolean) ?? [];
   if (selectedSubjects.length) return selectedSubjects;
 
@@ -49,7 +51,10 @@ export function createPrintSticker(design: StickerDesign, subject: string): Stic
   const school = englishSubject ? design.englishCardSchool : design.defaultCardSchool;
   return {
     ...design,
-    texts: design.texts.map(text => text.field === "subject"
+    texts: design.texts.map(text => (design.labelMode === "name" && text.field !== "name")
+      || (design.labelMode === "subject" && text.field !== "subject")
+      ? { ...text, visible: false }
+      : text.field === "subject"
       ? {
         ...text,
         text: subject,
@@ -65,6 +70,15 @@ export function createPrintSticker(design: StickerDesign, subject: string): Stic
       : text),
     printSubjects: undefined
   };
+}
+
+export function createStyledPrintSticker(design: StickerDesign, subject: string, template?: StickerTemplate): StickerDesign {
+  const original = createPrintSticker(design, subject);
+  if (!template || template.kind !== design.kind || template.labelMode === "name") return original;
+  const field = (id: "name" | "grade" | "school") => original.texts.find(text => text.field === id)?.text ?? "";
+  return createDesign(design.name, {
+    name: field("name"), grade: field("grade"), school: field("school"), subject
+  }, template, design.language);
 }
 
 export function getPrintSubjectIndex(stickerIndex: number, subjectCount: number): number {

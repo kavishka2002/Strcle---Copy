@@ -40,6 +40,9 @@ async function inspectReleaseAssets(directory, version) {
     if (!file.isFile() || file.size === 0) {
       throw new Error(`Required release asset is missing or empty: ${path.basename(filePath)}`);
     }
+    if (file.size >= 2 ** 31) {
+      throw new Error(`GitHub release assets must be under 2 GiB: ${path.basename(filePath)}`);
+    }
   }
 
   const manifest = await readFile(manifestPath, "utf8");

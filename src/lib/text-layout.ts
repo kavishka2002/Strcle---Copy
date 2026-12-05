@@ -36,9 +36,8 @@ function lineWidths(text: string, fontSize: number, letterSpacing: number, maxWi
 }
 
 export function getDisplayText(text: TextElement): string {
-  return text.field === "custom" && text.customLabel?.trim()
-    ? `${text.customLabel.trim()}: ${text.text}`
-    : text.text;
+  const label = (text.field === "custom" ? text.customLabel : text.prefix)?.trim();
+  return label ? `${label}: ${text.text}` : text.text;
 }
 
 export function getFittedFontSize(

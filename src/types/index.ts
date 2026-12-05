@@ -24,6 +24,7 @@ export interface TextElement {
   id: string;
   field: "name" | "grade" | "subject" | "school" | "custom";
   customLabel?: string;
+  prefix?: string;
   text: string;
   visible: boolean;
   fontFamily: EnglishFontFamily | SinhalaFontFamily;
@@ -34,6 +35,8 @@ export interface TextElement {
   wrap?: boolean;
   color: string;
   gradientEnd?: string;
+  outlineColor?: string;
+  shadowColor?: string;
   bold: boolean;
   align: "left" | "center" | "right";
   x: number;
@@ -51,6 +54,8 @@ export interface DesignImage {
   y: number;
   width: number;
   rotation: number;
+  shape?: "circle";
+  role?: "reference-character";
 }
 
 export interface PrintSubjectCopy {
@@ -83,6 +88,7 @@ export interface StickerDesign {
   texts: TextElement[];
   printSubjects?: string[];
   printSubjectCopies?: PrintSubjectCopy[];
+  printSubjectStyles?: { subject: string; templateId: string }[];
   defaultCardName?: string;
   defaultCardGrade?: string;
   defaultCardSchool?: string;

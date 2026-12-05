@@ -157,17 +157,6 @@ export async function initializeLocalAccounts(): Promise<void> {
             if (accounts.some(account => account.id !== existing.id && account.normalizedUsername === seed.normalizedUsername)) {
               throw new Error(`Source-provisioned username ${seed.username} is already in use.`);
             }
-            const updated = { ...existing, username: seed.username, normalizedUsername: seed.normalizedUsername };
-            if (existing.provisionedPasswordHash !== seed.passwordHash) {
-              updated.mustChangePassword = seed.mustChangePassword;
-              updated.salt = seed.salt;
-              updated.passwordHash = seed.passwordHash;
-              updated.provisionedPasswordHash = seed.passwordHash;
-              updated.failedAttempts = 0;
-              updated.lockedUntil = 0;
-            }
-            store.put(updated);
-            accounts[accounts.indexOf(existing)] = updated;
             continue;
           }
           if (accounts.some(account => account.normalizedUsername === seed.normalizedUsername)) {

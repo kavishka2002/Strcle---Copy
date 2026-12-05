@@ -1,0 +1,1647 @@
+{
+  "backgrounds": [
+    {
+      "id": "cartoon-subject-stitch",
+      "file": "cartoon-subject-stitch.webp",
+      "width": 680,
+      "height": 680,
+      "transparent": true,
+      "panel": {
+        "x": 50,
+        "width": 65,
+        "top": 78,
+        "bottom": 91
+      },
+      "source": {
+        "sourceUrl": "https://www.amazon.ie/Disney-Store-Large-Stitch-Height/dp/B0BGXFM5MS",
+        "author": "Disney Store product photo via Amazon",
+        "license": "Source product photo",
+        "attributionRequired": true
+      }
+    },
+    {
+      "id": "cartoon-subject-labubu",
+      "file": "cartoon-subject-labubu.webp",
+      "width": 680,
+      "height": 680,
+      "transparent": true,
+      "panel": {
+        "x": 50,
+        "width": 65,
+        "top": 78,
+        "bottom": 91
+      },
+      "source": {
+        "sourceUrl": "https://securedstuff.pl/products/pop-mart-labubu-the-monsters-have-a-seat-zizi-vinyl-plush",
+        "author": "Labubu ZIZI product photo via Secured Stuff",
+        "license": "Source product photo",
+        "attributionRequired": true
+      }
+    },
+    {
+      "id": "berry-01",
+      "file": "berry-01.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 60,
+        "bottom": 96
+      }
+    },
+    {
+      "id": "berry-02",
+      "file": "berry-02.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 59,
+        "bottom": 96
+      }
+    },
+    {
+      "id": "berry-03",
+      "file": "berry-03.webp",
+      "width": 764,
+      "height": 256,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 54,
+        "bottom": 91
+      }
+    },
+    {
+      "id": "berry-04",
+      "file": "berry-04.webp",
+      "width": 764,
+      "height": 256,
+      "transparent": false,
+      "panel": {
+        "x": 74.0,
+        "width": 42,
+        "top": 54,
+        "bottom": 91
+      }
+    },
+    {
+      "id": "berry-05",
+      "file": "berry-05.webp",
+      "width": 764,
+      "height": 242,
+      "transparent": false,
+      "panel": {
+        "x": 75.5,
+        "width": 39,
+        "top": 49,
+        "bottom": 91
+      }
+    },
+    {
+      "id": "berry-06",
+      "file": "berry-06.webp",
+      "width": 764,
+      "height": 242,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 51,
+        "bottom": 91
+      }
+    },
+    {
+      "id": "berry-07",
+      "file": "berry-07.webp",
+      "width": 764,
+      "height": 258,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 52,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "berry-08",
+      "file": "berry-08.webp",
+      "width": 764,
+      "height": 258,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 52,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "butterflies-01",
+      "file": "butterflies-01.webp",
+      "width": 765,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 60,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "butterflies-02",
+      "file": "butterflies-02.webp",
+      "width": 763,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 60,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "butterflies-03",
+      "file": "butterflies-03.webp",
+      "width": 765,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "butterflies-04",
+      "file": "butterflies-04.webp",
+      "width": 763,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 59,
+        "bottom": 91
+      }
+    },
+    {
+      "id": "butterflies-05",
+      "file": "butterflies-05.webp",
+      "width": 765,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "butterflies-06",
+      "file": "butterflies-06.webp",
+      "width": 763,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "butterflies-07",
+      "file": "butterflies-07.webp",
+      "width": 765,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 60,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "butterflies-08",
+      "file": "butterflies-08.webp",
+      "width": 763,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 60,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "character-frames-01",
+      "file": "character-frames-01.webp",
+      "width": 941,
+      "height": 1672,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "character-frames-02",
+      "file": "character-frames-02.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "character-frames-03",
+      "file": "character-frames-03.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "character-frames-04",
+      "file": "character-frames-04.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "character-frames-05",
+      "file": "character-frames-05.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "character-frames-06",
+      "file": "character-frames-06.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "character-frames-07",
+      "file": "character-frames-07.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "character-frames-08",
+      "file": "character-frames-08.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "dinosaurs-01",
+      "file": "dinosaurs-01.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 61,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "dinosaurs-02",
+      "file": "dinosaurs-02.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 61,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "dinosaurs-03",
+      "file": "dinosaurs-03.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 61,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "dinosaurs-04",
+      "file": "dinosaurs-04.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 61,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "dinosaurs-05",
+      "file": "dinosaurs-05.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 61,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "dinosaurs-06",
+      "file": "dinosaurs-06.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 61,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "dinosaurs-07",
+      "file": "dinosaurs-07.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 61,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "dinosaurs-08",
+      "file": "dinosaurs-08.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 61,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "mermaids-01",
+      "file": "mermaids-01.webp",
+      "width": 620,
+      "height": 309,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "mermaids-02",
+      "file": "mermaids-02.webp",
+      "width": 619,
+      "height": 309,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 62,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "mermaids-03",
+      "file": "mermaids-03.webp",
+      "width": 620,
+      "height": 315,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "mermaids-04",
+      "file": "mermaids-04.webp",
+      "width": 619,
+      "height": 315,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "mermaids-05",
+      "file": "mermaids-05.webp",
+      "width": 620,
+      "height": 308,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "mermaids-06",
+      "file": "mermaids-06.webp",
+      "width": 619,
+      "height": 308,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "mermaids-07",
+      "file": "mermaids-07.webp",
+      "width": 620,
+      "height": 313,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 62,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "mermaids-08",
+      "file": "mermaids-08.webp",
+      "width": 619,
+      "height": 313,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "ocean-01",
+      "file": "ocean-01.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 58,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "ocean-02",
+      "file": "ocean-02.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 58,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "ocean-03",
+      "file": "ocean-03.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 58,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "ocean-04",
+      "file": "ocean-04.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 58,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "ocean-05",
+      "file": "ocean-05.webp",
+      "width": 764,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 58,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "ocean-06",
+      "file": "ocean-06.webp",
+      "width": 764,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 58,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "ocean-07",
+      "file": "ocean-07.webp",
+      "width": 764,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 58,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "ocean-08",
+      "file": "ocean-08.webp",
+      "width": 764,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 58,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "pink-clouds",
+      "file": "pink-clouds.webp",
+      "width": 1300,
+      "height": 740,
+      "transparent": false,
+      "panel": null,
+      "source": {
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:CottonCandyPinkClouds.png",
+        "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/39/CottonCandyPinkClouds.png",
+        "author": "AborontsOgley009293",
+        "license": "CC0-1.0",
+        "attributionRequired": false,
+        "changes": "Cropped, softened, and converted to WebP."
+      }
+    },
+    {
+      "id": "puppy-race-01",
+      "file": "puppy-race-01.webp",
+      "width": 507,
+      "height": 259,
+      "transparent": false,
+      "panel": {
+        "x": 74.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "puppy-race-02",
+      "file": "puppy-race-02.webp",
+      "width": 509,
+      "height": 259,
+      "transparent": false,
+      "panel": {
+        "x": 74.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "puppy-race-03",
+      "file": "puppy-race-03.webp",
+      "width": 507,
+      "height": 246,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 58,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "puppy-race-04",
+      "file": "puppy-race-04.webp",
+      "width": 509,
+      "height": 246,
+      "transparent": false,
+      "panel": {
+        "x": 74.0,
+        "width": 42,
+        "top": 58,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "puppy-race-05",
+      "file": "puppy-race-05.webp",
+      "width": 507,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 74.0,
+        "width": 42,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "puppy-race-06",
+      "file": "puppy-race-06.webp",
+      "width": 509,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 74.0,
+        "width": 42,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "puppy-race-07",
+      "file": "puppy-race-07.webp",
+      "width": 507,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 74.0,
+        "width": 42,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "puppy-race-08",
+      "file": "puppy-race-08.webp",
+      "width": 509,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "puppy-race-09",
+      "file": "puppy-race-09.webp",
+      "width": 507,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "puppy-race-10",
+      "file": "puppy-race-10.webp",
+      "width": 509,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 74.0,
+        "width": 42,
+        "top": 59,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "puppy-race-11",
+      "file": "puppy-race-11.webp",
+      "width": 507,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "puppy-race-12",
+      "file": "puppy-race-12.webp",
+      "width": 509,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 59,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "riders-01",
+      "file": "riders-01.webp",
+      "width": 763,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 53,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "riders-02",
+      "file": "riders-02.webp",
+      "width": 765,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 53,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "riders-03",
+      "file": "riders-03.webp",
+      "width": 763,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 55,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "riders-04",
+      "file": "riders-04.webp",
+      "width": 765,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 55,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "riders-05",
+      "file": "riders-05.webp",
+      "width": 763,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 54,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "riders-06",
+      "file": "riders-06.webp",
+      "width": 765,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 53,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "riders-07",
+      "file": "riders-07.webp",
+      "width": 763,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 54,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "riders-08",
+      "file": "riders-08.webp",
+      "width": 765,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 72.5,
+        "width": 45,
+        "top": 54,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "royal-glam-01",
+      "file": "royal-glam-01.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "royal-glam-02",
+      "file": "royal-glam-02.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "royal-glam-03",
+      "file": "royal-glam-03.webp",
+      "width": 764,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "royal-glam-04",
+      "file": "royal-glam-04.webp",
+      "width": 764,
+      "height": 251,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "royal-glam-05",
+      "file": "royal-glam-05.webp",
+      "width": 764,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 45,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "royal-glam-06",
+      "file": "royal-glam-06.webp",
+      "width": 764,
+      "height": 253,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "royal-glam-07",
+      "file": "royal-glam-07.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 74.0,
+        "width": 42,
+        "top": 59,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "royal-glam-08",
+      "file": "royal-glam-08.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 42,
+        "top": 60,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "safari-01",
+      "file": "safari-01.webp",
+      "width": 539,
+      "height": 357,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 62,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "safari-02",
+      "file": "safari-02.webp",
+      "width": 539,
+      "height": 357,
+      "transparent": false,
+      "panel": {
+        "x": 68.0,
+        "width": 48,
+        "top": 61,
+        "bottom": 94
+      }
+    },
+    {
+      "id": "safari-03",
+      "file": "safari-03.webp",
+      "width": 539,
+      "height": 359,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 62,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "safari-04",
+      "file": "safari-04.webp",
+      "width": 539,
+      "height": 359,
+      "transparent": false,
+      "panel": {
+        "x": 68.0,
+        "width": 48,
+        "top": 61,
+        "bottom": 94
+      }
+    },
+    {
+      "id": "safari-05",
+      "file": "safari-05.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 62,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "safari-06",
+      "file": "safari-06.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": {
+        "x": 68.0,
+        "width": 48,
+        "top": 61,
+        "bottom": 94
+      }
+    },
+    {
+      "id": "safari-07",
+      "file": "safari-07.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 61,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "safari-08",
+      "file": "safari-08.webp",
+      "width": 539,
+      "height": 358,
+      "transparent": false,
+      "panel": {
+        "x": 69.5,
+        "width": 51,
+        "top": 62,
+        "bottom": 93
+      }
+    },
+    {
+      "id": "storybook-01",
+      "file": "storybook-01.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 62,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "storybook-02",
+      "file": "storybook-02.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 62,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "storybook-03",
+      "file": "storybook-03.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 62,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "storybook-04",
+      "file": "storybook-04.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 62,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "storybook-05",
+      "file": "storybook-05.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 62,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "storybook-06",
+      "file": "storybook-06.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 62,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "storybook-07",
+      "file": "storybook-07.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 62,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "storybook-08",
+      "file": "storybook-08.webp",
+      "width": 764,
+      "height": 252,
+      "transparent": false,
+      "panel": {
+        "x": 71.0,
+        "width": 48,
+        "top": 62,
+        "bottom": 92
+      }
+    },
+    {
+      "id": "subjects-01",
+      "file": "subjects-01.webp",
+      "width": 510,
+      "height": 505,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "subjects-02",
+      "file": "subjects-02.webp",
+      "width": 506,
+      "height": 505,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "subjects-03",
+      "file": "subjects-03.webp",
+      "width": 510,
+      "height": 493,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "subjects-04",
+      "file": "subjects-04.webp",
+      "width": 506,
+      "height": 493,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "subjects-05",
+      "file": "subjects-05.webp",
+      "width": 510,
+      "height": 526,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "subjects-06",
+      "file": "subjects-06.webp",
+      "width": 506,
+      "height": 526,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "vehicles-01",
+      "file": "vehicles-01.webp",
+      "width": 509,
+      "height": 508,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "vehicles-02",
+      "file": "vehicles-02.webp",
+      "width": 507,
+      "height": 508,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "vehicles-03",
+      "file": "vehicles-03.webp",
+      "width": 509,
+      "height": 508,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "vehicles-04",
+      "file": "vehicles-04.webp",
+      "width": 507,
+      "height": 508,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "vehicles-05",
+      "file": "vehicles-05.webp",
+      "width": 509,
+      "height": 508,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "vehicles-06",
+      "file": "vehicles-06.webp",
+      "width": 507,
+      "height": 508,
+      "transparent": true,
+      "panel": null
+    },
+    {
+      "id": "wide-frames-01",
+      "file": "wide-frames-01.webp",
+      "width": 507,
+      "height": 339,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "wide-frames-02",
+      "file": "wide-frames-02.webp",
+      "width": 508,
+      "height": 339,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "wide-frames-03",
+      "file": "wide-frames-03.webp",
+      "width": 509,
+      "height": 339,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "wide-frames-04",
+      "file": "wide-frames-04.webp",
+      "width": 507,
+      "height": 312,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "wide-frames-05",
+      "file": "wide-frames-05.webp",
+      "width": 508,
+      "height": 312,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "wide-frames-06",
+      "file": "wide-frames-06.webp",
+      "width": 509,
+      "height": 312,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "wide-frames-07",
+      "file": "wide-frames-07.webp",
+      "width": 507,
+      "height": 361,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "wide-frames-08",
+      "file": "wide-frames-08.webp",
+      "width": 508,
+      "height": 361,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "wide-frames-09",
+      "file": "wide-frames-09.webp",
+      "width": 509,
+      "height": 361,
+      "transparent": false,
+      "panel": null
+    },
+    {
+      "id": "illustrated-subjects-01",
+      "file": "illustrated-subjects-01.webp",
+      "width": 476,
+      "height": 492,
+      "transparent": true,
+      "panel": {
+        "x": 49.37,
+        "width": 79.83,
+        "top": 77.64,
+        "bottom": 93.09
+      }
+    },
+    {
+      "id": "illustrated-subjects-02",
+      "file": "illustrated-subjects-02.webp",
+      "width": 487,
+      "height": 493,
+      "transparent": true,
+      "panel": {
+        "x": 49.28,
+        "width": 78.03,
+        "top": 77.48,
+        "bottom": 92.9
+      }
+    },
+    {
+      "id": "illustrated-subjects-03",
+      "file": "illustrated-subjects-03.webp",
+      "width": 477,
+      "height": 495,
+      "transparent": true,
+      "panel": {
+        "x": 50.31,
+        "width": 79.66,
+        "top": 77.78,
+        "bottom": 93.13
+      }
+    },
+    {
+      "id": "illustrated-subjects-04",
+      "file": "illustrated-subjects-04.webp",
+      "width": 478,
+      "height": 504,
+      "transparent": true,
+      "panel": {
+        "x": 50.63,
+        "width": 79.5,
+        "top": 77.78,
+        "bottom": 92.86
+      }
+    },
+    {
+      "id": "illustrated-subjects-05",
+      "file": "illustrated-subjects-05.webp",
+      "width": 524,
+      "height": 507,
+      "transparent": true,
+      "panel": {
+        "x": 48.85,
+        "width": 72.52,
+        "top": 77.71,
+        "bottom": 92.7
+      }
+    },
+    {
+      "id": "illustrated-subjects-06",
+      "file": "illustrated-subjects-06.webp",
+      "width": 487,
+      "height": 507,
+      "transparent": true,
+      "panel": {
+        "x": 50.1,
+        "width": 78.03,
+        "top": 77.71,
+        "bottom": 92.7
+      }
+    },
+    {
+      "id": "cartoon-subject-woodland",
+      "file": "cartoon-subject-woodland.webp",
+      "width": 626,
+      "height": 614,
+      "transparent": true,
+      "panel": {
+        "x": 49.84,
+        "width": 57,
+        "top": 81.13,
+        "bottom": 93.13
+      }
+    },
+    {
+      "id": "cartoon-subject-moonlight",
+      "file": "cartoon-subject-moonlight.webp",
+      "width": 628,
+      "height": 618,
+      "transparent": true,
+      "panel": {
+        "x": 50.32,
+        "width": 57,
+        "top": 80.73,
+        "bottom": 92.73
+      }
+    },
+    {
+      "id": "cartoon-subject-maple",
+      "file": "cartoon-subject-maple.webp",
+      "width": 626,
+      "height": 640,
+      "transparent": true,
+      "panel": {
+        "x": 49.68,
+        "width": 57,
+        "top": 78.69,
+        "bottom": 90.69
+      }
+    },
+    {
+      "id": "cartoon-subject-reef",
+      "file": "cartoon-subject-reef.webp",
+      "width": 628,
+      "height": 636,
+      "transparent": true,
+      "panel": {
+        "x": 50.16,
+        "width": 57,
+        "top": 78.75,
+        "bottom": 90.75
+      }
+    },
+    {
+      "id": "cosmic-cliffs-banner",
+      "file": "cosmic-cliffs-banner.webp",
+      "width": 660,
+      "height": 382,
+      "transparent": false,
+      "panel": null,
+      "source": {
+        "sourceUrl": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/",
+        "author": "NASA, ESA, CSA, STScI",
+        "license": "NASA Webb image usage policy",
+        "attributionRequired": true
+      }
+    },
+    {
+      "id": "cartoon-full-stitch",
+      "file": "cartoon-full-stitch.webp",
+      "width": 920,
+      "height": 470,
+      "transparent": true,
+      "panel": {
+        "x": 70.7,
+        "width": 43,
+        "top": 11.2,
+        "bottom": 89
+      },
+      "source": {
+        "sourceUrl": "https://www.amazon.ie/Disney-Store-Large-Stitch-Height/dp/B0BGXFM5MS",
+        "author": "Disney Store product photo via Amazon",
+        "license": "Source product photo",
+        "attributionRequired": true
+      }
+    },
+    {
+      "id": "cartoon-full-labubu",
+      "file": "cartoon-full-labubu.webp",
+      "width": 920,
+      "height": 470,
+      "transparent": true,
+      "panel": {
+        "x": 70.7,
+        "width": 43,
+        "top": 11.2,
+        "bottom": 89
+      },
+      "source": {
+        "sourceUrl": "https://securedstuff.pl/products/pop-mart-labubu-the-monsters-have-a-seat-zizi-vinyl-plush",
+        "author": "Labubu ZIZI product photo via Secured Stuff",
+        "license": "Source product photo",
+        "attributionRequired": true
+      }
+    }
+  ],
+  "characters": [
+    {
+      "id": "original-01",
+      "file": "original-01.webp",
+      "width": 340,
+      "height": 402,
+      "transparent": true,
+      "panel": null,
+      "name": "Backpack Schoolboy"
+    },
+    {
+      "id": "original-02",
+      "file": "original-02.webp",
+      "width": 415,
+      "height": 402,
+      "transparent": true,
+      "panel": null,
+      "name": "Lavender Schoolgirl"
+    },
+    {
+      "id": "original-03",
+      "file": "original-03.webp",
+      "width": 394,
+      "height": 391,
+      "transparent": true,
+      "panel": null,
+      "name": "Pencil Puppy"
+    },
+    {
+      "id": "original-04",
+      "file": "original-04.webp",
+      "width": 406,
+      "height": 401,
+      "transparent": true,
+      "panel": null,
+      "name": "Mint Triceratops"
+    },
+    {
+      "id": "original-05",
+      "file": "original-05.webp",
+      "width": 426,
+      "height": 401,
+      "transparent": true,
+      "panel": null,
+      "name": "Garden Butterfly"
+    },
+    {
+      "id": "original-06",
+      "file": "original-06.webp",
+      "width": 413,
+      "height": 385,
+      "transparent": true,
+      "panel": null,
+      "name": "Star Astronaut"
+    },
+    {
+      "id": "original-07",
+      "file": "original-07.webp",
+      "width": 426,
+      "height": 384,
+      "transparent": true,
+      "panel": null,
+      "name": "Red Racing Car"
+    },
+    {
+      "id": "original-08",
+      "file": "original-08.webp",
+      "width": 427,
+      "height": 386,
+      "transparent": true,
+      "panel": null,
+      "name": "Petal Fairy"
+    },
+    {
+      "id": "original-09",
+      "file": "original-09.webp",
+      "width": 427,
+      "height": 394,
+      "transparent": true,
+      "panel": null,
+      "name": "Sea Turtle"
+    }
+  ]
+}

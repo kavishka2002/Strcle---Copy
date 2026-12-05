@@ -726,6 +726,7 @@ button { cursor: pointer; }
 .template-card.selected { border-color: #57917a; box-shadow: 0 0 0 2px #57917a20; }
 .template-preview-wrap { position: relative; display: grid; width: 100%; aspect-ratio: 1.45; place-items: center; overflow: hidden; background: #faf7f2; padding: 15px; }
 .template-preview-wrap .preview-sticker { width: 94%; }
+.template-card.subject-template-card .template-preview-wrap { aspect-ratio: 1; }
 .template-motif { position: absolute; z-index: 3; right: 10px; top: 7px; color: #c88a3d; font-size: 17px; opacity: .85; }
 .template-card.compact .template-preview-wrap { aspect-ratio: 1.65; padding: 10px; }
 .template-card.compact .template-card > div { padding-bottom: 7px; }
@@ -3073,6 +3074,19 @@ html[data-theme="dark"] .env-search input[type="search"]:not([disabled]) { backg
   .auth-page .auth-input-wrap:focus-within { border-color: var(--studio-focus); box-shadow: 0 0 0 3px var(--studio-selected); }
   .studio-dashboard .template-preview-wrap,
   .studio-dashboard .design-card-preview { background: #19334f; }
+  .studio-colorful-templates .template-preview-wrap {
+    aspect-ratio: 1;
+    background: linear-gradient(145deg, #e1f2ff, #f9f0ff);
+  }
+  .studio-colorful-templates .template-card:nth-child(3n + 2) .template-preview-wrap {
+    background: linear-gradient(145deg, #ffecd6, #fff4f9);
+  }
+  .studio-colorful-templates .template-card:nth-child(3n) .template-preview-wrap {
+    background: linear-gradient(145deg, #ddf7e8, #f0f0ff);
+  }
+  @container (min-width: 690px) {
+    .studio-colorful-templates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
   .studio-dashboard .empty-strip { border-color: var(--studio-line); background: #11253c; color: var(--studio-muted); }
   @container (min-width: 690px) {
     .studio-hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: 255px; gap: 16px; }
@@ -3081,13 +3095,16 @@ html[data-theme="dark"] .env-search input[type="search"]:not([disabled]) { backg
       position: absolute;
       inset: -20% -8%;
       border-radius: 50%;
-      background: radial-gradient(ellipse, #67b6ff3d, transparent 68%);
+      background: linear-gradient(#15152d3d, #15152d55), url("/stickers/backgrounds/cosmic-cliffs-banner.webp") center / cover;
+      mask-image: radial-gradient(ellipse, #000 28%, transparent 72%);
       content: "";
     }
     .studio-hero-sample { position: absolute; width: min(74%, 270px); }
     .studio-hero-sample:first-child { top: 4%; left: 5%; transform: rotate(-11deg); }
     .studio-hero-sample:last-child { bottom: 1%; right: 0; transform: rotate(9deg); }
     .studio-hero-sample .preview-sticker { width: 100%; box-shadow: 0 12px 35px #030e21b0; }
+    .studio-hero-subject { width: min(48%, 180px); }
+    .studio-hero-subject .preview-sticker { box-shadow: none; filter: drop-shadow(0 10px 18px #030e2190); }
   }
   @container (max-width: 460px) {
     .studio-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

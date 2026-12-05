@@ -1,0 +1,1123 @@
+[
+  {
+    "id": "cartoon-subject-stitch",
+    "name": "Stitch",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "cartoon-subject-labubu",
+    "name": "Labubu",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "royal-glam-01",
+    "name": "Tiara & Roses",
+    "group": "royal-glam",
+    "category": "Princesses",
+    "references": [
+      1
+    ]
+  },
+  {
+    "id": "royal-glam-02",
+    "name": "Palace Puppy",
+    "group": "royal-glam",
+    "category": "Princesses",
+    "references": [
+      1
+    ]
+  },
+  {
+    "id": "royal-glam-03",
+    "name": "Shopping Day",
+    "group": "royal-glam",
+    "category": "Princesses",
+    "references": [
+      1
+    ]
+  },
+  {
+    "id": "royal-glam-04",
+    "name": "Butterfly Ball",
+    "group": "royal-glam",
+    "category": "Princesses",
+    "references": [
+      1
+    ]
+  },
+  {
+    "id": "royal-glam-05",
+    "name": "Kitten & Roses",
+    "group": "royal-glam",
+    "category": "Princesses",
+    "references": [
+      1
+    ]
+  },
+  {
+    "id": "royal-glam-06",
+    "name": "Wish Fairy",
+    "group": "royal-glam",
+    "category": "Princesses",
+    "references": [
+      1
+    ]
+  },
+  {
+    "id": "royal-glam-07",
+    "name": "Balloon Party",
+    "group": "royal-glam",
+    "category": "Princesses",
+    "references": [
+      1
+    ]
+  },
+  {
+    "id": "royal-glam-08",
+    "name": "Sunhat & Shades",
+    "group": "royal-glam",
+    "category": "Princesses",
+    "references": [
+      1
+    ]
+  },
+  {
+    "id": "puppy-race-01",
+    "name": "Puppy Friends",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-02",
+    "name": "Cottage Hug",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-03",
+    "name": "Cool Blue Pup",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-04",
+    "name": "Butterfly Puppy",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-05",
+    "name": "Garden Duo",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-06",
+    "name": "Cottage Pup",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-07",
+    "name": "Red Track Bike",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-08",
+    "name": "Blue Track Bike",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-09",
+    "name": "Green Dirt Bike",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-10",
+    "name": "Yellow Road Bike",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-11",
+    "name": "Checkered Sprint",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "puppy-race-12",
+    "name": "Green Circuit",
+    "group": "puppy-race",
+    "category": "Puppies & Racing",
+    "references": [
+      2
+    ]
+  },
+  {
+    "id": "riders-01",
+    "name": "Trophy Rider",
+    "group": "riders",
+    "category": "Puppies & Racing",
+    "references": [
+      3
+    ]
+  },
+  {
+    "id": "riders-02",
+    "name": "Red Helmet Racer",
+    "group": "riders",
+    "category": "Puppies & Racing",
+    "references": [
+      3
+    ]
+  },
+  {
+    "id": "riders-03",
+    "name": "Trackside Rider",
+    "group": "riders",
+    "category": "Puppies & Racing",
+    "references": [
+      3
+    ]
+  },
+  {
+    "id": "riders-04",
+    "name": "Blue Dirt Bike",
+    "group": "riders",
+    "category": "Puppies & Racing",
+    "references": [
+      3
+    ]
+  },
+  {
+    "id": "riders-05",
+    "name": "Forest Motocross",
+    "group": "riders",
+    "category": "Puppies & Racing",
+    "references": [
+      3
+    ]
+  },
+  {
+    "id": "riders-06",
+    "name": "Gold Road Rider",
+    "group": "riders",
+    "category": "Puppies & Racing",
+    "references": [
+      3
+    ]
+  },
+  {
+    "id": "riders-07",
+    "name": "Park Cyclist",
+    "group": "riders",
+    "category": "Puppies & Racing",
+    "references": [
+      3
+    ]
+  },
+  {
+    "id": "riders-08",
+    "name": "Finish Flag",
+    "group": "riders",
+    "category": "Puppies & Racing",
+    "references": [
+      3
+    ]
+  },
+  {
+    "id": "dinosaurs-01",
+    "name": "Volcano Rex",
+    "group": "dinosaurs",
+    "category": "Dinosaurs",
+    "references": [
+      5
+    ]
+  },
+  {
+    "id": "dinosaurs-02",
+    "name": "Violet Triceratops",
+    "group": "dinosaurs",
+    "category": "Dinosaurs",
+    "references": [
+      5
+    ]
+  },
+  {
+    "id": "dinosaurs-03",
+    "name": "Blue Longneck",
+    "group": "dinosaurs",
+    "category": "Dinosaurs",
+    "references": [
+      5
+    ]
+  },
+  {
+    "id": "dinosaurs-04",
+    "name": "Golden Stegosaurus",
+    "group": "dinosaurs",
+    "category": "Dinosaurs",
+    "references": [
+      5
+    ]
+  },
+  {
+    "id": "dinosaurs-05",
+    "name": "Hatching Dino",
+    "group": "dinosaurs",
+    "category": "Dinosaurs",
+    "references": [
+      5
+    ]
+  },
+  {
+    "id": "dinosaurs-06",
+    "name": "Jungle Flyer",
+    "group": "dinosaurs",
+    "category": "Dinosaurs",
+    "references": [
+      5
+    ]
+  },
+  {
+    "id": "dinosaurs-07",
+    "name": "Cobalt Stegosaurus",
+    "group": "dinosaurs",
+    "category": "Dinosaurs",
+    "references": [
+      5
+    ]
+  },
+  {
+    "id": "dinosaurs-08",
+    "name": "Blue Volcano Rex",
+    "group": "dinosaurs",
+    "category": "Dinosaurs",
+    "references": [
+      5
+    ]
+  },
+  {
+    "id": "berry-01",
+    "name": "Daisy Berry",
+    "group": "berry",
+    "category": "Garden",
+    "references": [
+      6
+    ]
+  },
+  {
+    "id": "berry-02",
+    "name": "Berry Kitten",
+    "group": "berry",
+    "category": "Garden",
+    "references": [
+      6
+    ]
+  },
+  {
+    "id": "berry-03",
+    "name": "Berry Basket",
+    "group": "berry",
+    "category": "Garden",
+    "references": [
+      6
+    ]
+  },
+  {
+    "id": "berry-04",
+    "name": "Afternoon Berry",
+    "group": "berry",
+    "category": "Garden",
+    "references": [
+      6
+    ]
+  },
+  {
+    "id": "berry-05",
+    "name": "Berry Hug",
+    "group": "berry",
+    "category": "Garden",
+    "references": [
+      6
+    ]
+  },
+  {
+    "id": "berry-06",
+    "name": "Garden Harvest",
+    "group": "berry",
+    "category": "Garden",
+    "references": [
+      6
+    ]
+  },
+  {
+    "id": "berry-07",
+    "name": "Berry Sunglasses",
+    "group": "berry",
+    "category": "Garden",
+    "references": [
+      6
+    ]
+  },
+  {
+    "id": "berry-08",
+    "name": "Kitten Picnic",
+    "group": "berry",
+    "category": "Garden",
+    "references": [
+      6
+    ]
+  },
+  {
+    "id": "butterflies-01",
+    "name": "Monarch Hibiscus",
+    "group": "butterflies",
+    "category": "Garden",
+    "references": [
+      7
+    ]
+  },
+  {
+    "id": "butterflies-02",
+    "name": "Purple Cosmos",
+    "group": "butterflies",
+    "category": "Garden",
+    "references": [
+      7
+    ]
+  },
+  {
+    "id": "butterflies-03",
+    "name": "Sunflower Wings",
+    "group": "butterflies",
+    "category": "Garden",
+    "references": [
+      7
+    ]
+  },
+  {
+    "id": "butterflies-04",
+    "name": "Rose Wings",
+    "group": "butterflies",
+    "category": "Garden",
+    "references": [
+      7
+    ]
+  },
+  {
+    "id": "butterflies-05",
+    "name": "Cosmos Garden",
+    "group": "butterflies",
+    "category": "Garden",
+    "references": [
+      7
+    ]
+  },
+  {
+    "id": "butterflies-06",
+    "name": "Red Hibiscus",
+    "group": "butterflies",
+    "category": "Garden",
+    "references": [
+      7
+    ]
+  },
+  {
+    "id": "butterflies-07",
+    "name": "Tulip Wings",
+    "group": "butterflies",
+    "category": "Garden",
+    "references": [
+      7
+    ]
+  },
+  {
+    "id": "butterflies-08",
+    "name": "Butterflies & Roses",
+    "group": "butterflies",
+    "category": "Garden",
+    "references": [
+      7
+    ]
+  },
+  {
+    "id": "storybook-01",
+    "name": "Amber Rose Princess",
+    "group": "storybook",
+    "category": "Princesses",
+    "references": [
+      9
+    ]
+  },
+  {
+    "id": "storybook-02",
+    "name": "Orchard Princess",
+    "group": "storybook",
+    "category": "Princesses",
+    "references": [
+      9
+    ]
+  },
+  {
+    "id": "storybook-03",
+    "name": "Bluebell Princess",
+    "group": "storybook",
+    "category": "Princesses",
+    "references": [
+      9
+    ]
+  },
+  {
+    "id": "storybook-04",
+    "name": "Lavender Tower",
+    "group": "storybook",
+    "category": "Princesses",
+    "references": [
+      9
+    ]
+  },
+  {
+    "id": "storybook-05",
+    "name": "Rose Garden Princess",
+    "group": "storybook",
+    "category": "Princesses",
+    "references": [
+      9
+    ]
+  },
+  {
+    "id": "storybook-06",
+    "name": "Coral Princess",
+    "group": "storybook",
+    "category": "Princesses",
+    "references": [
+      9
+    ]
+  },
+  {
+    "id": "storybook-07",
+    "name": "Lantern Princess",
+    "group": "storybook",
+    "category": "Princesses",
+    "references": [
+      9
+    ]
+  },
+  {
+    "id": "storybook-08",
+    "name": "Sleeping Rose",
+    "group": "storybook",
+    "category": "Princesses",
+    "references": [
+      9
+    ]
+  },
+  {
+    "id": "mermaids-01",
+    "name": "Copper Reef Mermaid",
+    "group": "mermaids",
+    "category": "Under the Sea",
+    "references": [
+      10
+    ]
+  },
+  {
+    "id": "mermaids-02",
+    "name": "Seahorse Mermaid",
+    "group": "mermaids",
+    "category": "Under the Sea",
+    "references": [
+      10
+    ]
+  },
+  {
+    "id": "mermaids-03",
+    "name": "Dolphin Mermaid",
+    "group": "mermaids",
+    "category": "Under the Sea",
+    "references": [
+      10
+    ]
+  },
+  {
+    "id": "mermaids-04",
+    "name": "Turtle Mermaid",
+    "group": "mermaids",
+    "category": "Under the Sea",
+    "references": [
+      10
+    ]
+  },
+  {
+    "id": "mermaids-05",
+    "name": "Octopus Mermaid",
+    "group": "mermaids",
+    "category": "Under the Sea",
+    "references": [
+      10
+    ]
+  },
+  {
+    "id": "mermaids-06",
+    "name": "Pearl Castle Mermaid",
+    "group": "mermaids",
+    "category": "Under the Sea",
+    "references": [
+      10
+    ]
+  },
+  {
+    "id": "mermaids-07",
+    "name": "Teal Reef Mermaid",
+    "group": "mermaids",
+    "category": "Under the Sea",
+    "references": [
+      10
+    ]
+  },
+  {
+    "id": "mermaids-08",
+    "name": "Starfish Mermaid",
+    "group": "mermaids",
+    "category": "Under the Sea",
+    "references": [
+      10
+    ]
+  },
+  {
+    "id": "ocean-01",
+    "name": "Clownfish & Star",
+    "group": "ocean",
+    "category": "Under the Sea",
+    "references": [
+      11
+    ]
+  },
+  {
+    "id": "ocean-02",
+    "name": "Blue Dolphin",
+    "group": "ocean",
+    "category": "Under the Sea",
+    "references": [
+      11
+    ]
+  },
+  {
+    "id": "ocean-03",
+    "name": "Green Sea Turtle",
+    "group": "ocean",
+    "category": "Under the Sea",
+    "references": [
+      11
+    ]
+  },
+  {
+    "id": "ocean-04",
+    "name": "Reef Butterflyfish",
+    "group": "ocean",
+    "category": "Under the Sea",
+    "references": [
+      11
+    ]
+  },
+  {
+    "id": "ocean-05",
+    "name": "Pink Octopus",
+    "group": "ocean",
+    "category": "Under the Sea",
+    "references": [
+      11
+    ]
+  },
+  {
+    "id": "ocean-06",
+    "name": "Amber Seahorse",
+    "group": "ocean",
+    "category": "Under the Sea",
+    "references": [
+      11
+    ]
+  },
+  {
+    "id": "ocean-07",
+    "name": "Coral Clownfish",
+    "group": "ocean",
+    "category": "Under the Sea",
+    "references": [
+      11
+    ]
+  },
+  {
+    "id": "ocean-08",
+    "name": "Sunny Pufferfish",
+    "group": "ocean",
+    "category": "Under the Sea",
+    "references": [
+      11
+    ]
+  },
+  {
+    "id": "safari-01",
+    "name": "Jungle Lion",
+    "group": "safari",
+    "category": "Jungle Animals",
+    "references": [
+      12
+    ]
+  },
+  {
+    "id": "safari-02",
+    "name": "Palm Elephant",
+    "group": "safari",
+    "category": "Jungle Animals",
+    "references": [
+      12
+    ]
+  },
+  {
+    "id": "safari-03",
+    "name": "Giraffe Grove",
+    "group": "safari",
+    "category": "Jungle Animals",
+    "references": [
+      12
+    ]
+  },
+  {
+    "id": "safari-04",
+    "name": "Banana Monkey",
+    "group": "safari",
+    "category": "Jungle Animals",
+    "references": [
+      12
+    ]
+  },
+  {
+    "id": "safari-05",
+    "name": "Fence Zebra",
+    "group": "safari",
+    "category": "Jungle Animals",
+    "references": [
+      12
+    ]
+  },
+  {
+    "id": "safari-06",
+    "name": "Bamboo Panda",
+    "group": "safari",
+    "category": "Jungle Animals",
+    "references": [
+      12
+    ]
+  },
+  {
+    "id": "safari-07",
+    "name": "Hibiscus Tiger",
+    "group": "safari",
+    "category": "Jungle Animals",
+    "references": [
+      12
+    ]
+  },
+  {
+    "id": "safari-08",
+    "name": "Jungle Rex",
+    "group": "safari",
+    "category": "Jungle Animals",
+    "references": [
+      12
+    ]
+  },
+  {
+    "id": "subjects-01",
+    "name": "Buddhism & Lotus",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": [
+      4
+    ]
+  },
+  {
+    "id": "subjects-02",
+    "name": "Sinhala Reading",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": [
+      4
+    ]
+  },
+  {
+    "id": "subjects-03",
+    "name": "Maths Club",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": [
+      4
+    ]
+  },
+  {
+    "id": "subjects-04",
+    "name": "Science Lab",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": [
+      4
+    ]
+  },
+  {
+    "id": "subjects-05",
+    "name": "History Explorer",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": [
+      4
+    ]
+  },
+  {
+    "id": "subjects-06",
+    "name": "English Reading",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": [
+      4
+    ]
+  },
+  {
+    "id": "vehicles-01",
+    "name": "Flower Scooter",
+    "group": "vehicles",
+    "category": "Vehicle Badges",
+    "references": [
+      15,
+      18
+    ]
+  },
+  {
+    "id": "vehicles-02",
+    "name": "Cement Mixer",
+    "group": "vehicles",
+    "category": "Vehicle Badges",
+    "references": [
+      15,
+      18
+    ]
+  },
+  {
+    "id": "vehicles-03",
+    "name": "Map Delivery Van",
+    "group": "vehicles",
+    "category": "Vehicle Badges",
+    "references": [
+      15,
+      18
+    ]
+  },
+  {
+    "id": "vehicles-04",
+    "name": "Harvest Tractor",
+    "group": "vehicles",
+    "category": "Vehicle Badges",
+    "references": [
+      15,
+      18
+    ]
+  },
+  {
+    "id": "vehicles-05",
+    "name": "City Taxi",
+    "group": "vehicles",
+    "category": "Vehicle Badges",
+    "references": [
+      15,
+      18
+    ]
+  },
+  {
+    "id": "vehicles-06",
+    "name": "Lighthouse Sailboat",
+    "group": "vehicles",
+    "category": "Vehicle Badges",
+    "references": [
+      15,
+      18
+    ]
+  },
+  {
+    "id": "character-frames-01",
+    "name": "Starfield Friends",
+    "group": "character-frames",
+    "category": "Character Frames",
+    "references": [
+      8
+    ]
+  },
+  {
+    "id": "character-frames-02",
+    "name": "City Glider",
+    "group": "character-frames",
+    "category": "Character Frames",
+    "references": [
+      13
+    ]
+  },
+  {
+    "id": "character-frames-03",
+    "name": "Lavender Schoolgirl",
+    "group": "character-frames",
+    "category": "Character Frames",
+    "references": [
+      14
+    ]
+  },
+  {
+    "id": "character-frames-04",
+    "name": "Green School Days",
+    "group": "character-frames",
+    "category": "Character Frames",
+    "references": [
+      16
+    ]
+  },
+  {
+    "id": "character-frames-05",
+    "name": "Mint Student Photo",
+    "group": "character-frames",
+    "category": "Character Frames",
+    "references": [
+      17
+    ]
+  },
+  {
+    "id": "character-frames-06",
+    "name": "Purple Flower Profile",
+    "group": "character-frames",
+    "category": "Character Frames",
+    "references": [
+      19
+    ]
+  },
+  {
+    "id": "character-frames-07",
+    "name": "Skyline Swing",
+    "group": "character-frames",
+    "category": "Character Frames",
+    "references": [
+      20
+    ]
+  },
+  {
+    "id": "character-frames-08",
+    "name": "Cobalt Runner",
+    "group": "character-frames",
+    "category": "Character Frames",
+    "references": [
+      21
+    ]
+  },
+  {
+    "id": "wide-frames-01",
+    "name": "Rainbow Rescue Park",
+    "group": "wide-frames",
+    "category": "Decorative Frames",
+    "references": [
+      22
+    ]
+  },
+  {
+    "id": "wide-frames-02",
+    "name": "Robot Schoolyard",
+    "group": "wide-frames",
+    "category": "Decorative Frames",
+    "references": [
+      23
+    ]
+  },
+  {
+    "id": "wide-frames-03",
+    "name": "Red Stationery Tag",
+    "group": "wide-frames",
+    "category": "Decorative Frames",
+    "references": [
+      24
+    ]
+  },
+  {
+    "id": "wide-frames-04",
+    "name": "Turtle Coral Reef",
+    "group": "wide-frames",
+    "category": "Decorative Frames",
+    "references": [
+      25
+    ]
+  },
+  {
+    "id": "wide-frames-05",
+    "name": "Moonlight Martial Arts",
+    "group": "wide-frames",
+    "category": "Decorative Frames",
+    "references": [
+      26
+    ]
+  },
+  {
+    "id": "wide-frames-06",
+    "name": "Rescue Puppy Hills",
+    "group": "wide-frames",
+    "category": "Decorative Frames",
+    "references": [
+      27
+    ]
+  },
+  {
+    "id": "wide-frames-07",
+    "name": "Rainforest Explorer",
+    "group": "wide-frames",
+    "category": "Decorative Frames",
+    "references": [
+      28
+    ]
+  },
+  {
+    "id": "wide-frames-08",
+    "name": "Pastel Shell Border",
+    "group": "wide-frames",
+    "category": "Decorative Frames",
+    "references": [
+      29
+    ]
+  },
+  {
+    "id": "wide-frames-09",
+    "name": "Watercolor Butterfly Border",
+    "group": "wide-frames",
+    "category": "Decorative Frames",
+    "references": [
+      30
+    ]
+  },
+  {
+    "id": "illustrated-subjects-01",
+    "name": "Buddhism",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "illustrated-subjects-02",
+    "name": "Sinhala",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "illustrated-subjects-03",
+    "name": "Mathematics",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "illustrated-subjects-04",
+    "name": "Science",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "illustrated-subjects-05",
+    "name": "History",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "illustrated-subjects-06",
+    "name": "English",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "cartoon-subject-woodland",
+    "name": "Woodland Hedgehog",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "cartoon-subject-moonlight",
+    "name": "Moonlight Cat",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "cartoon-subject-maple",
+    "name": "Maple Mage",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "cartoon-subject-reef",
+    "name": "Coral Reef Axolotl",
+    "group": "subjects",
+    "category": "Subject Badges",
+    "references": []
+  },
+  {
+    "id": "cartoon-full-stitch",
+    "name": "Stitch ? Full Details",
+    "group": "cartoon-full",
+    "category": "Cartoon Full Details",
+    "references": []
+  },
+  {
+    "id": "cartoon-full-labubu",
+    "name": "Labubu ? Full Details",
+    "group": "cartoon-full",
+    "category": "Cartoon Full Details",
+    "references": []
+  }
+]

@@ -1,11 +1,26 @@
-const CACHE_NAME = "little-paper-shell-v3";
+const CACHE_NAME = "little-paper-shell-v7";
 const ROOT_URL = "/";
 const BUNDLED_FONTS = ["/fonts/AdBhashitha.ttf", "/fonts/maname.ttf"];
+const STICKER_MANIFEST = "/stickers/asset-manifest.json";
+
+async function cacheStickerArtwork(cache) {
+  const response = await fetch(STICKER_MANIFEST);
+  if (!response.ok) return;
+  const manifest = await response.clone().json();
+  await cache.put(STICKER_MANIFEST, response);
+  const paths = manifest.assets.map(asset => asset.path);
+  for (let start = 0; start < paths.length; start += 12) {
+    await Promise.allSettled(paths.slice(start, start + 12).map(path => cache.add(path)));
+  }
+}
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(async cache => {
+        const stickerCache = cacheStickerArtwork(cache).catch(error => {
+          console.warn("Could not pre-cache the sticker artwork.", error);
+        });
         try {
           await cache.add(ROOT_URL);
           const shell = await cache.match(ROOT_URL);
@@ -18,6 +33,8 @@ self.addEventListener("install", event => {
           })));
         } catch (error) {
           console.warn("Could not pre-cache the app shell; it will cache as files are loaded.", error);
+        } finally {
+          await stickerCache;
         }
       })
       .then(() => self.skipWaiting())
@@ -89,6 +106,7 @@ self.addEventListener("fetch", event => {
   }
 
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/starter-art/") ||
+      url.pathname.startsWith("/stickers/") || url.pathname.startsWith("/custom-art/") ||
       url.pathname === "/bookshop-icon.svg" || url.pathname === "/singlish_core_bg.wasm" ||
       decodedPath.startsWith("/පින්තුර/") || decodedPath.startsWith("/fonts/")) {
     event.respondWith(

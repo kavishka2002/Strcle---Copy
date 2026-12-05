@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createSubjectDesign } from "./design";
 import { calculateSheetLayout } from "./layout";
-import { createPrintSticker, expandPrintSubjectCopies, getPrintStickerCount, getPrintSubjectCopies, getPrintSubjectIndex, getPrintSubjects } from "./printing";
+import { createPrintSticker, createStyledPrintSticker, expandPrintSubjectCopies, getPrintStickerCount, getPrintSubjectCopies, getPrintSubjectIndex, getPrintSubjects } from "./printing";
 import type { StickerTemplate } from "@/types";
 
 const template: StickerTemplate = {
@@ -14,6 +14,16 @@ describe("subject-specific A4 printing", () => {
   const design = createSubjectDesign("Nethmi", {
     name: "Nethmi", grade: "Grade 5", school: "Central School"
   }, ["සිංහල", "Mathematics", "Science"], template, "Sinhala");
+
+  it("uses each assigned template's artwork and size with the same student details", () => {
+    const maths = createStyledPrintSticker(design, "Mathematics", {
+      ...template, id: "maths-geometric", background: "#ccff00", backgroundAssetId: "maths-art", widthMm: 72, heightMm: 60
+    });
+    expect(maths).toMatchObject({ widthMm: 72, heightMm: 60, backgroundAssetId: "maths-art" });
+    expect(maths.texts.find(field => field.field === "name")?.text).toBe("Nethmi");
+    expect(maths.texts.find(field => field.field === "subject")?.text).toBe("Mathematics");
+    expect(createStyledPrintSticker(design, "Science")).toMatchObject({ widthMm: 90, background: "#ffffff" });
+  });
 
   it("shows one subject in the editor while retaining all selected subjects for printing", () => {
     expect(design.texts.find(text => text.field === "subject")?.text).toBe("සිංහල");

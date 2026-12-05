@@ -29,3 +29,41 @@ export function calculateSheetLayout(
   if (!perPage) throw new RangeError("The sticker does not fit on an A4 page with these margins.");
   return { columns, rows, perPage, pages: Math.ceil(copies / perPage), usableWidth, usableHeight };
 }
+
+export function arrangeMixedSheets<T extends { widthMm: number; heightMm: number }>(
+  stickers: readonly T[], margin: number, gapX: number, gapY: number, width: number, height: number
+) {
+  const pages: { sticker: T; x: number; y: number }[][] = [];
+  let page: (typeof pages)[number] = [];
+  let x = margin;
+  let y = margin;
+  let rowHeight = 0;
+  const right = width - margin;
+  const bottom = height - margin;
+  const epsilon = 0.000001;
+
+  for (const sticker of stickers) {
+    const { widthMm, heightMm } = sticker;
+    if (![widthMm, heightMm].every(Number.isFinite) || widthMm <= 0 || heightMm <= 0
+        || margin + widthMm > right + epsilon || margin + heightMm > bottom + epsilon) {
+      throw new RangeError("A selected design does not fit on the page.");
+    }
+    if (x + widthMm > right + epsilon) {
+      x = margin;
+      y += rowHeight + gapY;
+      rowHeight = 0;
+    }
+    if (y + heightMm > bottom + epsilon) {
+      pages.push(page);
+      page = [];
+      x = margin;
+      y = margin;
+      rowHeight = 0;
+    }
+    page.push({ sticker, x, y });
+    x += widthMm + gapX;
+    rowHeight = Math.max(rowHeight, heightMm);
+  }
+  if (page.length) pages.push(page);
+  return pages;
+}

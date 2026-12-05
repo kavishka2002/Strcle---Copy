@@ -193,6 +193,10 @@ function CvEditableText({ id, label, value, style, extraStyle, icon, selected, o
   >{icon}{value}</Tag>;
 }
 
+function hasExamResult(item: CvExamResult): boolean {
+  return Boolean(item.subject.trim() || item.result.trim());
+}
+
 function hasEducation(item: CvEducation): boolean {
   return Boolean(item.qualification || item.institution || item.startYear || item.endYear || item.grade || item.description);
 }
@@ -252,7 +256,7 @@ function CvDocument({ draft, photoUrl, signatureUrl, selectedTextId, onSelectTex
     if (!showSection(id)) return false;
     switch (id) {
       case "summary": return showPersonalField("summary") && Boolean(clean(personal.summary));
-      case "education": return draft.education.some(hasEducation);
+      case "education": return draft.education.some(hasEducation) || draft.olResults.some(hasExamResult) || draft.alResults.some(hasExamResult);
       case "experience": return draft.experience.some(hasExperience);
       case "projects": return draft.projects.some(hasProject);
       case "skills": return Boolean(draft.technicalSkills.length || draft.softSkills.length || draft.languages.length);
@@ -281,7 +285,7 @@ function CvDocument({ draft, photoUrl, signatureUrl, selectedTextId, onSelectTex
         {item.description && <p className="cv-document-paragraph">{text(`education:${item.id}:description`, "Education description", item.description, "span", true)}</p>}
       </article>)}
       {(["olResults", "alResults"] as const).map((collection, index) => {
-        const results = draft[collection].filter(item => item.subject.trim() || item.result.trim());
+        const results = draft[collection].filter(hasExamResult);
         if (!results.length) return null;
         const year = index === 0 ? draft.olExamYear : draft.alExamYear;
         const indexNumber = index === 0 ? draft.olIndexNumber : draft.alIndexNumber;
@@ -1144,11 +1148,11 @@ export function CvBuilder() {
           </div>
         </SectionPanel>
 
-        <SectionPanel title="Education" description="Add qualifications, including current studies." icon={<GraduationCap size={18}/>}>
+        <SectionPanel title="Education" description="Add O/L results, A/L results, or other qualifications as needed." icon={<GraduationCap size={18}/>}>
           {draft.education.map((item, index) => <div className="cv-record-card" key={item.id}><div className="cv-record-head"><b>Education {index + 1}</b><button type="button" className="cv-icon-button" aria-label={`Remove education ${index + 1}`} onClick={() => removeRecord("education", item.id)}><Trash2 size={15}/></button></div>
             <div className="cv-form-grid"><Field label="Qualification or degree" value={item.qualification} onChange={value => updateRecord<CvEducation, "qualification">("education", item.id, "qualification", value)} placeholder="Bachelor of Science"/><Field label="Institution" value={item.institution} onChange={value => updateRecord<CvEducation, "institution">("education", item.id, "institution", value)} placeholder="University or school"/><Field label="Start year" value={item.startYear} onChange={value => updateRecord<CvEducation, "startYear">("education", item.id, "startYear", value)} placeholder="2022"/><Field label="End year / expected" value={item.endYear} onChange={value => updateRecord<CvEducation, "endYear">("education", item.id, "endYear", value)} placeholder="2026 or Present"/><Field label="Grade / GPA (optional)" value={item.grade} onChange={value => updateRecord<CvEducation, "grade">("education", item.id, "grade", value)} placeholder="3.8 GPA"/><Field label="Description (optional)" value={item.description} onChange={value => updateRecord<CvEducation, "description">("education", item.id, "description", value)} multiline placeholder="Relevant coursework or achievements"/></div>
           </div>)}
-          <button className="cv-add-button" type="button" onClick={() => setDraft(previous => ({ ...previous, education: [...previous.education, { id: uid(), qualification: "", institution: "", startYear: "", endYear: "", grade: "", description: "" }] }))}><Plus size={15}/> Add Education</button>
+          <button className="cv-add-button" type="button" onClick={() => setDraft(previous => ({ ...previous, education: [...previous.education, { id: uid(), qualification: "", institution: "", startYear: "", endYear: "", grade: "", description: "" }] }))}><Plus size={15}/> Add another qualification</button>
           {([
             { collection: "olResults", title: "G.C.E. O/L results" },
             { collection: "alResults", title: "G.C.E. A/L results" }

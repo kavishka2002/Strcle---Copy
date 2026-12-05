@@ -1,6 +1,10 @@
 import type { LanguageMode, StickerDesign, StickerTemplate, TextElement } from "@/types";
 import { isEnglishCardSubject } from "./subject-labels";
 
+export function hasOnlyCustomText(texts: TextElement[] | undefined): boolean {
+  return texts?.every(text => text.field === "custom") ?? false;
+}
+
 export function createDesign(
   name: string,
   values: { name: string; grade: string; subject: string; school: string },
@@ -40,7 +44,7 @@ export function createDesign(
     ...(template.customStyleTemplateId ? { customStyleTemplateId: template.customStyleTemplateId } : {}),
     background: template.background, backgroundGradientEnd: template.backgroundGradientEnd, backgroundAssetId: template.backgroundAssetId, decoration: template.decoration, borderColor: template.borderColor, borderWidth: template.borderWidth ?? 1.4,
     borderStyle: template.borderStyle, radius: template.radius, innerBorder: template.innerBorder ?? false, showCutline: template.showCutline ?? false,
-    texts: [...texts, ...customTexts], images: template.images?.map(image => ({ ...image, id: crypto.randomUUID() })) ?? [], favourite: false, createdAt: now, updatedAt: now, lastUsedAt: now
+    texts: hasOnlyCustomText(template.texts) ? customTexts : [...texts, ...customTexts], images: template.images?.map(image => ({ ...image, id: crypto.randomUUID() })) ?? [], favourite: false, createdAt: now, updatedAt: now, lastUsedAt: now
   };
 }
 

@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { calculateSheetLayout } from "./layout";
+import { arrangeMixedSheets, calculateSheetLayout } from "./layout";
+
+describe("arrangeMixedSheets", () => {
+  it("fits different native sticker sizes on the same sheet and wraps safely", () => {
+    const wide = { widthMm: 110, heightMm: 45 };
+    const tall = { widthMm: 60, heightMm: 75 };
+    const pages = arrangeMixedSheets([wide, tall, wide, tall, wide], 5, 2, 3, 210, 160);
+    expect(pages).toEqual([
+      [{ sticker: wide, x: 5, y: 5 }, { sticker: tall, x: 117, y: 5 }, { sticker: wide, x: 5, y: 83 }],
+      [{ sticker: tall, x: 5, y: 5 }, { sticker: wide, x: 67, y: 5 }]
+    ]);
+  });
+  it("keeps an unlimited list in subject order across pages", () => {
+    const stickers = Array.from({ length: 72 }, (_, subject) => ({ subject, widthMm: 90, heightMm: 45 }));
+    const pages = arrangeMixedSheets(stickers, 4, 2.5, 2.5, 210, 297);
+    expect(pages).toHaveLength(6);
+    expect(pages.flat().map(item => item.sticker)).toEqual(stickers);
+  });
+});
 
 describe("calculateSheetLayout", () => {
   it("calculates a medium sticker grid on A4", () => {

@@ -1,0 +1,1619 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "/stickers/backgrounds/cartoon-subject-stitch.webp",
+      "width": 680,
+      "height": 680,
+      "referenceImages": [],
+      "sourceUrl": "https://www.amazon.ie/Disney-Store-Large-Stitch-Height/dp/B0BGXFM5MS",
+      "author": "Disney Store product photo via Amazon",
+      "license": "Source product photo",
+      "attributionRequired": true
+    },
+    {
+      "path": "/stickers/backgrounds/cartoon-subject-labubu.webp",
+      "width": 680,
+      "height": 680,
+      "referenceImages": [],
+      "sourceUrl": "https://securedstuff.pl/products/pop-mart-labubu-the-monsters-have-a-seat-zizi-vinyl-plush",
+      "author": "Labubu ZIZI product photo via Secured Stuff",
+      "license": "Source product photo",
+      "attributionRequired": true
+    },
+    {
+      "path": "/stickers/backgrounds/berry-01.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        6
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/berry-02.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        6
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/berry-03.webp",
+      "width": 764,
+      "height": 256,
+      "referenceImages": [
+        6
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/berry-04.webp",
+      "width": 764,
+      "height": 256,
+      "referenceImages": [
+        6
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/berry-05.webp",
+      "width": 764,
+      "height": 242,
+      "referenceImages": [
+        6
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/berry-06.webp",
+      "width": 764,
+      "height": 242,
+      "referenceImages": [
+        6
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/berry-07.webp",
+      "width": 764,
+      "height": 258,
+      "referenceImages": [
+        6
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/berry-08.webp",
+      "width": 764,
+      "height": 258,
+      "referenceImages": [
+        6
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/butterflies-01.webp",
+      "width": 765,
+      "height": 253,
+      "referenceImages": [
+        7
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/butterflies-02.webp",
+      "width": 763,
+      "height": 253,
+      "referenceImages": [
+        7
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/butterflies-03.webp",
+      "width": 765,
+      "height": 252,
+      "referenceImages": [
+        7
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/butterflies-04.webp",
+      "width": 763,
+      "height": 252,
+      "referenceImages": [
+        7
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/butterflies-05.webp",
+      "width": 765,
+      "height": 252,
+      "referenceImages": [
+        7
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/butterflies-06.webp",
+      "width": 763,
+      "height": 252,
+      "referenceImages": [
+        7
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/butterflies-07.webp",
+      "width": 765,
+      "height": 251,
+      "referenceImages": [
+        7
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/butterflies-08.webp",
+      "width": 763,
+      "height": 251,
+      "referenceImages": [
+        7
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/character-frames-01.webp",
+      "width": 941,
+      "height": 1672,
+      "referenceImages": [
+        8
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/character-frames-02.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        13
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/character-frames-03.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        14
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/character-frames-04.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        16
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/character-frames-05.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        17
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/character-frames-06.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        19
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/character-frames-07.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        20
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/character-frames-08.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        21
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/dinosaurs-01.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        5
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/dinosaurs-02.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        5
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/dinosaurs-03.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        5
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/dinosaurs-04.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        5
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/dinosaurs-05.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        5
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/dinosaurs-06.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        5
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/dinosaurs-07.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        5
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/dinosaurs-08.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        5
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/mermaids-01.webp",
+      "width": 620,
+      "height": 309,
+      "referenceImages": [
+        10
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/mermaids-02.webp",
+      "width": 619,
+      "height": 309,
+      "referenceImages": [
+        10
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/mermaids-03.webp",
+      "width": 620,
+      "height": 315,
+      "referenceImages": [
+        10
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/mermaids-04.webp",
+      "width": 619,
+      "height": 315,
+      "referenceImages": [
+        10
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/mermaids-05.webp",
+      "width": 620,
+      "height": 308,
+      "referenceImages": [
+        10
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/mermaids-06.webp",
+      "width": 619,
+      "height": 308,
+      "referenceImages": [
+        10
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/mermaids-07.webp",
+      "width": 620,
+      "height": 313,
+      "referenceImages": [
+        10
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/mermaids-08.webp",
+      "width": 619,
+      "height": 313,
+      "referenceImages": [
+        10
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/ocean-01.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        11
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/ocean-02.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        11
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/ocean-03.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        11
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/ocean-04.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        11
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/ocean-05.webp",
+      "width": 764,
+      "height": 251,
+      "referenceImages": [
+        11
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/ocean-06.webp",
+      "width": 764,
+      "height": 251,
+      "referenceImages": [
+        11
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/ocean-07.webp",
+      "width": 764,
+      "height": 253,
+      "referenceImages": [
+        11
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/ocean-08.webp",
+      "width": 764,
+      "height": 253,
+      "referenceImages": [
+        11
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/pink-clouds.webp",
+      "width": 1300,
+      "height": 740,
+      "referenceImages": [],
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:CottonCandyPinkClouds.png",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/39/CottonCandyPinkClouds.png",
+      "author": "AborontsOgley009293",
+      "license": "CC0-1.0",
+      "attributionRequired": false,
+      "changes": "Cropped, softened, and converted to WebP."
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-01.webp",
+      "width": 507,
+      "height": 259,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-02.webp",
+      "width": 509,
+      "height": 259,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-03.webp",
+      "width": 507,
+      "height": 246,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-04.webp",
+      "width": 509,
+      "height": 246,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-05.webp",
+      "width": 507,
+      "height": 251,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-06.webp",
+      "width": 509,
+      "height": 251,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-07.webp",
+      "width": 507,
+      "height": 252,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-08.webp",
+      "width": 509,
+      "height": 252,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-09.webp",
+      "width": 507,
+      "height": 253,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-10.webp",
+      "width": 509,
+      "height": 253,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-11.webp",
+      "width": 507,
+      "height": 251,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/puppy-race-12.webp",
+      "width": 509,
+      "height": 251,
+      "referenceImages": [
+        2
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/riders-01.webp",
+      "width": 763,
+      "height": 252,
+      "referenceImages": [
+        3
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/riders-02.webp",
+      "width": 765,
+      "height": 252,
+      "referenceImages": [
+        3
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/riders-03.webp",
+      "width": 763,
+      "height": 251,
+      "referenceImages": [
+        3
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/riders-04.webp",
+      "width": 765,
+      "height": 251,
+      "referenceImages": [
+        3
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/riders-05.webp",
+      "width": 763,
+      "height": 253,
+      "referenceImages": [
+        3
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/riders-06.webp",
+      "width": 765,
+      "height": 253,
+      "referenceImages": [
+        3
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/riders-07.webp",
+      "width": 763,
+      "height": 252,
+      "referenceImages": [
+        3
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/riders-08.webp",
+      "width": 765,
+      "height": 252,
+      "referenceImages": [
+        3
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/royal-glam-01.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        1
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/royal-glam-02.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        1
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/royal-glam-03.webp",
+      "width": 764,
+      "height": 251,
+      "referenceImages": [
+        1
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/royal-glam-04.webp",
+      "width": 764,
+      "height": 251,
+      "referenceImages": [
+        1
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/royal-glam-05.webp",
+      "width": 764,
+      "height": 253,
+      "referenceImages": [
+        1
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/royal-glam-06.webp",
+      "width": 764,
+      "height": 253,
+      "referenceImages": [
+        1
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/royal-glam-07.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        1
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/royal-glam-08.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        1
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/safari-01.webp",
+      "width": 539,
+      "height": 357,
+      "referenceImages": [
+        12
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/safari-02.webp",
+      "width": 539,
+      "height": 357,
+      "referenceImages": [
+        12
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/safari-03.webp",
+      "width": 539,
+      "height": 359,
+      "referenceImages": [
+        12
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/safari-04.webp",
+      "width": 539,
+      "height": 359,
+      "referenceImages": [
+        12
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/safari-05.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        12
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/safari-06.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        12
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/safari-07.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        12
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/safari-08.webp",
+      "width": 539,
+      "height": 358,
+      "referenceImages": [
+        12
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/storybook-01.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        9
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/storybook-02.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        9
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/storybook-03.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        9
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/storybook-04.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        9
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/storybook-05.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        9
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/storybook-06.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        9
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/storybook-07.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        9
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/storybook-08.webp",
+      "width": 764,
+      "height": 252,
+      "referenceImages": [
+        9
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/subjects-01.webp",
+      "width": 510,
+      "height": 505,
+      "referenceImages": [
+        4
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/subjects-02.webp",
+      "width": 506,
+      "height": 505,
+      "referenceImages": [
+        4
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/subjects-03.webp",
+      "width": 510,
+      "height": 493,
+      "referenceImages": [
+        4
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/subjects-04.webp",
+      "width": 506,
+      "height": 493,
+      "referenceImages": [
+        4
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/subjects-05.webp",
+      "width": 510,
+      "height": 526,
+      "referenceImages": [
+        4
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/subjects-06.webp",
+      "width": 506,
+      "height": 526,
+      "referenceImages": [
+        4
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/vehicles-01.webp",
+      "width": 509,
+      "height": 508,
+      "referenceImages": [
+        15,
+        18
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/vehicles-02.webp",
+      "width": 507,
+      "height": 508,
+      "referenceImages": [
+        15,
+        18
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/vehicles-03.webp",
+      "width": 509,
+      "height": 508,
+      "referenceImages": [
+        15,
+        18
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/vehicles-04.webp",
+      "width": 507,
+      "height": 508,
+      "referenceImages": [
+        15,
+        18
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/vehicles-05.webp",
+      "width": 509,
+      "height": 508,
+      "referenceImages": [
+        15,
+        18
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/vehicles-06.webp",
+      "width": 507,
+      "height": 508,
+      "referenceImages": [
+        15,
+        18
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/wide-frames-01.webp",
+      "width": 507,
+      "height": 339,
+      "referenceImages": [
+        22
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/wide-frames-02.webp",
+      "width": 508,
+      "height": 339,
+      "referenceImages": [
+        23
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/wide-frames-03.webp",
+      "width": 509,
+      "height": 339,
+      "referenceImages": [
+        24
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/wide-frames-04.webp",
+      "width": 507,
+      "height": 312,
+      "referenceImages": [
+        25
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/wide-frames-05.webp",
+      "width": 508,
+      "height": 312,
+      "referenceImages": [
+        26
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/wide-frames-06.webp",
+      "width": 509,
+      "height": 312,
+      "referenceImages": [
+        27
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/wide-frames-07.webp",
+      "width": 507,
+      "height": 361,
+      "referenceImages": [
+        28
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/wide-frames-08.webp",
+      "width": 508,
+      "height": 361,
+      "referenceImages": [
+        29
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/wide-frames-09.webp",
+      "width": 509,
+      "height": 361,
+      "referenceImages": [
+        30
+      ],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/characters/original-01.webp",
+      "width": 340,
+      "height": 402,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/characters/original-02.webp",
+      "width": 415,
+      "height": 402,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/characters/original-03.webp",
+      "width": 394,
+      "height": 391,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/characters/original-04.webp",
+      "width": 406,
+      "height": 401,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/characters/original-05.webp",
+      "width": 426,
+      "height": 401,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/characters/original-06.webp",
+      "width": 413,
+      "height": 385,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/characters/original-07.webp",
+      "width": 426,
+      "height": 384,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/characters/original-08.webp",
+      "width": 427,
+      "height": 386,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/characters/original-09.webp",
+      "width": 427,
+      "height": 394,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/illustrated-subjects-01.webp",
+      "width": 476,
+      "height": 492,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/illustrated-subjects-02.webp",
+      "width": 487,
+      "height": 493,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/illustrated-subjects-03.webp",
+      "width": 477,
+      "height": 495,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/illustrated-subjects-04.webp",
+      "width": 478,
+      "height": 504,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/illustrated-subjects-05.webp",
+      "width": 524,
+      "height": 507,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/illustrated-subjects-06.webp",
+      "width": 487,
+      "height": 507,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original artwork generated with OpenAI ImageGen for PaperBloom",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/cosmic-cliffs-banner.webp",
+      "width": 660,
+      "height": 382,
+      "referenceImages": [],
+      "sourceUrl": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/",
+      "author": "NASA, ESA, CSA, STScI",
+      "license": "NASA Webb image usage policy",
+      "attributionRequired": true
+    },
+    {
+      "path": "/stickers/backgrounds/cartoon-subject-woodland.webp",
+      "width": 626,
+      "height": 614,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original mascot artwork generated with OpenAI ImageGen",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/cartoon-subject-moonlight.webp",
+      "width": 628,
+      "height": 618,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original mascot artwork generated with OpenAI ImageGen",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/cartoon-subject-maple.webp",
+      "width": 626,
+      "height": 640,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original mascot artwork generated with OpenAI ImageGen",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/cartoon-subject-reef.webp",
+      "width": 628,
+      "height": 636,
+      "referenceImages": [],
+      "sourceUrl": null,
+      "author": "Original mascot artwork generated with OpenAI ImageGen",
+      "license": "Original generated project artwork",
+      "attributionRequired": false
+    },
+    {
+      "path": "/stickers/backgrounds/cartoon-full-stitch.webp",
+      "width": 920,
+      "height": 470,
+      "referenceImages": [],
+      "sourceUrl": "https://www.amazon.ie/Disney-Store-Large-Stitch-Height/dp/B0BGXFM5MS",
+      "author": "Disney Store product photo via Amazon",
+      "license": "Source product photo",
+      "attributionRequired": true
+    },
+    {
+      "path": "/stickers/backgrounds/cartoon-full-labubu.webp",
+      "width": 920,
+      "height": 470,
+      "referenceImages": [],
+      "sourceUrl": "https://securedstuff.pl/products/pop-mart-labubu-the-monsters-have-a-seat-zizi-vinyl-plush",
+      "author": "Labubu ZIZI product photo via Secured Stuff",
+      "license": "Source product photo",
+      "attributionRequired": true
+    }
+  ]
+}
