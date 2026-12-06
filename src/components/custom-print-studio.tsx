@@ -160,7 +160,7 @@ function ItemShape({ item, imageUrl, compact = false }: { item: CustomPrintItem;
     {isPolygon && <svg viewBox="0 0 100 100" aria-hidden="true" className="custom-print-vector-shape"><polygon points={item.shape === "triangle" ? "50,3 97,96 3,96" : makeStarPoints()} fill={item.background === "transparent" ? "none" : item.background} stroke={item.outlineColor} strokeLinejoin="round" style={svgStrokeStyle}/></svg>}
     {!isHeart && !isPolygon && <div className="custom-print-shape" style={shapeStyle}/>}
     {imageUrl ? <Image className={`custom-print-art-image fit-${item.fit}`} src={imageUrl} alt="" fill sizes="240px" unoptimized /> : item.artwork ? <div className="custom-print-artwork"><Artwork name={item.artwork} color={item.color}/></div> : null}
-    {item.text && <span className={`custom-print-label-text ${sinhalaFonts.some(font => font.family === item.fontFamily) ? "sinhala" : ""}`} style={{ color: item.color, fontSize: `${fitCustomPrintFontSize(item)}pt`, fontWeight: item.bold ? 700 : 400, textAlign: item.align, justifyContent: item.align === "left" ? "flex-start" : item.align === "right" ? "flex-end" : "center", fontFamily: `"${item.fontFamily}", "Noto Sans Sinhala", sans-serif` }}>{item.text}</span>}
+    {item.text && <span className={`custom-print-label-text ${sinhalaFonts.some(font => font.family === item.fontFamily) ? "sinhala" : ""}`} style={{ color: item.color, fontSize: `${fitCustomPrintFontSize(item)}pt`, fontWeight: item.bold ? 700 : 400, textAlign: item.align, justifyContent: item.align === "left" ? "flex-start" : item.align === "right" ? "flex-end" : "center", fontFamily: `"${item.fontFamily}", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif` }}>{item.text}</span>}
     {compact && <span className="custom-print-label-caption">{item.widthMm} × {item.heightMm} mm</span>}
   </div>;
 }
@@ -829,7 +829,7 @@ export function CustomPrintStudio({
     try {
       const items = target === "order" ? design.items : makerDesign?.items ?? [];
       await Promise.all(items.filter(item => item.text).map(item =>
-        document.fonts.load(`${item.bold ? 700 : 400} ${item.fontSize}px "${item.fontFamily}"`, item.text)
+        document.fonts.load(`${item.bold ? 700 : 400} ${item.fontSize}px "${item.fontFamily}", "Noto Sans Sinhala", "Noto Sans Tamil"`, item.text)
       ));
       await document.fonts.ready;
       const selector = target === "order" ? ".custom-print-order-pages" : ".custom-print-maker-pages";

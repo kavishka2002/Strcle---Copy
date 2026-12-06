@@ -9,7 +9,7 @@ const desktopOutputDirectory = path.join(
   projectRoot,
   process.env.LITTLEPAPER_DESKTOP_DIST_DIR || ".next-desktop"
 );
-const desktopDistDirectoryName = path.basename(desktopOutputDirectory);
+const desktopDistPath = path.relative(projectRoot, desktopOutputDirectory);
 const standaloneDirectory = path.join(desktopOutputDirectory, "standalone");
 const serverPath = path.join(standaloneDirectory, "server.js");
 const publicDirectory = path.join(projectRoot, "public");
@@ -31,9 +31,9 @@ await Promise.all([
     force: true,
     filter: assetPath => shouldCopyPublicAsset(publicDirectory, assetPath)
   }),
-  mkdir(path.join(standaloneDirectory, desktopDistDirectoryName), { recursive: true })
+  mkdir(path.join(standaloneDirectory, desktopDistPath), { recursive: true })
 ]);
-await cp(staticDirectory, path.join(standaloneDirectory, desktopDistDirectoryName, "static"), { recursive: true, force: true });
+await cp(staticDirectory, path.join(standaloneDirectory, desktopDistPath, "static"), { recursive: true, force: true });
 
 const iconSvg = await readFile(iconSourcePath);
 const iconPngs = await Promise.all(iconSizes.map(size =>

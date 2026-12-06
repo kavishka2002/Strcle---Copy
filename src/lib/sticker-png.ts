@@ -114,7 +114,7 @@ export async function renderStickerPng(design: StickerDesign, urls: Record<strin
     ctx.restore();
   });
 
-  for (const text of design.texts.filter(field => field.visible && field.text.trim())) {
+  for (const text of design.texts.filter(field => field.visible && (field.text.trim() || field.placeholder))) {
     const { fontSize } = getFittedFontSize(text, design.widthMm, design.heightMm);
     const boxWidth = width * text.width / 100;
     const boxHeight = height * (text.height ?? 20) / 100;

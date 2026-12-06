@@ -100,4 +100,16 @@ describe("desktop updater release feed", () => {
       await rm(directory, { recursive: true, force: true });
     }
   });
+
+  it.each(["1.0.14", "1.0.15"])("downloads v1.0.16 directly from %s", async installedVersion => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "paperbloom-updater-test-"));
+    try {
+      const missing = await downloadWithUpdater(directory, installedVersion, releaseFeed, mockRelease(releaseRepo, "1.0.16"));
+      expect(missing).toEqual([
+        `https://github.com/${releaseRepo}/releases/download/v${installedVersion}/LittlePaper-Setup-${installedVersion}.exe.blockmap`,
+      ]);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
 });

@@ -1,4 +1,5 @@
 import type { StickerTemplate, TextElement } from "@/types";
+import { blackAndWhiteLabelTemplates } from "./black-and-white-label-templates";
 
 export const printableLabelCategories = [
   "Professional",
@@ -9,7 +10,7 @@ export const printableLabelCategories = [
 
 export type PrintableLabelCategory = (typeof printableLabelCategories)[number];
 export const printableLabelGroups = [
-  "All Templates", "Full Details", "Name Only", "Subject Only", "Minimal", "Cartoon", "Floral", "Other Designs"
+  "All Templates", "Full Details", "Name Only", "Subject Only", "Minimal", "Black & White", "Cartoon", "Floral", "Other Designs"
 ] as const;
 export type PrintableLabelGroup = (typeof printableLabelGroups)[number];
 
@@ -136,11 +137,16 @@ export const printableLabelTemplates: StickerTemplate[] = styles.map(style => ({
 
 export const printableLabelTemplateIds = new Set(printableLabelTemplates.map(template => template.id));
 export const printableLabelCategoryById = new Map(styles.map(style => [style.id, style.category]));
-export const printableLabelModeById = new Map(styles.map(style => [style.id, style.mode ?? "full"]));
-export const printableLabelGroupById = new Map(styles.map(style => [
-  style.id,
-  style.group ?? (style.category === "Professional" ? "Full Details"
-    : style.category === "Simple & Minimal" ? "Minimal"
-      : style.category === "Decorative & Creative" ? "Floral"
-        : "Other Designs")
-]));
+export const printableLabelModeById = new Map(
+  [...printableLabelTemplates, ...blackAndWhiteLabelTemplates].map(template => [template.id, template.labelMode ?? "full"])
+);
+export const printableLabelGroupById = new Map<string, PrintableLabelGroup>([
+  ...styles.map((style): [string, PrintableLabelGroup] => [
+    style.id,
+    style.group ?? (style.category === "Professional" ? "Full Details"
+      : style.category === "Simple & Minimal" ? "Minimal"
+        : style.category === "Decorative & Creative" ? "Floral"
+          : "Other Designs")
+  ]),
+  ...blackAndWhiteLabelTemplates.map((template): [string, PrintableLabelGroup] => [template.id, "Black & White"])
+]);

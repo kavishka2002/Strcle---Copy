@@ -148,7 +148,7 @@ function ExamSubjectField({ collection, id, subject, onChange }: {
 
 function textCss(style?: CvTextStyle): React.CSSProperties {
   return {
-    ...(style?.fontFamily ? { fontFamily: `"${style.fontFamily}", "Noto Sans Sinhala", sans-serif` } : {}),
+    ...(style?.fontFamily ? { fontFamily: `"${style.fontFamily}", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif` } : {}),
     ...(style?.fontSizePt ? { fontSize: `${style.fontSizePt}pt` } : {}),
     ...(style?.fontWeight ? { fontWeight: style.fontWeight } : {}),
     ...(style?.italic ? { fontStyle: "italic" } : {}),
@@ -405,7 +405,7 @@ function CvDocument({ draft, photoUrl, signatureUrl, selectedTextId, onSelectTex
       : { whiteSpace: nameStyle?.wrap === false ? "nowrap" as const : "normal" as const })
   };
 
-  return <article className={`cv-page cv-template-${draft.templateId}`} style={{ "--cv-accent": draft.accentColor, "--cv-font": `"${draft.fontFamily}", "Noto Sans Sinhala", sans-serif`, "--cv-font-size": `${draft.fontSize}pt` } as React.CSSProperties}>
+  return <article className={`cv-page cv-template-${draft.templateId}`} style={{ "--cv-accent": draft.accentColor, "--cv-font": `"${draft.fontFamily}", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif`, "--cv-font-size": `${draft.fontSize}pt` } as React.CSSProperties}>
     {gridTemplateIds.has(draft.templateId) ? <div className="cv-document-grid">
       <aside className="cv-document-sidebar">
         {draft.headerLayout.photoSide === "left" && photo}
@@ -655,7 +655,8 @@ export function CvBuilder() {
     let active = true;
     void Promise.all([
       ...fontKey.split("|").filter(Boolean).map(family => document.fonts.load(`400 14px "${family}"`)),
-      document.fonts.load('400 14px "Noto Sans Sinhala"')
+      document.fonts.load('400 14px "Noto Sans Sinhala"'),
+      document.fonts.load('400 14px "Noto Sans Tamil"', "தமிழ்")
     ]).then(() => { if (active) setLoadedFontKey(fontKey); }).catch(cause => {
       console.error("Could not load CV fonts.", cause);
       if (active) setLoadedFontKey(fontKey);

@@ -137,8 +137,8 @@ export function DocumentLibrary() {
     setIsPreparing(true);
     setError("");
     try {
-      await document.fonts.load('400 16px "Noto Sans Sinhala"', documentContent);
-      await document.fonts.load('700 16px "Noto Sans Sinhala"', documentContent);
+      await document.fonts.load('400 16px "Noto Sans Sinhala", "Noto Sans Tamil"', documentContent);
+      await document.fonts.load('700 16px "Noto Sans Sinhala", "Noto Sans Tamil"', documentContent);
       await document.fonts.ready;
       document.documentElement.classList.add("document-print-mode");
       const result = await printCurrentPage();

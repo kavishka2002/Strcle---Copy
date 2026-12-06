@@ -1,7 +1,8 @@
 ﻿"use client";
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
-import { AppLanguageProvider, useAppLanguage } from "@/components/app-language";
+import { AppLanguageProvider, LanguageToggle, LocalizedUi, useAppLanguage } from "@/components/app-language";
+import { DesktopUpdateManager } from "@/components/desktop-update-manager";
 import { LocalAccountGate } from "@/components/local-account-gate";
 import { TrialAccessBoundary } from "@/components/trial-access";
 import type { DesktopActivationStatus } from "@/components/service-worker-registration";
@@ -19,7 +20,7 @@ export function StudioAccess({ children, demo = false }: { children: ReactNode; 
       ? <AppLanguageProvider><TrialAccessBoundary enabled editable><LocalWorkspace id="strcle-browser-demo">{children}</LocalWorkspace></TrialAccessBoundary></AppLanguageProvider>
       : <LocalAccountGate>{children}</LocalAccountGate>;
   }
-  return <AppLanguageProvider><DesktopActivation>{children}</DesktopActivation></AppLanguageProvider>;
+  return <AppLanguageProvider><DesktopUpdateManager showSettings={false}/><DesktopActivation>{children}</DesktopActivation></AppLanguageProvider>;
 }
 
 function DesktopActivation({ children }: { children: ReactNode }) {
@@ -67,10 +68,10 @@ function DesktopActivation({ children }: { children: ReactNode }) {
   }
 
   if (status?.allowed) return <LocalWorkspace>{children}</LocalWorkspace>;
-  if (!status && !error) return <div className="auth-loading">Checking LittlePaper activation…</div>;
-  return <main className="auth-page">
+  if (!status && !error) return <LocalizedUi><div className="auth-loading">Checking LittlePaper activation…</div></LocalizedUi>;
+  return <LocalizedUi><main className="auth-page">
     <section className="auth-card">
-      <div className="auth-welcome"><h1>Activate LittlePaper</h1><p>Send your Device ID to get a code, then paste it below.</p></div>
+      <div className="auth-welcome"><LanguageToggle/><h1>Activate LittlePaper</h1><p>Send your Device ID to get a code, then paste it below.</p></div>
       {status && <form className="auth-form" onSubmit={activate}>
         <label>Device ID<input className="text-input" readOnly value={status.deviceId} onFocus={event => event.target.select()}/></label>
         <button className="secondary-button" type="button" onClick={() => {
@@ -84,7 +85,7 @@ function DesktopActivation({ children }: { children: ReactNode }) {
       </form>}
       {(error || status?.message) && <p className="auth-error" role="alert">{error || status?.message}</p>}
     </section>
-  </main>;
+  </main></LocalizedUi>;
 }
 
 function LocalWorkspace({ children, id = P321_WORKSPACE_ID }: { children: ReactNode; id?: string }) {
@@ -103,7 +104,7 @@ function LocalWorkspace({ children, id = P321_WORKSPACE_ID }: { children: ReactN
     return () => { active = false; };
   }, [id, setScope]);
 
-  if (error) return <div className="auth-loading" role="alert">{error}</div>;
-  return ready ? children : <div className="auth-loading">Opening your workspace…</div>;
+  if (error) return <LocalizedUi><div className="auth-loading" role="alert">{error}</div></LocalizedUi>;
+  return ready ? children : <LocalizedUi><div className="auth-loading">Opening your workspace…</div></LocalizedUi>;
 }
 

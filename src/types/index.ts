@@ -13,7 +13,7 @@ export type EnglishFontFamily =
   | "Roboto"
   | "Lora"
   | "DM Sans";
-export type SinhalaFontFamily = "Noto Sans Sinhala" | "Noto Serif Sinhala" | "Abhaya Libre" | "Gemunu Libre" | "Yaldevi" | "Maname" | "AdBhashitha";
+export type SinhalaFontFamily = "Noto Sans Sinhala" | "Noto Serif Sinhala" | "Abhaya Libre" | "Gemunu Libre" | "Yaldevi" | "Maname" | "AdBhashitha" | "Saddha" | "Seela" | "Viriya";
 export type FontWeight = 400 | 500 | 600 | 700;
 export type BorderStyle = "solid" | "dashed" | "dotted";
 export type AssetCategory = "Cartoon" | "Flowers" | "Animals" | "Nature" | "School" | "Sports" | "Space" | "Custom";
@@ -25,6 +25,7 @@ export interface TextElement {
   field: "name" | "grade" | "subject" | "school" | "custom";
   customLabel?: string;
   prefix?: string;
+  placeholder?: string;
   text: string;
   visible: boolean;
   fontFamily: EnglishFontFamily | SinhalaFontFamily;

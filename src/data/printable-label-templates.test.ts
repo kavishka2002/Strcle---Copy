@@ -8,12 +8,15 @@ import { newDesignTemplates } from "./new-templates";
 import { customArtworkTemplates } from "./custom-art-templates";
 import { createDesign } from "../lib/design";
 import { calculateSheetLayout } from "../lib/layout";
+import { blackAndWhiteLabelTemplates } from "./black-and-white-label-templates";
+import { getDisplayText } from "../lib/text-layout";
+import { createPrintSticker } from "../lib/printing";
 
 describe("offline vector printable label templates", () => {
   it("provides five distinct sticker designs in each requested category", () => {
     expect(printableLabelTemplates).toHaveLength(37);
     expect(printableLabelCategories).toHaveLength(4);
-    expect(printableLabelGroups).toEqual(["All Templates", "Full Details", "Name Only", "Subject Only", "Minimal", "Cartoon", "Floral", "Other Designs"]);
+    expect(printableLabelGroups).toEqual(["All Templates", "Full Details", "Name Only", "Subject Only", "Minimal", "Black & White", "Cartoon", "Floral", "Other Designs"]);
     for (const category of printableLabelCategories) {
       expect([...printableLabelCategoryById.values()].filter(value => value === category).length).toBeGreaterThanOrEqual(5);
     }
@@ -21,8 +24,32 @@ describe("offline vector printable label templates", () => {
     expect(new Set(printableLabelTemplateIds).size).toBe(37);
     expect([...printableLabelTemplateIds].every(id => !existingIds.has(id))).toBe(true);
     expect([...printableLabelModeById.values()].filter(mode => mode === "name")).toHaveLength(6);
-    expect([...printableLabelModeById.values()].filter(mode => mode === "subject")).toHaveLength(6);
+    expect([...printableLabelModeById.values()].filter(mode => mode === "subject")).toHaveLength(7);
     expect([...printableLabelGroupById.values()]).toContain("Minimal");
+  });
+
+  it("creates editable black-and-white labels and keeps the blank writing lines on print cards", () => {
+    expect(blackAndWhiteLabelTemplates).toHaveLength(5);
+    const details = { name: "අමායා පෙරේරා", grade: "4 ශ්‍රේණිය", school: "ආදර්ශ විද්‍යාලය", subject: "ගණිතය" };
+    for (const template of blackAndWhiteLabelTemplates) {
+      expect(printableLabelGroupById.get(template.id)).toBe("Black & White");
+      expect(printableLabelTemplateIds.has(template.id)).toBe(false);
+      const design = createDesign(template.name, details, template, "Sinhala");
+      const sheet = calculateSheetLayout(design.widthMm, design.heightMm, 12);
+      expect(sheet.columns).toBe(2);
+      expect(sheet.pages).toBe(1);
+      expect(design.images).toEqual([]);
+      expect(design.background).toBe("#ffffff");
+      if (template.labelMode === "subject") {
+        expect(design.texts.filter(text => text.visible).map(text => text.field)).toEqual(["subject"]);
+      }
+      if (template.id === "bw-school-fill-in") {
+        const printFields = createPrintSticker(design, "").texts;
+        expect(printFields.map(text => text.customLabel)).toEqual(["Name", "Grade", "Subject", "School", "T.P. No."]);
+        expect(printFields.every(text => text.visible && getDisplayText(text).endsWith("………"))).toBe(true);
+        expect(getDisplayText({ ...printFields[0], text: "Amaya" })).toBe("Name: Amaya");
+      }
+    }
   });
 
   it("uses only vector decorations and editable text on print-sized cards", () => {

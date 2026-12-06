@@ -83,7 +83,7 @@ function NoticePaper({
     "--notice-heading-size": `${draft.headingFontSize * 0.3528}mm`,
     "--notice-body-size": `${draft.bodyFontSize * 0.3528}mm`,
     "--notice-align": draft.align,
-    "--notice-font-family": `"${draft.fontFamily ?? "Noto Sans Sinhala"}", "Noto Sans Sinhala", "Inter", sans-serif`
+    "--notice-font-family": `"${draft.fontFamily ?? "Noto Sans Sinhala"}", "Noto Sans Sinhala", "Noto Sans Tamil", "Inter", sans-serif`
   } as CSSProperties;
   const heading = draft.values.heading?.trim();
   const visibleFields = getVisibleNoticeFields(template.fields, draft.values, draft.hiddenFields);
@@ -255,8 +255,8 @@ export function A4NoticeLibrary({
     try {
       const text = [draft.values.heading, ...currentTemplate.fields.map(field => draft.values[field.key])].filter(Boolean).join(" ");
       const fontFamily = draft.fontFamily ?? "Noto Sans Sinhala";
-      await document.fonts.load(`700 ${draft.headingFontSize}pt "${fontFamily}"`, text);
-      await document.fonts.load(`400 ${draft.bodyFontSize}pt "${fontFamily}"`, text);
+      await document.fonts.load(`700 ${draft.headingFontSize}pt "${fontFamily}", "Noto Sans Tamil"`, text);
+      await document.fonts.load(`400 ${draft.bodyFontSize}pt "${fontFamily}", "Noto Sans Tamil"`, text);
       await document.fonts.ready;
       if (draft.imageAssetId && !selectedPhotoUrl) throw new Error("The selected advertisement photo is not available. Choose it again before printing.");
       const paperSize = draft.paperSize ?? "A4";

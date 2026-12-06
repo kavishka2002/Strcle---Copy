@@ -588,7 +588,7 @@ if (!app.requestSingleInstanceLock()) {
     try {
       await loadDismissedUpdateVersion();
       const origin = await startNextServer();
-      activation = await openActivation(app.getPath("userData"), safeStorage);
+      activation = await openActivation(app.getPath("appData"), app.getPath("userData"), safeStorage);
       appOrigin = origin;
       await createMainWindow(origin);
       if (updateSnapshot.enabled) {

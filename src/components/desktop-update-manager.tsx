@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedUi } from "@/components/app-language";
+
 import { AlertCircle, CheckCircle2, Download, LoaderCircle, RefreshCw, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { DesktopUpdateStatus } from "@/components/service-worker-registration";
@@ -81,7 +83,7 @@ export function DesktopUpdateManager({ showSettings, showPrompt = true }: { show
   const isBusy = status?.state === "checking" || status?.state === "downloading";
   const updateAvailable = status?.state === "available" || (status?.state === "error" && Boolean(status.latestVersion));
 
-  return <>
+  return <LocalizedUi>
     {showSettings && <section className="soft-card desktop-update-card p-5" aria-labelledby="desktop-update-title">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -146,5 +148,5 @@ export function DesktopUpdateManager({ showSettings, showPrompt = true }: { show
         </div>
       </section>
     </div>}
-  </>;
+  </LocalizedUi>;
 }

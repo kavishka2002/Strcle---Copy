@@ -28,7 +28,10 @@ export const sinhalaFonts: Array<{
   { family: "Gemunu Libre", category: "Cute and playful" },
   { family: "Yaldevi", category: "Modern and professional" },
   { family: "Maname", category: "Simple and readable" },
-  { family: "AdBhashitha", category: "Simple and readable" }
+  { family: "AdBhashitha", category: "Simple and readable" },
+  { family: "Saddha", category: "Simple and readable" },
+  { family: "Seela", category: "Elegant" },
+  { family: "Viriya", category: "Bold headings" }
 ];
 
 export const fontCategories = [

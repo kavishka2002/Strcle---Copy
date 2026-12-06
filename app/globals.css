@@ -18,6 +18,39 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Saddha";
+  src: url("/fonts/Saddha.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Seela";
+  src: url("/fonts/Seela.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Viriya";
+  src: url("/fonts/Viriya.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil";
+  src: url("/fonts/NotoSansTamil.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF, U+200C-200D;
+}
+
 :root {
   color-scheme: light;
   --ink: #26394a;
@@ -661,13 +694,16 @@ body {
   margin: 0;
   color: var(--ink);
   background: #fbf8f3;
-  font-family: "Inter", "Noto Sans Sinhala", Arial, sans-serif;
+  font-family: "Inter", "Noto Sans Sinhala", "Noto Sans Tamil", Arial, sans-serif;
   font-size: 14px;
 }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 ::selection { background: #d8e9dd; }
 .sinhala { font-family: "Noto Sans Sinhala", "Inter", sans-serif; }
+html[lang="ta"] :is(.auth-page, .auth-loading, .desktop-update-backdrop) {
+  font-family: "Inter", "Noto Sans Tamil", sans-serif;
+}
 .sticker-canvas { transform-origin: center; }
 .print-only { display: none; }
 .studio-shell { min-height: 100vh; display: flex; }

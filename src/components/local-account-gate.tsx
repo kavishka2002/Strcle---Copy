@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { BookOpen, Download, Eye, EyeOff, Info, KeyRound, LogOut, Mail, Phone, RefreshCw, Search, ShieldCheck, Store, UserRound, Wifi, WifiOff, X } from "lucide-react";
-import { AppLanguageProvider, LanguageToggle, ThemeToggle, translateUiText, useAppLanguage } from "@/components/app-language";
+import { AppLanguageProvider, LanguageToggle, LocalizedUi, ThemeToggle, translateUiText, useAppLanguage } from "@/components/app-language";
 import { WelcomePopup, WhatsAppContact } from "@/components/bookshop-contact-widgets";
 import { TrialAccessBoundary, TrialNotice } from "@/components/trial-access";
 import {
@@ -192,7 +192,7 @@ function GateContent({ children }: { children: ReactNode }) {
     account={pendingChange} language={language} text={text} error={error} busy={busy}
     onSubmit={onChangeRequiredPassword} onLanguageToggle={<LanguageToggle/>}
   />;
-  if (!account) return <main className="auth-page" lang={language}>
+  if (!account) return <LocalizedUi><main className="auth-page" lang={language}>
     <div className="auth-orb auth-orb-one"/><div className="auth-orb auth-orb-two"/>
     <section className="auth-card">
       <div className="auth-card-brand"><div className="auth-brand-icon"><Image src="/bookshop-icon.svg" width={43} height={43} alt="" aria-hidden="true"/></div><div><strong>PaperBloom</strong><small>STATIONERY · CREATIVE STUDIO</small></div></div>
@@ -230,9 +230,9 @@ function GateContent({ children }: { children: ReactNode }) {
         <p className="auth-about-caption">{language === "si" ? "PaperBloom Stationery & Creative Studio හි නිර්මාණකරු සහ සංවර්ධක." : "Developed by M.L.K Sandaruwan for PaperBloom Stationery & Creative Studio."}</p>
       </section>
     </div>}
-  </main>;
+  </main></LocalizedUi>;
 
-  return <TrialAccessBoundary enabled={Boolean(account.isTrial)} editable><div className="auth-app-shell">
+  return <TrialAccessBoundary enabled={Boolean(account.isTrial)} editable><LocalizedUi><div className="auth-app-shell">
     <div className="auth-session-bar no-print"><div className="auth-session-brand"><div className="auth-session-icon"><Image src="/bookshop-icon.svg" width={29} height={29} alt="" aria-hidden="true"/></div><span>PaperBloom</span></div><div className="auth-session-info"><span className="auth-session-shop">{account.bookshopName}</span><span className="auth-session-user">{account.username}</span>{account.role === "admin" && <button className="auth-manage-link" data-trial-allow onClick={() => setShowManager(true)}><ShieldCheck size={15}/>{text.manager}</button>}<button className="auth-logout" data-trial-allow onClick={logout}><LogOut size={15}/>{text.logout}</button></div></div>
     {account.isTrial && <TrialNotice/>}
     <div className="auth-app-content">{showManager && account.role === "admin" ? <AccountManager language={language} onClose={() => setShowManager(false)}/> : children}</div>
@@ -256,7 +256,7 @@ function GateContent({ children }: { children: ReactNode }) {
         <span>{language === "si" ? "නව යාවත්කාලීන ඉක්මනින් ලබාදෙමු." : "New updates are coming soon."}</span>
       </div>
     </footer>
-  </div></TrialAccessBoundary>;
+  </div></LocalizedUi></TrialAccessBoundary>;
 }
 
 function PasswordChangeRequired({ account, text, error, busy, onSubmit, onLanguageToggle }: {

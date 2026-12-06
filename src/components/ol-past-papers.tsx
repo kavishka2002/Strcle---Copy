@@ -1,6 +1,6 @@
 "use client";
 
-import { LocalizedUi } from "@/components/app-language";
+import { LocalizedUi, translateUiText, useAppLanguage } from "@/components/app-language";
 
 import { ArrowUpRight, BookOpen, FileText, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -10,6 +10,7 @@ import type { DesktopDrivePdfDownloadProgress } from "@/components/service-worke
 const paperExams: PaperExam[] = ["O/L", "Grade 5 Scholarship"];
 
 export function OlPastPapers() {
+  const { language } = useAppLanguage();
   const [papers, setPapers] = useState<OlPaper[]>([]);
   const [exam, setExam] = useState<PaperExam>("O/L");
   const [year, setYear] = useState("all");
@@ -68,9 +69,12 @@ export function OlPastPapers() {
       paper.exam === exam
       && (year === "all" || paper.year === Number(year))
       && (subject === "all" || paper.subject === subject)
-      && (!query || `${paper.subject} ${paper.year} ${paper.medium} ${paper.syllabus ?? ""}`.toLocaleLowerCase().includes(query))
+      && (!query || [
+        paper.subject, paper.year, paper.medium, paper.syllabus,
+        translateUiText(paper.subject, language), translateUiText(paper.medium, language)
+      ].join(" ").toLocaleLowerCase().includes(query))
     );
-  }, [exam, papers, search, subject, year]);
+  }, [exam, language, papers, search, subject, year]);
   const papersByYear = useMemo(() => {
     const groups = new Map<number, OlPaper[]>();
     for (const paper of filteredPapers) {

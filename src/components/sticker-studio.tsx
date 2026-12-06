@@ -22,6 +22,7 @@ import { printableLabelGroupById, printableLabelGroups, printableLabelModeById, 
 import { CUSTOM_SIZE_ARTWORK_ID, CUSTOM_SIZE_TEMPLATE_ID, customSizeTemplate } from "@/data/custom-size-template";
 import { createDesign, createSubjectDesign, hasOnlyCustomText, templateFromDesign } from "@/lib/design";
 import { plainStickerTemplate } from "@/data/plain-sticker-template";
+import { blackAndWhiteLabelTemplateIds, blackAndWhiteLabelTemplates } from "@/data/black-and-white-label-templates";
 import { db, getActiveTenantId, readRecentIds, writeRecentIds } from "@/lib/database";
 import { isSupportedCustomSize, measurementToMillimeters, millimetersToMeasurement } from "@/lib/custom-size";
 import { arrangeMixedSheets, calculateSheetLayout } from "@/lib/layout";
@@ -42,7 +43,7 @@ import { DocumentLibrary } from "@/components/document-library";
 import { A4NoticeLibrary } from "@/components/a4-notice-library";
 import { SinhalaHodiya } from "@/components/sinhala-hodiya";
 import { WorksheetMaker } from "@/components/worksheet-maker";
-import { LanguageToggle, LocalizedUi, ThemeToggle } from "@/components/app-language";
+import { LanguageToggle, LocalizedUi, ThemeToggle, translateUiText, useAppLanguage } from "@/components/app-language";
 import { AppToast } from "@/components/app-toast";
 import { DesktopUpdateManager } from "@/components/desktop-update-manager";
 import { useAppDialog } from "@/components/app-dialog";
@@ -65,9 +66,9 @@ const dashboardVehicleTemplates = premiumReferenceTemplates.filter(template =>
   template.labelMode === "full" && /^premium-reference-vehicles-\d+$/.test(template.id)
 );
 const dashboardTemplateIds = new Set([
-  ...illustratedSubjectTemplates, ...dashboardVehicleTemplates, ...cartoonSubjectTemplates, ...cartoonFullTemplates
+  ...illustratedSubjectTemplates, ...dashboardVehicleTemplates, ...cartoonSubjectTemplates, ...cartoonFullTemplates, ...blackAndWhiteLabelTemplates
 ].map(template => template.id));
-const allNewTemplateIds = new Set([...photoStickerTemplates.map(template => template.id), ...newDesignTemplateIds, ...customArtworkTemplateIds, ...printableLabelTemplateIds, ...kawaiiSchoolTemplateIds, ...premiumReferenceTemplateIds, CUSTOM_SIZE_TEMPLATE_ID]);
+const allNewTemplateIds = new Set([...photoStickerTemplates.map(template => template.id), ...newDesignTemplateIds, ...customArtworkTemplateIds, ...printableLabelTemplateIds, ...blackAndWhiteLabelTemplateIds, ...kawaiiSchoolTemplateIds, ...premiumReferenceTemplateIds, CUSTOM_SIZE_TEMPLATE_ID]);
 
 const getLabelPhotoFrame = (backgroundAssetId?: string) =>
   getPremiumReferencePhotoFrame(backgroundAssetId) ?? getKawaiiPhotoFrame(backgroundAssetId);
@@ -97,14 +98,19 @@ const isCircularSticker = (design: Pick<StickerDesign, "widthMm" | "heightMm" | 
   design.widthMm === design.heightMm && design.radius * 0.2646 >= design.widthMm / 2 - 0.1;
 const stickerCornerRadius = (design: StickerDesign) => isCircularSticker(design) ? "50%" : `${design.radius}px`;
 const printCornerRadius = (design: StickerDesign) => isCircularSticker(design) ? "50%" : `${design.radius * 0.2646}mm`;
+const tamilFieldLabels = (texts: TextElement[]) => texts.map(text => ({
+  ...text,
+  customLabel: text.customLabel && translateUiText(text.customLabel, "ta"),
+  prefix: text.prefix && translateUiText(text.prefix, "ta")
+}));
 function SubjectQuantityRow({ subject, copies, onChange, onRemove }: {
   subject: string;
   copies: number;
   onChange: (copies: number) => void;
   onRemove?: () => void;
 }) {
-  return <div className="subject-quantity-row">
-    <span className="subject-quantity-name" lang={textLanguage(subject)} dir="auto">{subject || "No subject"}</span>
+  return <LocalizedUi><div className="subject-quantity-row">
+    <span className="subject-quantity-name" lang={subject ? textLanguage(subject) : undefined} translate={subject ? "no" : undefined} dir="auto">{subject || "No subject"}</span>
     <div className="subject-quantity-controls">
       <button type="button" aria-label={`Decrease ${subject} copies`} disabled={copies <= 1} onClick={() => onChange(Math.max(1, copies - 1))}><Minus size={13}/></button>
       <input type="number" min="1" max="1000" step="1" aria-label={`Copies for ${subject}`} value={copies} onChange={event => {
@@ -114,11 +120,11 @@ function SubjectQuantityRow({ subject, copies, onChange, onRemove }: {
       <button type="button" aria-label={`Increase ${subject} copies`} disabled={copies >= 1000} onClick={() => onChange(Math.min(1000, copies + 1))}><Plus size={13}/></button>
       {onRemove && <button type="button" aria-label={`Remove ${subject}`} onClick={onRemove}><X size={13}/></button>}
     </div>
-  </div>;
+  </div></LocalizedUi>;
 }
 function SubjectListInput({ onAdd }: { onAdd: (subjects: string[]) => void }) {
   const [value, setValue] = useState("");
-  return <div className="mt-3 space-y-2">
+  return <LocalizedUi><div className="mt-3 space-y-2">
     <label className="field-label block">Add several subjects
       <textarea rows={3} className="text-input mt-2 w-full" placeholder="One subject per line" value={value}
         onChange={event => setValue(event.target.value)} dir="auto"/>
@@ -126,16 +132,16 @@ function SubjectListInput({ onAdd }: { onAdd: (subjects: string[]) => void }) {
     <button type="button" className="secondary-button" disabled={!value.trim()} onClick={() => {
       onAdd(value.split(/\r?\n/)); setValue("");
     }}><Plus size={14}/> Add subject list</button>
-  </div>;
+  </div></LocalizedUi>;
 }
 
 function SubjectDesignPicker({ subject, selected, templates, onChange }: {
   subject: string; selected?: string; templates: StickerTemplate[]; onChange: (id: string) => void;
 }) {
-  return <select className="text-input w-full text-xs" aria-label={`Design for ${subject}`} value={selected ?? ""} onChange={event => onChange(event.target.value)}>
+  return <LocalizedUi><select className="text-input w-full text-xs" aria-label={`Design for ${subject}`} value={selected ?? ""} onChange={event => onChange(event.target.value)}>
     <option value="">Use main design</option>
     {templates.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
-  </select>;
+  </select></LocalizedUi>;
 }
 
 const normalizeDesign = (design: StickerDesign): StickerDesign => {
@@ -265,12 +271,25 @@ export function StickerStudio() {
   const [design, setDesign] = useState<StickerDesign | null>(null);
   const [previewSubject, setPreviewSubject] = useState("");
   const [selectedText, setSelectedText] = useState<string>("name");
-  const [language, setLanguage] = useState<LanguageMode>("English");
+  const { language: appLanguage, selectLanguage } = useAppLanguage();
+  const [preferredLanguage, setPreferredLanguage] = useState<LanguageMode>("English");
+  const [preferredTypingMode, setPreferredTypingMode] = useState<TextInputMode>("English");
+  const [tamilWorkspaceLanguage, setTamilWorkspaceLanguage] = useState<LanguageMode>("Tamil");
+  const [tamilWorkspaceTypingMode, setTamilWorkspaceTypingMode] = useState<TextInputMode>("Tamil Keyboard");
+  const language = appLanguage === "ta" ? tamilWorkspaceLanguage : preferredLanguage;
+  const typingMode = appLanguage === "ta" ? tamilWorkspaceTypingMode : preferredTypingMode;
+  const setTypingMode = appLanguage === "ta" ? setTamilWorkspaceTypingMode : setPreferredTypingMode;
   const changeLanguage = (value: LanguageMode) => {
-    setLanguage(value);
-    setTypingMode(value === "Tamil" ? "Tamil Keyboard" : value === "English" ? "English" : "Sinhala Keyboard");
+    if (value === "Tamil") {
+      setTamilWorkspaceLanguage("Tamil");
+      setTamilWorkspaceTypingMode("Tamil Keyboard");
+      if (appLanguage !== "ta") selectLanguage("ta");
+      return;
+    }
+    if (appLanguage === "ta") setTamilWorkspaceLanguage(value);
+    else setPreferredLanguage(value);
+    setTypingMode(value === "English" ? "English" : "Sinhala Keyboard");
   };
-  const [typingMode, setTypingMode] = useState<TextInputMode>("English");
   const inputLanguage = typingMode === "Tamil Keyboard" ? "ta" : typingMode === "English" ? "en" : "si";
   const [transliterationStatus, setTransliterationStatus] = useState<"loading" | "ready" | "error">("loading");
   const [transliterationError, setTransliterationError] = useState("");
@@ -286,7 +305,7 @@ export function StickerStudio() {
   const [subjectStyles, setSubjectStyles] = useState<Map<string, string>>(() => new Map());
   const subjectStyleOptions = useMemo(() => (templates.length ? templates : [
     ...starterTemplates, ...photoStickerTemplates, ...newDesignTemplates, ...customArtworkTemplates,
-    ...printableLabelTemplates, ...kawaiiSchoolTemplates, ...premiumReferenceTemplates
+    ...printableLabelTemplates, ...blackAndWhiteLabelTemplates, ...kawaiiSchoolTemplates, ...premiumReferenceTemplates
   ])
     .filter(template => template.kind === "sticker" && template.labelMode !== "name" && template.id !== CUSTOM_SIZE_TEMPLATE_ID && !hasOnlyCustomText(template.texts))
     .sort((a, b) => Number(b.favourite) - Number(a.favourite) || a.name.localeCompare(b.name)), [templates]);
@@ -336,7 +355,7 @@ export function StickerStudio() {
         ...template,
         favourite: storedTemplateById.get(template.id)?.favourite ?? template.favourite
       }));
-      const seededPrintableLabelTemplates = printableLabelTemplates.map(template => ({
+      const seededPrintableLabelTemplates = [...printableLabelTemplates, ...blackAndWhiteLabelTemplates].map(template => ({
         ...template,
         favourite: storedTemplateById.get(template.id)?.favourite ?? template.favourite
       }));
@@ -396,10 +415,10 @@ export function StickerStudio() {
     try {
       const tenantId = getActiveTenantId();
       const stored = localStorage.getItem(`little-paper-design-language:${tenantId}`) ?? localStorage.getItem(`little-paper-language:${tenantId}`);
-      if (stored === "Tamil" || stored === "English" || stored === "Sinhala" || stored === "Sinhala + English") setLanguage(stored);
+      if (stored === "Tamil" || stored === "English" || stored === "Sinhala" || stored === "Sinhala + English") setPreferredLanguage(stored);
       const storedTypingMode = localStorage.getItem(`little-paper-typing-mode:${getActiveTenantId()}`);
       if (storedTypingMode === "Tamil Keyboard" || storedTypingMode === "English" || storedTypingMode === "Sinhala Keyboard" || storedTypingMode === "Singlish to Sinhala") {
-        setTypingMode(storedTypingMode);
+        setPreferredTypingMode(storedTypingMode);
       }
       preferencesLoaded.current = true;
     } catch (e) {
@@ -409,14 +428,14 @@ export function StickerStudio() {
   }, []);
   useEffect(() => {
     if (!preferencesLoaded.current) return;
-    try { localStorage.setItem(`little-paper-design-language:${getActiveTenantId()}`, language); }
+    try { localStorage.setItem(`little-paper-design-language:${getActiveTenantId()}`, preferredLanguage); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not save the language preference."); }
-  }, [language]);
+  }, [preferredLanguage]);
   useEffect(() => {
     if (!preferencesLoaded.current) return;
-    try { localStorage.setItem(`little-paper-typing-mode:${getActiveTenantId()}`, typingMode); }
+    try { localStorage.setItem(`little-paper-typing-mode:${getActiveTenantId()}`, preferredTypingMode); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not save the text input mode."); }
-  }, [typingMode]);
+  }, [preferredTypingMode]);
   useEffect(() => {
     const next: Record<string, string> = {};
     for (const asset of assets) next[asset.id] = URL.createObjectURL(asset.blob);
@@ -460,7 +479,7 @@ export function StickerStudio() {
       return printableLabelGroupById.get(t.id) === printableLabelGroup
         || printableLabelGroup === "Other Designs" && !printableLabelGroupById.has(t.id);
     })()) &&
-    t.name.toLowerCase().includes(search.toLowerCase())
+    (t.name.toLowerCase().includes(search.toLowerCase()) || translateUiText(t.name, appLanguage).toLowerCase().includes(search.toLowerCase()))
   );
   const subjectTemplateId = selectedTemplateId === CUSTOM_SIZE_TEMPLATE_ID ? customStyleTemplateId : selectedTemplateId;
   const selectedLabelMode = templates.find(template => template.id === subjectTemplateId)?.labelMode
@@ -488,7 +507,7 @@ export function StickerStudio() {
   ], [availableSubjects, customSubjects, language, selectedLabelMode, student.customSubject, student.stream, subjectsSelected]);
   const selectedSubjectLabels = useMemo(() => selectedSubjectEntries.map(item => item.label), [selectedSubjectEntries]);
   const defaultSubject = selectedLabelMode === "subject"
-    ? premiumDefaultSubject(subjectTemplateId, language === "English")
+    ? premiumDefaultSubject(subjectTemplateId, language === "English" || language === "Tamil")
     : "";
   const labelSubjects = selectedLabelMode === "name" ? []
     : selectedSubjectLabels.length ? selectedSubjectLabels
@@ -1002,6 +1021,7 @@ export function StickerStudio() {
         ? { ...text, text: coverDetails[text.customLabel].trim(), visible: Boolean(coverDetails[text.customLabel].trim()) }
         : text);
     }
+    if (language === "Tamil" && !selectedTemplate.userCreated) nextDesign.texts = tamilFieldLabels(nextDesign.texts);
     if (selectedTemplate.id === CUSTOM_SIZE_TEMPLATE_ID) nextDesign.customDimensionUnit = customUnit;
     if (nextDesign.customDimensionUnit) {
       setDesignWidthInput(formatMeasurement(nextDesign.widthMm, nextDesign.customDimensionUnit));
@@ -1292,8 +1312,8 @@ export function StickerStudio() {
       const texts = styledCards ? [...styledCards.values()].flatMap(card => card.texts) : design.texts;
       await Promise.all(texts.flatMap(text => {
         const weight = resolvedFontWeight(text);
-        const sample = text.text || fontPreviewText.english;
-        return [text.fontFamily, text.sinhalaFontFamily ?? "Noto Sans Sinhala"].map(family =>
+        const sample = getDisplayText(text) || fontPreviewText.english;
+        return [text.fontFamily, text.sinhalaFontFamily ?? "Noto Sans Sinhala", "Noto Sans Tamil"].map(family =>
           document.fonts.load(`${weight} 16px "${family}"`, sample)
         );
       }));
@@ -1318,7 +1338,8 @@ export function StickerStudio() {
   };
   const startPlainSticker = async (template = plainStickerTemplate) => {
     if (design && !await persistDesign(design)) return;
-    const next = createDesign(template.name, { name: "", grade: "", school: "", subject: "" }, template, language);
+    const next = createDesign(template.userCreated ? template.name : translateUiText(template.name, appLanguage), { name: "", grade: "", school: "", subject: "" }, template, language);
+    if (language === "Tamil" && !template.userCreated) next.texts = tamilFieldLabels(next.texts);
     if (!await persistDesign(next)) return;
     setGeneratedBatch([]);
     setPreviewSubject("");
@@ -1414,7 +1435,7 @@ export function StickerStudio() {
         </div>
         <div className="studio-hero-art" aria-hidden="true">
           {showcaseTemplates.map(template => <div className="studio-hero-sample studio-hero-subject" key={template.id}>
-            <StickerPreview design={previewForTemplate(template)} assetUrls={premiumReferenceAssetUrls}/>
+            <StickerPreview design={previewForTemplate(template, appLanguage === "ta")} assetUrls={premiumReferenceAssetUrls}/>
           </div>)}
         </div>
       </section>
@@ -1481,11 +1502,11 @@ export function StickerStudio() {
         ?? starterTemplates[0];
     const previewSubject = (selectedLabelMode === "full" ? labelSubjects.find(isEnglishCardSubject) : undefined)
       ?? labelSubjects[0]
-      ?? (selectedLabelMode === "subject" ? "Subject" : "");
+      ?? (selectedLabelMode === "subject" ? (language === "Tamil" ? "பாடம்" : "Subject") : "");
     const englishPreview = isEnglishCardSubject(previewSubject);
     const previewName = englishPreview
       ? student.englishName.trim() || (!containsLocalScript(student.name) ? student.name.trim() : "Student Name")
-      : student.name.trim() || "Student Name";
+      : student.name.trim() || (language === "Tamil" ? "மாணவரின் பெயர்" : "Student Name");
     const previewSchool = englishPreview
       ? student.englishSchool.trim() || (!containsLocalScript(student.school) ? student.school.trim() : "")
       : student.school;
@@ -1496,6 +1517,7 @@ export function StickerStudio() {
       subject: previewSubject,
       school: selectedLabelMode === "full" ? previewSchool : ""
     }, previewTemplate, language);
+    if (language === "Tamil" && !previewTemplate.userCreated) livePreview.texts = tamilFieldLabels(livePreview.texts);
     const sortedQuickTemplates = templates
       .filter(template => template.kind === kind && !hasOnlyCustomText(template.texts))
       .sort((left, right) => Number(right.id === selectedTemplateId) - Number(left.id === selectedTemplateId))
@@ -1669,11 +1691,11 @@ export function StickerStudio() {
             {design.showCutline && <div className="pointer-events-none absolute -inset-1 rounded-[inherit]" style={{ border: "1px dashed #888"}}/>}
             <StickerDecoration variant={design.decoration} accent={editorPreviewDesign.texts.find(text => text.field === "name")?.color ?? design.borderColor} secondary={editorPreviewDesign.texts.find(text => text.field === "grade")?.color ?? design.borderColor}/>
             {design.images.map(image => { const asset = assets.find(a => a.id === image.assetId); return assetUrls[image.assetId] ? <img key={image.id} src={assetUrls[image.assetId]} alt={asset?.name ?? premiumReferenceCharacters.find(character => character.id === image.assetId)?.name ?? ""} draggable={false} onPointerDown={e => startDrag(e, image.id, "image", image.x, image.y)} className="absolute z-10 cursor-move object-contain" style={stickerImageStyle(image)}/> : null; })}
-            {editorPreviewDesign.texts.filter(t => t.visible && t.text).map(t => {
+            {editorPreviewDesign.texts.filter(t => t.visible && (t.text || t.placeholder)).map(t => {
               const fit = getFittedFontSize(t, design.widthMm, design.heightMm);
               return <div key={t.id} lang={textLanguage(t.text)} onClick={() => setSelectedText(t.id)} onPointerDown={e => startDrag(e, t.id, "text", t.x, t.y)} className={`absolute z-20 flex cursor-move select-none break-words px-1 ${selectedText === t.id || selectedText === t.field ? "outline outline-1 outline-dashed outline-[#397b68]/70" : ""}`} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontWeight: resolvedFontWeight(t), textAlign: t.align, justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", alignItems: "center", whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw` }}>{getDisplayText(t)}</div>;
             })}
-            {!design.texts.some(t => t.visible && t.text) && <div className="absolute inset-0 grid place-items-center text-sm text-slate-400">Your text will appear here</div>}
+            {!design.texts.some(t => t.visible && (t.text || t.placeholder)) && <div className="absolute inset-0 grid place-items-center text-sm text-slate-400">Your text will appear here</div>}
           </div></div>
           {getLabelPhotoFrame(design.backgroundAssetId) && (
             <label className="secondary-button mt-4 inline-flex cursor-pointer focus-within:ring-2 focus-within:ring-[#397b68]">
@@ -1923,7 +1945,7 @@ export function StickerStudio() {
           <button className="primary-button mt-4" onClick={saveCurrentGroup}><Save size={14}/> Save subject suggestions</button>
         </div>
         <div className="soft-card p-5"><h3 className="font-bold">Local storage</h3><p className="mt-1 text-xs leading-5 text-slate-500">Designs, templates, subject presets, and uploaded image blobs are saved in this browser’s IndexedDB. The latest 10 recent design references, subject display language, and text input mode are stored in localStorage. Clearing browser site data will remove them; export important designs as JSON for a backup.</p><div className="mt-3 flex gap-5 text-xs"><span><b>{designs.length}</b> designs</span><span><b>{templates.length}</b> templates</span><span><b>{assets.length}</b> illustrations</span></div></div>
-        <div className="soft-card p-5"><h3 className="font-bold">Local fonts</h3><p className="mt-1 text-xs leading-5 text-slate-500">The font picker includes ten locally bundled English families and three Sinhala Unicode families, all distributed under the SIL Open Font License. Fonts are loaded from the app, not a live font service. Use the font controls on an individual text field to select English and Sinhala faces independently.</p></div>
+        <div className="soft-card p-5"><h3 className="font-bold">Local fonts</h3><p className="mt-1 text-xs leading-5 text-slate-500">The bundled English and Sinhala Unicode fonts work offline. Use the font controls on each text field to choose the English and Sinhala fonts independently.</p></div>
       </div>
     </div>;
   }
@@ -1985,7 +2007,7 @@ function PrintSheet({
       {card.images.map(image => assetUrls[image.assetId] &&
         <img key={image.id} src={assetUrls[image.assetId]} alt="" style={stickerImageStyle(image)}/>
       )}
-      {card.texts.filter(text => text.visible && text.text).map(text => {
+      {card.texts.filter(text => text.visible && (text.text || text.placeholder)).map(text => {
         const fit = getFittedFontSize(text, card.widthMm, card.heightMm);
         return <span key={text.id} lang={textLanguage(text.text)} style={{ position: "absolute", left: `${text.x}%`, top: `${text.y}%`, width: `${text.width}%`, height: `${card.heightMm * (text.height ?? 20) / 100}mm`, display: "flex", alignItems: "center", justifyContent: text.align === "left" ? "flex-start" : text.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${text.rotation}deg)`, ...stickerTextPaint(text), fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646}mm`, fontWeight: resolvedFontWeight(text), textAlign: text.align, whiteSpace: text.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: text.lineHeight, letterSpacing: `${text.letterSpacing * 0.2646}mm` }}>{getDisplayText(text)}</span>;
       })}
@@ -1994,7 +2016,28 @@ function PrintSheet({
   </div>;
 }
 
-function previewForTemplate(template: StickerTemplate): StickerDesign {
+function previewForTemplate(template: StickerTemplate, tamil = false): StickerDesign {
+  if (tamil) {
+    const subject = premiumDefaultSubject(template.id, true);
+    const preview = createDesign(template.name, {
+      name: "அமயா பெரேரா",
+      grade: "தரம் 4",
+      subject: subject ? localizeEnteredSubject(subject, "Tamil") : "கணிதம்",
+      school: "மாதிரி ஆரம்பப் பாடசாலை"
+    }, template, "Tamil");
+    if (!template.userCreated) preview.texts = tamilFieldLabels(preview.texts);
+    return preview;
+  }
+  if (blackAndWhiteLabelTemplateIds.has(template.id)) {
+    const subject = template.id === "bw-academic-double-frame" ? "ICT"
+      : template.id === "bw-rounded-student" ? "" : "ගණිතය";
+    return createDesign(template.name, {
+      name: "අමායා පෙරේරා",
+      grade: "4 ශ්‍රේණිය - බී",
+      subject,
+      school: "ආදර්ශ ප්‍රාථමික විද්‍යාලය"
+    }, template, "Sinhala");
+  }
   return createDesign("Your name", {
     name: "Amaya Perera", grade: "Grade 4", subject: premiumDefaultSubject(template.id, false) || (template.labelMode === "subject" ? "????" : "Art & crafts"),
     school: "Willow Primary School"
@@ -2005,10 +2048,11 @@ function StickerPreview({ design, assetUrls, fitWithinStage = false, fitSquare =
   const previewScale = Math.min(220 / design.widthMm, 180 / design.heightMm);
   const stageSize = fitWithinStage ? { width: `${design.widthMm * previewScale}px`, height: `${design.heightMm * previewScale}px`, flex: "none" } : {};
   return <div className="preview-sticker" style={{ ...stageSize, ...(fitSquare ? { width: `${94 * Math.min(1, design.widthMm / design.heightMm)}%` } : {}), aspectRatio: `${design.widthMm}/${design.heightMm}`, background: stickerFill(design.background, design.backgroundGradientEnd), border: design.borderWidth > 0 ? `${Math.max(1, design.borderWidth)}px ${design.borderStyle} ${design.borderColor}` : "none", borderRadius: stickerCornerRadius(design), containerType: "inline-size" }}>
+    {design.innerBorder && blackAndWhiteLabelTemplateIds.has(design.templateId) && <div className="pointer-events-none absolute inset-[3px] rounded-[inherit]" style={{ border: `1px solid ${design.borderColor}` }}/>}
     {design.backgroundAssetId && assetUrls[design.backgroundAssetId] && <img src={assetUrls[design.backgroundAssetId]} alt="" loading="lazy" className="absolute inset-0 h-full w-full" style={{ zIndex: 0, objectFit: "cover" }}/>}
     <StickerDecoration variant={design.decoration} accent={design.texts.find(text => text.field === "name")?.color ?? design.borderColor} secondary={design.texts.find(text => text.field === "grade")?.color ?? design.borderColor}/>
     {design.images.map(img => assetUrls[img.assetId] && <img key={img.id} src={assetUrls[img.assetId]} alt="" style={stickerImageStyle(img)}/>)}
-    {design.texts.filter(t => t.visible && t.text).map(t => {
+    {design.texts.filter(t => t.visible && (t.text || t.placeholder)).map(t => {
       const fit = getFittedFontSize(t, design.widthMm, design.heightMm);
       return <span key={t.id} lang={textLanguage(t.text)} style={{ zIndex: 2, left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, display: "flex", alignItems: "center", justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontWeight: resolvedFontWeight(t), textAlign: t.align, whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw`, fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily) }}>{getDisplayText(t)}</span>;
     })}
@@ -2016,18 +2060,20 @@ function StickerPreview({ design, assetUrls, fitWithinStage = false, fitSquare =
 }
 
 function TemplateCard({ template, assetUrls, onChoose, colorful = false, compact = false, selected = false, favoriteAction, renameAction, duplicateAction, deleteAction }: { template: StickerTemplate; assetUrls: Record<string, string>; onChoose: () => void; colorful?: boolean; compact?: boolean; selected?: boolean; favoriteAction?: () => void; renameAction?: () => void; duplicateAction?: () => void; deleteAction?: () => void }) {
-  const fake = previewForTemplate(template);
+  const { language } = useAppLanguage();
+  const fake = previewForTemplate(template, language === "ta");
   const sizeLabel = template.customDimensionUnit
     ? `Customizable · ${formatMeasurement(template.widthMm, template.customDimensionUnit)} × ${formatMeasurement(template.heightMm, template.customDimensionUnit)} ${template.customDimensionUnit}`
     : `${template.widthMm} × ${template.heightMm} mm`;
-  return <div className={`template-card ${template.labelMode === "subject" ? "subject-template-card" : ""} ${compact ? "compact" : ""} ${selected ? "selected" : ""}`}>
+  return <LocalizedUi><div className={`template-card ${template.labelMode === "subject" ? "subject-template-card" : ""} ${compact ? "compact" : ""} ${selected ? "selected" : ""}`}>
     <button onClick={onChoose} className="template-preview-wrap" aria-label={`Choose ${template.name}`}><StickerPreview design={fake} assetUrls={assetUrls} fitSquare={colorful}/></button>
     <div className="flex items-center justify-between gap-2 px-3 pb-3 pt-2"><button onClick={onChoose} className="min-w-0 text-left"><b className="block truncate text-xs">{template.name}</b><small className="text-[10px] text-slate-400">{sizeLabel}</small></button><div className="flex items-center">{favoriteAction && <button className="icon-action !p-1.5" title="Favourite template" onClick={e => { e.stopPropagation(); favoriteAction(); }}><Heart size={13} fill={template.favourite ? "#397b68" : "none"} color={template.favourite ? "#397b68" : "currentColor"}/></button>}{renameAction && <button className="icon-action !p-1.5" title="Rename template" onClick={renameAction}>✎</button>}{duplicateAction && <button className="icon-action !p-1.5" title="Duplicate template" onClick={duplicateAction}><Copy size={13}/></button>}{deleteAction && <button className="icon-action danger !p-1.5" title="Delete template" onClick={deleteAction}><Trash2 size={13}/></button>}</div></div>
-  </div>;
+  </div></LocalizedUi>;
 }
 
 function DesignCard({ item, assetUrls, onOpen }: { item: StickerDesign; assetUrls: Record<string, string>; onOpen: () => void }) {
-  return <button className="soft-card design-card text-left" onClick={onOpen}><div className="design-card-preview"><StickerPreview design={item} assetUrls={assetUrls}/></div><div className="p-3"><b className="block truncate text-xs">{item.name}</b><small className="text-[10px] text-slate-400">{new Date(item.updatedAt).toLocaleDateString()}</small></div></button>;
+  const { language } = useAppLanguage();
+  return <button className="soft-card design-card text-left" onClick={onOpen}><div className="design-card-preview"><StickerPreview design={item} assetUrls={assetUrls}/></div><div className="p-3"><b className="block truncate text-xs" translate="no">{item.name}</b><small className="text-[10px] text-slate-400">{new Date(item.updatedAt).toLocaleDateString(language === "ta" ? "ta-LK" : undefined)}</small></div></button>;
 }
 
 

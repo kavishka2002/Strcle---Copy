@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { LockKeyhole, MessageCircle, X } from "lucide-react";
+import { LocalizedUi, useAppLanguage } from "@/components/app-language";
 
 const TrialAccessContext = createContext(false);
 const paymentMessage = "Hi, I would like to get full access to PaperBloom. Please share payment details.";
@@ -121,7 +122,7 @@ export function TrialAccessBoundary({ enabled, editable = false, children }: { e
   return <TrialAccessContext.Provider value={enabled}>
     <div className="trial-access-boundary" onClickCapture={blockTrialAction}>
       {children}
-      {enabled && paymentOpen && <div className="trial-payment-backdrop" onMouseDown={event => {
+      {enabled && paymentOpen && <LocalizedUi><div className="trial-payment-backdrop" onMouseDown={event => {
         if (event.target === event.currentTarget) setPaymentOpen(false);
       }}>
         <section className="trial-payment-dialog" role="dialog" aria-modal="true" aria-labelledby="trial-payment-title">
@@ -136,20 +137,24 @@ export function TrialAccessBoundary({ enabled, editable = false, children }: { e
           </a>
           <p className="trial-payment-note">සියලු විශේෂාංග සඳහා රු. 1,499 ගෙවා WhatsApp කරන්න. முழு அணுகலுக்கு ரூ. 1,499 செலுத்தி WhatsApp செய்யுங்கள்.</p>
         </section>
-      </div>}
+      </div></LocalizedUi>}
     </div>
   </TrialAccessContext.Provider>;
 }
 
 export function TrialNotice() {
-  return <aside className="trial-notice" aria-label="Trial account information">
+  const { language } = useAppLanguage();
+  const tamil = "இலவச சோதனையில் பெயர் ஸ்டிக்கர்களை உருவாக்கி முன்னோட்டம் பார்க்கலாம். அச்சிடவும் தேர்வுத் தாள்களை அணுகவும் ரூ. 1,499 செலுத்தி 0767660922-ஐ தொடர்புகொள்ளுங்கள்.";
+  return <LocalizedUi><aside className="trial-notice" aria-label="Trial account information">
     <div className="trial-notice-track">
+      {language === "ta" ? <><span lang="ta">{tamil}</span><span lang="ta" aria-hidden="true">{tamil}</span></> : <>
       <span>Sinhala: නොමිලේ අත්හදා බැලීමේදී නම ස්ටිකර් සකස් කර පෙරදසුන් බලන්න පුළුවන්. මුද්‍රණය සහ විභාග ප්‍රශ්න පත්‍ර සඳහා රු. 1,499 ගෙවා 0767660922 අමතන්න.</span>
       <span lang="ta">தமிழ்: இலவச சோதனையில் பெயர் ஸ்டிக்கர்களை உருவாக்கி முன்னோட்டம் பார்க்கலாம். அச்சிடவும் தேர்வுத் தாள்களை அணுகவும் ரூ. 1,499 செலுத்தி 0767660922-ஐ தொடர்புகொள்ளுங்கள்.</span>
       <span>English: Create and preview name stickers in the free trial. Pay Rs. 1,499 for printing and exam paper access. Call or WhatsApp 0767660922.</span>
       <span aria-hidden="true">Sinhala: නොමිලේ අත්හදා බැලීමේදී නම ස්ටිකර් සකස් කර පෙරදසුන් බලන්න පුළුවන්. මුද්‍රණය සහ විභාග ප්‍රශ්න පත්‍ර සඳහා රු. 1,499 ගෙවා 0767660922 අමතන්න.</span>
       <span lang="ta" aria-hidden="true">தமிழ்: இலவச சோதனையில் பெயர் ஸ்டிக்கர்களை உருவாக்கி முன்னோட்டம் பார்க்கலாம். அச்சிடவும் தேர்வுத் தாள்களை அணுகவும் ரூ. 1,499 செலுத்தி 0767660922-ஐ தொடர்புகொள்ளுங்கள்.</span>
       <span aria-hidden="true">English: Create and preview name stickers in the free trial. Pay Rs. 1,499 for printing and exam paper access. Call or WhatsApp 0767660922.</span>
+      </>}
     </div>
-  </aside>;
+  </aside></LocalizedUi>;
 }

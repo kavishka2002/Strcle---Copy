@@ -120,7 +120,7 @@ function WorksheetPage({ draft, exercises, pageNumber, answerSheet = false }: {
   draft: WorksheetDraft; exercises: WorksheetExercise[]; pageNumber: number; answerSheet?: boolean;
 }) {
   const siFont = sinhalaFonts.some(font => font.family === draft.fontFamily) ? draft.fontFamily : defaultSinhalaFont;
-  const fontFamily = `"${draft.fontFamily}", "${siFont}", "Noto Sans Sinhala", sans-serif`;
+  const fontFamily = `"${draft.fontFamily}", "${siFont}", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif`;
   const isSinhala = draft.language === "Sinhala";
   return <article className={`kids-worksheet-page ${draft.orientation === "landscape" ? "landscape" : "portrait"}`}
     style={{ fontFamily, color: draft.textColor, backgroundColor: draft.background, borderColor: draft.borderColor, borderStyle: draft.borderStyle } as CSSProperties}>

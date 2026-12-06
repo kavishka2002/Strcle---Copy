@@ -1,6 +1,6 @@
 "use client";
 
-import { LocalizedUi } from "@/components/app-language";
+import { LocalizedUi, translateUiText, useAppLanguage } from "@/components/app-language";
 
 import { ArrowUpRight, BookOpen, FileText, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -10,6 +10,7 @@ import type { DesktopDrivePdfDownloadProgress } from "@/components/service-worke
 const grades = [6, 7, 8, 9];
 
 export function GradePapers() {
+  const { language } = useAppLanguage();
   const [papers, setPapers] = useState<GradePaper[]>([]);
   const [grade, setGrade] = useState("all");
   const [subject, setSubject] = useState("all");
@@ -58,9 +59,12 @@ export function GradePapers() {
     return papers.filter(paper =>
       (grade === "all" || paper.grade === Number(grade))
       && (subject === "all" || paper.subject === subject)
-      && (!query || `${paper.grade} ${paper.subject} ${paper.language} ${paper.category} ${paper.displayName} ${paper.originalFileName}`.toLocaleLowerCase().includes(query))
+      && (!query || [
+        paper.grade, paper.subject, paper.language, paper.category, paper.displayName, paper.originalFileName,
+        translateUiText(paper.subject, language), translateUiText(paper.language, language)
+      ].join(" ").toLocaleLowerCase().includes(query))
     );
-  }, [grade, papers, search, subject]);
+  }, [grade, language, papers, search, subject]);
   const papersByGrade = useMemo(() => {
     const groups = new Map<number, GradePaper[]>();
     for (const paper of filteredPapers) {

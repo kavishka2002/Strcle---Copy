@@ -6,7 +6,7 @@ import React, {
 } from "react";
 import { ChevronDown, Languages, Moon, Sun } from "lucide-react";
 
-import { tamilUi } from "@/lib/tamil-ui";
+import { tamilUi } from "../lib/tamil-ui";
 
 export type AppLanguage = "si" | "en" | "ta";
 export type AppTheme = "light" | "dark";
@@ -707,13 +707,45 @@ const sinhalaPatterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
   [/^LIVE PREVIEW · (.+)$/u, match => `සජීවී පෙරදසුන · ${match[1]}`]
 ];
 
+const tamilPatterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
+  [/^Delete “(.+)” from this device\? This cannot be undone\.$/u, match => `“${match[1]}” என்பதை இந்தச் சாதனத்திலிருந்து நீக்கவா? இதை மீட்டெடுக்க முடியாது.`],
+  [/^Delete “(.+)” from this browser's paper library\?$/u, match => `“${match[1]}” என்பதை இந்த உலாவியின் வினாத்தாள் நூலகத்திலிருந்து நீக்கவா?`],
+  [/^Delete template “(.+)”\?$/u, match => `“${match[1]}” மாதிரியை நீக்கவா?`],
+  [/^Remove (.+) from this grade band\?$/u, match => `${match[1]} என்பதை இந்தத் தரப் பிரிவிலிருந்து நீக்கவா?`],
+  [/^Decrease (.+) copies$/u, match => `${match[1]} பிரதிகளைக் குறை`],
+  [/^Increase (.+) copies$/u, match => `${match[1]} பிரதிகளை அதிகரி`],
+  [/^Copies for (.+)$/u, match => `${match[1]} பாடத்திற்கான பிரதிகள்`],
+  [/^Design for (.+)$/u, match => `${match[1]} பாடத்திற்கான வடிவமைப்பு`],
+  [/^Choose (.+)$/u, match => `${translateText(match[1], "ta")} என்பதைத் தேர்ந்தெடு`],
+  [/^Rename (.+)$/u, match => `${match[1]} பெயரை மாற்று`],
+  [/^Delete (.+)$/u, match => `${match[1]} என்பதை நீக்கு`],
+  [/^Preview (.+)$/u, match => `${match[1]} முன்னோட்டம்`],
+  [/^Remove (.+)$/u, match => `${match[1]} என்பதை அகற்று`],
+  [/^LIVE PREVIEW · (.+)$/u, match => `நேரடி முன்னோட்டம் · ${match[1]}`],
+  [/^Grade (\d+) ideas$/u, match => `தரம் ${match[1]} பாடப் பரிந்துரைகள்`],
+  [/^Grade (\d+(?:\s*[–-]\s*\d+)?)$/u, match => `தரம் ${match[1]}`],
+  [/^Page (\d+)(?: of (\d+))?$/u, match => `பக்கம் ${match[1]}${match[2] ? ` / ${match[2]}` : ""}`],
+  [/^(\d+)\s*×\s*(\d+) mm$/u, match => `${match[1]} × ${match[2]} மிமீ`]
+];
+
+const tamilSinhalaLabels = new Map(Object.entries(si).flatMap(([source, sinhala]) =>
+  /[\u0D80-\u0DFF]/u.test(sinhala) && Object.hasOwn(tamilUi, source) ? [[sinhala, tamilUi[source]]] : []
+));
+
 function translateText(value: string, language: AppLanguage): string {
   if (language === "en") return en[value] ?? value;
   const trimmed = value.trim();
   if (language === "ta") {
     const source = Object.hasOwn(en, trimmed) ? en[trimmed] : trimmed;
-    const translated = Object.hasOwn(tamilUi, trimmed) ? tamilUi[trimmed] : Object.hasOwn(tamilUi, source) ? tamilUi[source] : source;
-    return value.replace(trimmed, translated);
+    const translation = Object.hasOwn(tamilUi, trimmed) ? tamilUi[trimmed]
+      : Object.hasOwn(tamilUi, source) ? tamilUi[source]
+        : tamilSinhalaLabels.get(trimmed);
+    if (translation) return value.replace(trimmed, () => translation);
+    for (const [pattern, format] of tamilPatterns) {
+      const match = trimmed.match(pattern);
+      if (match) return value.replace(trimmed, () => format(match));
+    }
+    return value;
   }
   const translated = si[trimmed];
   if (translated) return value.replace(trimmed, translated);
@@ -735,6 +767,7 @@ function localizedNode(node: ReactNode, language: AppLanguage): ReactNode {
   if (!isValidElement(node)) return node;
 
   const element = node as React.ReactElement<Record<string, unknown>>;
+  if (element.props.translate === "no") return node;
   const className = typeof element.props.className === "string" ? element.props.className : "";
   if (/(?:^|\s)(?:print-only|print-sheet|print-sticker|custom-print-page|sticker-canvas|preview-sticker|cv-print-root|kids-worksheet-page|document-paper|a4-notice-paper|hodiya-print-root)(?:\s|$)/.test(className)) return node;
   const props: Record<string, unknown> = { ...element.props };
@@ -768,14 +801,16 @@ export function AppLanguageProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<AppTheme>("dark");
   const [scope, setScope] = useState("global");
   useEffect(() => {
-    try {
-      const scoped = localStorage.getItem(`${LANGUAGE_KEY}:${scope}`);
-      const stored = scoped === "ta" || scoped === "en" || scoped === "si" ? scoped : localStorage.getItem(LANGUAGE_KEY);
-      const timer = window.setTimeout(() => setLanguage(stored === "en" || stored === "ta" ? stored : "si"), 0);
-      return () => window.clearTimeout(timer);
-    } catch (error) {
-      console.error("Could not read the saved application language.", error);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        const scoped = localStorage.getItem(`${LANGUAGE_KEY}:${scope}`);
+        const stored = scoped === "ta" || scoped === "en" || scoped === "si" ? scoped : localStorage.getItem(LANGUAGE_KEY);
+        setLanguage(stored === "en" || stored === "ta" ? stored : "si");
+      } catch (error) {
+        console.error("Could not read the saved application language.", error);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [scope]);
 
   useEffect(() => {

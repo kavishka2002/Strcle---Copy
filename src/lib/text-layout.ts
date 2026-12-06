@@ -5,7 +5,7 @@ const PX_PER_MM = 96 / 25.4;
 
 function glyphWidth(character: string): number {
   if (/\s/.test(character)) return 0.3;
-  if (/[\u0d80-\u0dff]/.test(character)) return 0.82;
+  if (/[\u0b80-\u0bff\u0d80-\u0dff]/.test(character)) return 0.82;
   return 0.56;
 }
 
@@ -37,7 +37,8 @@ function lineWidths(text: string, fontSize: number, letterSpacing: number, maxWi
 
 export function getDisplayText(text: TextElement): string {
   const label = (text.field === "custom" ? text.customLabel : text.prefix)?.trim();
-  return label ? `${label}: ${text.text}` : text.text;
+  const value = text.text || text.placeholder || "";
+  return label ? `${label}: ${value}` : value;
 }
 
 export function getFittedFontSize(

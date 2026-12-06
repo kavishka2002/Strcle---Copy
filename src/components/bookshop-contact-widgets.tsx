@@ -4,6 +4,7 @@ import Image from "next/image";
 import { BookOpen, Check, CircleHelp, Lightbulb, MessageCircle, Phone, Rocket, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bookshopWelcomeInfo } from "@/data/bookshop-welcome";
+import { LocalizedUi, useAppLanguage } from "@/components/app-language";
 
 const whatsappMessage = "Hi! I visited your bookshop web application and would like to know more about your services. Can you please help me?";
 const whatsappUrl = `https://wa.me/94767660922?text=${encodeURIComponent(whatsappMessage)}`;
@@ -56,11 +57,12 @@ function useDialogAccessibility(open: boolean, onClose: () => void, dialogRef: R
 }
 
 export function WelcomePopup({ open, userName, isTrial = false, onClose }: { open: boolean; userName: string; isTrial?: boolean; onClose: () => void }) {
+  const { language } = useAppLanguage();
   const dialogRef = useRef<HTMLElement>(null);
   useDialogAccessibility(open, onClose, dialogRef);
   if (!open) return null;
 
-  return <div className="bookshop-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+  return <LocalizedUi><div className="bookshop-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={dialogRef} className="bookshop-welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="bookshop-welcome-title" aria-describedby="bookshop-welcome-message">
       <div className="bookshop-welcome-scroll">
         <button className="bookshop-modal-close" type="button" data-trial-allow aria-label="පිළිගැනීමේ තොරතුරු වසන්න" onClick={onClose}><X size={18}/></button>
@@ -71,9 +73,9 @@ export function WelcomePopup({ open, userName, isTrial = false, onClose }: { ope
         <p className="bookshop-dialog-eyebrow">PAPERBLOOM STATIONERY · CREATIVE STUDIO</p>
         {isTrial ? <>
           <h2 id="bookshop-welcome-title">නොමිලේ අත්හදා බැලීමේ අවස්ථාවක්! 🎉</h2>
-          <p className="bookshop-welcome-user">ආයුබෝවන්, {userName}.</p>
+          <p className="bookshop-welcome-user">ආයුබෝවන්, <span translate="no">{userName}</span>.</p>
           <div id="bookshop-welcome-message" className="trial-promotion">
-            <section lang="si">
+            {language !== "ta" && <section lang="si">
               <h3>සිංහල 🇱🇰</h3>
               <p>👀 නොමිලේ නම ස්ටිකර් සකස් කර පෙරදසුන් බලන්න. මුද්‍රණය සහ විභාග ප්‍රශ්න පත්‍ර සඳහා සම්පූර්ණ ප්‍රවේශය අවශ්‍යයි.</p>
               <p className="trial-promotion-highlight">✨ සම්පූර්ණ ප්‍රවේශය ලබාගැනීමට අදම ලියාපදිංචි වන්න!</p>
@@ -81,9 +83,9 @@ export function WelcomePopup({ open, userName, isTrial = false, onClose }: { ope
               <p>📞 වැඩි විස්තර සඳහා අමතන්න හෝ WhatsApp කරන්න:</p>
               <a className="trial-promotion-number" href={bookshopWelcomeInfo.phoneHref}>076 766 0922</a>
               <p>ඔබේ සියලු නිර්මාණ කටයුතු එකම ස්ථානයකින් පහසුවෙන් කරගන්න!</p>
-            </section>
-            <section lang="en">
-              <h3>English 🇬🇧</h3>
+            </section>}
+            <section lang={language === "ta" ? "ta" : "en"}>
+              <h3>{language === "ta" ? "தமிழ்" : "English 🇬🇧"}</h3>
               <p>👀 Create and preview name stickers for free. Printing and exam papers require full access.</p>
               <p className="trial-promotion-highlight">✨ Get Full Access Today!</p>
               <p>💰 Regular Price: Rs. 3,499<br/><strong>🔥 Special Introductory Price: Only Rs. 1,499!</strong></p>
@@ -97,7 +99,7 @@ export function WelcomePopup({ open, userName, isTrial = false, onClose }: { ope
           </div>
         </> : <>
           <h2 id="bookshop-welcome-title">අපගේ Bookshop Application එකට සාදරයෙන් පිළිගනිමු! 🎉</h2>
-          <p className="bookshop-welcome-user">ආයුබෝවන්, {userName}.</p>
+          <p className="bookshop-welcome-user">ආයුබෝවන්, <span translate="no">{userName}</span>.</p>
           <p id="bookshop-welcome-message" className="bookshop-welcome-message">ඔබේ වැඩ පහසු කරන, කාලය ඉතිරි කරන නවීන ඩිජිටල් සහායකයෙක්.</p>
 
           <section className="bookshop-info-section">
@@ -138,7 +140,7 @@ export function WelcomePopup({ open, userName, isTrial = false, onClose }: { ope
         </button>
       </footer>
     </section>
-  </div>;
+  </div></LocalizedUi>;
 }
 
 export function WhatsAppContact({ hidden = false }: { hidden?: boolean }) {
@@ -147,7 +149,7 @@ export function WhatsAppContact({ hidden = false }: { hidden?: boolean }) {
   const close = useCallback(() => setOpen(false), []);
   useDialogAccessibility(open && !hidden, close, dialogRef);
 
-  return <>
+  return <LocalizedUi>
     {open && !hidden && <div className="whatsapp-contact-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
       <section ref={dialogRef} id="whatsapp-contact-dialog" className="whatsapp-contact-dialog" role="dialog" aria-modal="true" aria-labelledby="whatsapp-contact-title" aria-describedby="whatsapp-contact-message">
         <button className="whatsapp-contact-close" type="button" data-modal-focus aria-label="Close WhatsApp contact" onClick={close}><X size={17}/></button>
@@ -173,5 +175,5 @@ export function WhatsAppContact({ hidden = false }: { hidden?: boolean }) {
       <WhatsAppBrandIcon/>
       <span className="whatsapp-float-tooltip" role="tooltip">Chat with us on WhatsApp</span>
     </button>}
-  </>;
+  </LocalizedUi>;
 }
