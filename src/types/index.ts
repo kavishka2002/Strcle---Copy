@@ -32,6 +32,7 @@ export interface TextElement {
   sinhalaFontFamily?: SinhalaFontFamily;
   fontWeight?: FontWeight;
   fontSize: number;
+  fillTextBox?: boolean;
   height?: number;
   wrap?: boolean;
   color: string;
@@ -89,7 +90,7 @@ export interface StickerDesign {
   texts: TextElement[];
   printSubjects?: string[];
   printSubjectCopies?: PrintSubjectCopy[];
-  printSubjectStyles?: { subject: string; templateId: string }[];
+  printSubjectStyles?: { subject: string; templateId: string; photoAssetId?: string }[];
   defaultCardName?: string;
   defaultCardGrade?: string;
   defaultCardSchool?: string;

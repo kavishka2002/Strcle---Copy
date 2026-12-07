@@ -5,6 +5,53 @@ export function hasOnlyCustomText(texts: TextElement[] | undefined): boolean {
   return texts?.every(text => text.field === "custom") ?? false;
 }
 
+export function getBlankStickerTextPosition(texts: Pick<TextElement, "y" | "height">[]) {
+  const inset = 3;
+  const bottom = 100 - inset;
+  const preferredHeight = 12;
+  const minimumHeight = 5;
+  const gap = 2;
+  const occupied = texts.map(text => ({
+    top: text.y - (text.height ?? 20) / 2,
+    bottom: text.y + (text.height ?? 20) / 2
+  })).sort((a, b) => a.top - b.top);
+
+  let top = inset;
+  const space = [];
+  for (const field of occupied) {
+    const end = Math.min(bottom, field.top - gap);
+    if (end > top) space.push({ top, height: end - top });
+    top = Math.max(top, field.bottom + gap);
+  }
+  const spaceBelow = { top, height: bottom - top };
+  if (spaceBelow.height > 0) space.push(spaceBelow);
+  const slot = spaceBelow.height >= preferredHeight
+    ? spaceBelow
+    : space.sort((a, b) => b.height - a.height)[0];
+  if (!slot || slot.height < minimumHeight) return { y: 50, height: preferredHeight, overlaps: true };
+  const height = Math.min(preferredHeight, slot.height);
+  return { y: slot.top + height / 2, height, overlaps: false };
+}
+
+export function compactPlainStickerText(texts: TextElement[]): TextElement[] {
+  const weights = { name: 28, school: 24, grade: 19, subject: 26 };
+  const rows = (["name", "school", "grade", "subject"] as const)
+    .flatMap(field => texts.filter(text => text.field === field && text.visible && (text.text || text.placeholder))
+      .map(text => ({ id: text.id, weight: weights[field] })));
+  const totalWeight = rows.reduce((total, row) => total + row.weight, 0);
+  const positions = new Map<string, Pick<TextElement, "y" | "height">>();
+  let top = 2;
+  for (const row of rows) {
+    const height = (96 - (rows.length - 1)) * row.weight / totalWeight;
+    positions.set(row.id, { y: top + height / 2, height });
+    top += height + 1;
+  }
+  return texts.map(text => {
+    const position = positions.get(text.id);
+    return position ? { ...text, ...position, x: 50, width: 96, wrap: false, fillTextBox: true } : text;
+  });
+}
+
 export function createDesign(
   name: string,
   values: { name: string; grade: string; subject: string; school: string },
@@ -29,7 +76,8 @@ export function createDesign(
     { id: crypto.randomUUID(), field: "subject", value: values.subject.trim(), visible: !!values.subject.trim(), fontFamily: "Inter", fontSize: 12, height: 17, wrap: true, color: template.accent, bold: true, align: template.layout === "split" ? "right" : "center", x: positionsForTemplate.subject[0], y: positionsForTemplate.subject[1], width: positionsForTemplate.subject[2], rotation: 0, lineHeight: 1.12, letterSpacing: 0 }
   ];
   const defaultTexts = fields.map(({ value, ...field }) => ({ ...field, text: value }));
-  const texts = defaultTexts.map(field => {
+  const positionedTexts = template.id === "strcle-plain-black" ? compactPlainStickerText(defaultTexts) : defaultTexts;
+  const texts = positionedTexts.map(field => {
     const saved = template.texts?.find(item => item.field === field.field);
     return saved ? { ...field, ...saved, id: field.id, text: field.text, visible: field.visible && saved.visible } : field;
   });

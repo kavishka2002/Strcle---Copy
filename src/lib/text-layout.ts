@@ -1,4 +1,6 @@
-import type { TextElement } from "@/types";
+import type { StickerDesign, TextElement } from "@/types";
+
+import { resolvedFontWeight, textFontStack } from "./font-catalog";
 
 const MIN_FONT_SIZE = 5;
 const PX_PER_MM = 96 / 25.4;
@@ -9,29 +11,26 @@ function glyphWidth(character: string): number {
   return 0.56;
 }
 
-function lineWidths(text: string, fontSize: number, letterSpacing: number, maxWidth: number): number[] {
-  const lines = [0];
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  const spacing = letterSpacing / fontSize;
-
-  for (const word of words) {
-    const spaceWidth = fontSize * (0.3 + spacing);
-    const lastLineIndex = lines.length - 1;
-    if (lines[lastLineIndex] > 0) {
-      if (lines[lastLineIndex] + spaceWidth > maxWidth) lines.push(0);
-      else lines[lines.length - 1] += spaceWidth;
+function lineWidths(content: string, maxWidth: number, measure: (line: string) => number): number[] {
+  const lines: number[] = [];
+  let line = "";
+  for (const word of content.trim().split(/\s+/)) {
+    const combined = line ? `${line} ${word}` : word;
+    if (measure(combined) <= maxWidth) {
+      line = combined;
+      continue;
     }
-    for (const character of [...word]) {
-      const characterWidth = fontSize * (glyphWidth(character) + spacing);
-      const currentLineIndex = lines.length - 1;
-      if (lines[currentLineIndex] > 0 && lines[currentLineIndex] + characterWidth > maxWidth) lines.push(0);
-      lines[lines.length - 1] += characterWidth;
-      if (lines[lines.length - 1] > maxWidth) {
-        return lines;
+    if (line) lines.push(measure(line));
+    line = "";
+    for (const character of word) {
+      if (line && measure(line + character) > maxWidth) {
+        lines.push(measure(line));
+        line = "";
       }
+      line += character;
     }
   }
-
+  lines.push(measure(line));
   return lines;
 }
 
@@ -44,25 +43,50 @@ export function getDisplayText(text: TextElement): string {
 export function getFittedFontSize(
   text: TextElement,
   stickerWidthMm: number,
-  stickerHeightMm: number
+  stickerHeightMm: number,
+  measureText?: (line: string, fontSize: number) => number
 ): { fontSize: number; fits: boolean } {
   const content = getDisplayText(text);
   const widthMm = stickerWidthMm * text.width / 100;
   const heightMm = stickerHeightMm * (text.height ?? 20) / 100;
   const availableWidth = widthMm * PX_PER_MM;
   const availableHeight = heightMm * PX_PER_MM;
-  const maxFontSize = Math.max(MIN_FONT_SIZE, text.fontSize);
+  const heightLimit = availableHeight / Math.max(0.1, text.lineHeight);
+  const requestedSize = text.fillTextBox ? Math.floor(heightLimit * 2) / 2 : text.fontSize;
+  const maxFontSize = Math.max(MIN_FONT_SIZE, requestedSize);
   const minFontSize = Math.min(MIN_FONT_SIZE, maxFontSize);
 
   for (let fontSize = maxFontSize; fontSize >= minFontSize; fontSize -= 0.5) {
-    const widths = text.wrap === false
-      ? [[...content].reduce((width, character) => width + (glyphWidth(character) * fontSize) + text.letterSpacing, 0)]
-      : lineWidths(content, fontSize, text.letterSpacing, availableWidth);
-    const lines = text.wrap === false ? 1 : widths.length;
+    const measure = (line: string) => (measureText?.(line, fontSize)
+      ?? [...line].reduce((width, character) => width + glyphWidth(character) * fontSize, 0))
+      + [...line].length * text.letterSpacing;
+    const widths = text.wrap === false ? [measure(content)] : lineWidths(content, availableWidth, measure);
+    const lines = widths.length;
     if (widths.every(width => width <= availableWidth) && lines * fontSize * text.lineHeight <= availableHeight) {
       return { fontSize, fits: true };
     }
   }
 
   return { fontSize: minFontSize, fits: false };
+}
+
+let measuringContext: CanvasRenderingContext2D | null | undefined;
+
+export function getStickerTextFit(
+  text: TextElement,
+  sticker: Pick<StickerDesign, "widthMm" | "heightMm" | "borderWidth">
+) {
+  if (measuringContext === undefined && typeof document !== "undefined") {
+    measuringContext = document.createElement("canvas").getContext("2d");
+  }
+  const context = measuringContext;
+  const fontFamily = textFontStack(text.fontFamily, text.sinhalaFontFamily);
+  const weight = resolvedFontWeight(text);
+  const border = sticker.borderWidth * 2;
+  return getFittedFontSize(text, sticker.widthMm - border, sticker.heightMm - border,
+    context ? (line, size) => {
+      const font = `${weight} ${size}px ${fontFamily}`;
+      if (context.font !== font) context.font = font;
+      return context.measureText(line).width;
+    } : undefined);
 }

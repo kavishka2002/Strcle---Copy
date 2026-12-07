@@ -58,8 +58,7 @@ export function createPrintSticker(design: StickerDesign, subject: string): Stic
       ? {
         ...text,
         text: subject,
-        visible: Boolean(subject),
-        fontSize: design.printSubjects?.length ? Math.max(text.fontSize, subject.length > 25 ? 9 : 12) : text.fontSize
+        visible: text.visible && Boolean(subject)
       }
       : text.field === "name" && name !== undefined
         ? { ...text, text: name, visible: Boolean(name.trim()) }
@@ -74,11 +73,15 @@ export function createPrintSticker(design: StickerDesign, subject: string): Stic
 
 export function createStyledPrintSticker(design: StickerDesign, subject: string, template?: StickerTemplate): StickerDesign {
   const original = createPrintSticker(design, subject);
-  if (!template || template.kind !== design.kind || template.labelMode === "name") return original;
+  if (!template || template.kind !== design.kind || template.labelMode === "name"
+    || (design.labelMode === "subject" && template.labelMode !== "subject")) return original;
   const field = (id: "name" | "grade" | "school") => original.texts.find(text => text.field === id)?.text ?? "";
+  const style = design.labelMode === "subject"
+    ? { ...template, widthMm: design.widthMm, heightMm: design.heightMm }
+    : template;
   return createDesign(design.name, {
     name: field("name"), grade: field("grade"), school: field("school"), subject
-  }, template, design.language);
+  }, style, design.language);
 }
 
 export function getPrintSubjectIndex(stickerIndex: number, subjectCount: number): number {

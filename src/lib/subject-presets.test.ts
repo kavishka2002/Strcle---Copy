@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { subjectPresets } from "../data/templates";
+import { schoolSubjectAdditions, subjectPresets } from "../data/templates";
+import { schoolSubjectGroups } from "../data/school-subjects";
 import { addMissingStarterSubjects } from "./subject-presets";
 
 describe("subject preset updates", () => {
@@ -22,16 +23,27 @@ describe("subject preset updates", () => {
     ]));
   });
 
-  it("does not duplicate a subject already saved under its Sinhala name", () => {
-    const saved = [{ en: "User's Dictation", si: "අසා ලිවීම" }];
-    const result = addMissingStarterSubjects(saved, [
-      { en: "Dictation", si: "අසා ලිවීම" },
-      { en: "Essay Writing", si: "රචනා" }
-    ]);
+  it("keeps different English labels that share a Sinhala display name", () => {
+    const saved = [{ en: "Environmental Studies", si: "පරිසරය" }];
+    const addition = { en: "Environment", si: saved[0].si };
+    expect(addMissingStarterSubjects(saved, [addition, addition])).toEqual([...saved, addition]);
+  });
 
-    expect(result).toEqual([
-      saved[0],
-      { en: "Essay Writing", si: "රචනා" }
-    ]);
+  it("retains local labels and avoids inserting the same subject twice", () => {
+    const saved = [{ en: "  mathematics ", si: "My preferred label" }];
+    const migrated = addMissingStarterSubjects(saved, schoolSubjectAdditions["1-5"]);
+    expect(migrated.filter(subject => subject.en.trim().toLowerCase() === "mathematics")).toEqual(saved);
+    expect(addMissingStarterSubjects(migrated, schoolSubjectAdditions["1-5"])).toEqual(migrated);
+  });
+
+  it("includes every supplied subject in the combined grade presets without duplicates per grade", () => {
+    const supplied = new Set(Object.values(schoolSubjectGroups).flat().map(subject => subject.en));
+    const gradeOptions = Object.values(subjectPresets);
+    const available = new Set(gradeOptions.flat().map(subject => subject.en));
+    expect(supplied.size).toBe(159);
+    expect([...supplied].filter(subject => !available.has(subject))).toEqual([]);
+    for (const grade of gradeOptions) {
+      expect(new Set(grade.map(subject => subject.en)).size).toBe(grade.length);
+    }
   });
 });

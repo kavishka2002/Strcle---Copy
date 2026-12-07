@@ -25,6 +25,23 @@ describe("subject-specific A4 printing", () => {
     expect(createStyledPrintSticker(design, "Science")).toMatchObject({ widthMm: 90, background: "#ffffff" });
   });
 
+  it("prints all subject-only artwork at the shared sticker size and keeps each subject's copies", () => {
+    const base = { ...template, labelMode: "subject" as const, widthMm: 48, heightMm: 52, backgroundAssetId: "maths" };
+    const subjectDesign = createSubjectDesign("School subjects", { name: "", school: "", grade: "" },
+      ["Mathematics", "Science", "History"], base, "English");
+    subjectDesign.printSubjectCopies = [{ subject: "Science", copies: 2 }];
+    const styles = new Map([
+      ["Science", { ...base, id: "science-template", widthMm: 63, heightMm: 62.9, backgroundAssetId: "science" }],
+      ["History", { ...base, id: "history-template", widthMm: 74, heightMm: 64, backgroundAssetId: "history" }]
+    ]);
+    const cards = expandPrintSubjectCopies(getPrintSubjectCopies(subjectDesign))
+      .map(subject => createStyledPrintSticker(subjectDesign, subject, styles.get(subject)));
+    expect(cards.map(card => card.backgroundAssetId)).toEqual(["maths", "science", "science", "history"]);
+    expect(cards.map(card => card.texts.filter(text => text.visible).map(text => text.text)))
+      .toEqual([["Mathematics"], ["Science"], ["Science"], ["History"]]);
+    expect(cards.every(card => card.widthMm === 48 && card.heightMm === 52)).toBe(true);
+  });
+
   it("shows one subject in the editor while retaining all selected subjects for printing", () => {
     expect(design.texts.find(text => text.field === "subject")?.text).toBe("සිංහල");
     expect(getPrintSubjects(design)).toEqual(["සිංහල", "Mathematics", "Science"]);
@@ -39,6 +56,16 @@ describe("subject-specific A4 printing", () => {
     expect(getPrintSubjects(editorDesign)).toEqual(["සිංහල", "Mathematics", "Science"]);
     expect(Array.from({ length: 3 }, (_, index) => createPrintSticker(editorDesign, getPrintSubjects(editorDesign)[index])
       .texts.find(text => text.field === "subject")?.text)).toEqual(["සිංහල", "Mathematics", "Science"]);
+  });
+
+  it("preserves the chosen subject font size on every card", () => {
+    const edited = {
+      ...design,
+      texts: design.texts.map(text => text.field === "subject" ? { ...text, fontSize: 7 } : text)
+    };
+    for (const subject of getPrintSubjects(edited)) {
+      expect(createPrintSticker(edited, subject).texts.find(text => text.field === "subject")?.fontSize).toBe(7);
+    }
   });
 
   it("treats copies as the quantity for each subject", () => {

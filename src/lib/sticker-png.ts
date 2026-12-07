@@ -1,6 +1,6 @@
 import type { StickerDesign } from "@/types";
 import { resolvedFontWeight, textFontStack } from "./font-catalog";
-import { getDisplayText, getFittedFontSize } from "./text-layout";
+import { getDisplayText, getStickerTextFit } from "./text-layout";
 
 const CSS_PIXELS_PER_MM = 96 / 25.4;
 const EXPORT_PIXELS_PER_MM = 300 / 25.4;
@@ -79,7 +79,13 @@ export async function renderStickerPng(design: StickerDesign, urls: Record<strin
   ctx.fillRect(-width / 2, -height / 2, width, height);
   ctx.restore();
   const border = design.borderWidth * CSS_PIXELS_PER_MM;
-  if (background) cover(ctx, background, border, border, width - border * 2, height - border * 2);
+  if (background) {
+    if (design.labelMode === "subject") {
+      ctx.drawImage(background, border, border, width - border * 2, height - border * 2);
+    } else {
+      cover(ctx, background, border, border, width - border * 2, height - border * 2);
+    }
+  }
   if (border > 0 || design.innerBorder) {
     ctx.strokeStyle = design.borderColor;
     if (border > 0) {
@@ -115,7 +121,7 @@ export async function renderStickerPng(design: StickerDesign, urls: Record<strin
   });
 
   for (const text of design.texts.filter(field => field.visible && (field.text.trim() || field.placeholder))) {
-    const { fontSize } = getFittedFontSize(text, design.widthMm, design.heightMm);
+    const { fontSize } = getStickerTextFit(text, design);
     const boxWidth = width * text.width / 100;
     const boxHeight = height * (text.height ?? 20) / 100;
     const lineHeight = fontSize * text.lineHeight;

@@ -1,4 +1,6 @@
 import type { AssetCategory, DesignImage, ImageAsset, StickerTemplate, TextElement } from "@/types";
+import { schoolSubjectGroups } from "./school-subjects";
+import { addMissingStarterSubjects, type SubjectOption } from "../lib/subject-presets";
 
 const now = 0;
 
@@ -175,7 +177,7 @@ export const starterTemplates: StickerTemplate[] = [
   ...starterArtwork.map(artworkTemplate),
   {
     id: "strcle-plain-black", name: "Strcle · Plain Black", kind: "sticker",
-    widthMm: 70, heightMm: 35, background: "#ffffff", accent: "#000000",
+    widthMm: 70, heightMm: 31, background: "#ffffff", accent: "#000000",
     borderColor: "#000000", borderWidth: 1, borderStyle: "solid",
     radius: 0, decoration: "", layout: "centered", favourite: false, createdAt: now, updatedAt: now
   },
@@ -194,7 +196,7 @@ export function createStarterAsset(artwork: StarterArtwork, blob: Blob): ImageAs
   };
 }
 
-export const subjectPresets: Record<string, Array<{ en: string; si: string }>> = {
+const legacySubjectPresets = {
   "1-5": [
     { en: "Mathematics", si: "ගණිතය" }, { en: "English", si: "ඉංග්‍රීසි" }, { en: "Sinhala", si: "සිංහල" },
     { en: "Tamil", si: "දෙමළ" }, { en: "Environmental Studies", si: "පරිසරය" }, { en: "Religion", si: "ආගම" },
@@ -219,6 +221,24 @@ export const subjectPresets: Record<string, Array<{ en: string; si: string }>> =
     { en: "Engineering Technology", si: "ඉංජිනේරු තාක්ෂණවේදය" }
   ]
 };
+
+const additionalBooks = [...schoolSubjectGroups["primary-books"], ...schoolSubjectGroups["additional-books"]];
+
+export const schoolSubjectAdditions: Record<string, SubjectOption[]> = {
+  "1-5": [...schoolSubjectGroups.primary, ...additionalBooks],
+  "6-11": [
+    ...schoolSubjectGroups.secondary, ...schoolSubjectGroups["curriculum-2027"],
+    ...schoolSubjectGroups["ol-basket-1"], ...schoolSubjectGroups["ol-basket-2"], ...schoolSubjectGroups["ol-basket-3"],
+    ...schoolSubjectGroups["additional-books"]
+  ],
+  "12-13": [...schoolSubjectGroups["advanced-level"], ...schoolSubjectGroups["additional-books"]]
+};
+
+export const subjectPresets = Object.fromEntries(
+  Object.entries(legacySubjectPresets).map(([band, subjects]) =>
+    [band, addMissingStarterSubjects(subjects, schoolSubjectAdditions[band])]
+  )
+);
 
 export const englishBookSubjectOptions = [
   { en: "English Workbook", si: "English Workbook" },

@@ -30,7 +30,11 @@ describe("illustration-based starter templates", () => {
     const template = starterTemplates.find(item => item.id === "strcle-plain-black")!;
     const design = createDesign("Strcle", { name: "அமயா", grade: "தரம் 5", school: "", subject: "கணிதம்" }, template, "Tamil");
     expect(design).toMatchObject({ background: "#ffffff", borderColor: "#000000", borderStyle: "solid", decoration: "", images: [] });
-    expect(design.texts.filter(text => text.visible).map(text => [text.text, text.color]))
+    const visible = design.texts.filter(text => text.visible);
+    expect(visible.every(text => text.fillTextBox && text.width === 96)).toBe(true);
+    expect(visible[0].y - visible[0].height! / 2).toBeCloseTo(2);
+    expect(visible.at(-1)!.y + visible.at(-1)!.height! / 2).toBeCloseTo(98);
+    expect(visible.map(text => [text.text, text.color]))
       .toEqual([["அமயா", "#000000"], ["தரம் 5", "#000000"], ["கணிதம்", "#000000"]]);
   });
 

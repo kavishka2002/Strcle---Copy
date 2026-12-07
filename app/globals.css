@@ -867,7 +867,7 @@ html[lang="ta"] :is(.auth-page, .auth-loading, .desktop-update-backdrop) {
 .preview-stage .preview-sticker { width: min(100%, 260px); }
 .back-link { display: inline-flex; align-items: center; gap: 6px; color: #8b8f99; font-size: 11px; }
 .back-link:hover { color: #397b68; }
-.editor-stage { display: grid; min-height: 310px; place-items: center; border-radius: 14px; background-color: #faf7f2; background-image: radial-gradient(#e4dcd0 .7px,transparent .7px); background-size: 13px 13px; padding: 22px; }
+.editor-stage { display: grid; place-items: center; border-radius: 14px; background-color: #faf7f2; background-image: radial-gradient(#e4dcd0 .7px,transparent .7px); background-size: 13px 13px; padding: 8px; }
 .sticker-preview-column { align-self: start; }
 @media (min-width: 1024px) {
   .sticker-editor-layout { grid-template-columns: minmax(0,1fr) 350px; align-items: start; }
@@ -985,7 +985,7 @@ html[lang="ta"] :is(.auth-page, .auth-loading, .desktop-update-backdrop) {
  .hero-star { bottom: 4px; font-size: 26px; }
  .page-title { font-size: 23px; }
  .workflow-pill { width: fit-content; }
- .editor-stage { min-height: 230px; padding: 12px; }
+ .editor-stage { padding: 6px; }
  .top-new { padding: 8px; font-size: 0; }
  .top-new svg { width: 17px; height: 17px; }
  .breadcrumb { font-size: 10px; }

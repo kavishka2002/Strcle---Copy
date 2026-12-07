@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getDisplayText, getFittedFontSize } from "./text-layout";
+import { getDisplayText, getFittedFontSize, getStickerTextFit } from "./text-layout";
 import type { TextElement } from "@/types";
 
 const text: TextElement = {
@@ -27,6 +27,14 @@ describe("sticker text fitting", () => {
     expect(getFittedFontSize(text, 90, 45)).toEqual({ fontSize: 25, fits: true });
   });
 
+  it("grows text to fill its box only when automatic fill is enabled", () => {
+    const shortText = { ...text, text: "Grade 8", fontSize: 12, wrap: false };
+    const automatic = { ...shortText, fillTextBox: true };
+    expect(getFittedFontSize(shortText, 70, 35)).toEqual({ fontSize: 12, fits: true });
+    expect(getFittedFontSize(automatic, 70, 35)).toEqual({ fontSize: 25.5, fits: true });
+    expect(getFittedFontSize(automatic, 25, 35).fontSize).toBeLessThan(25.5);
+  });
+
   it("reduces size to fit long names and school names within their boxes", () => {
     const longName = { ...text, text: "Alexandria Sandaruwan Jayawardena" };
     const longSchool = { ...text, field: "school" as const, text: "Ananda Balika Vidyalaya International School" };
@@ -40,6 +48,24 @@ describe("sticker text fitting", () => {
     const oneLine = { ...sinhala, wrap: false };
     expect(getFittedFontSize(sinhala, 90, 45).fits).toBe(true);
     expect(getFittedFontSize(oneLine, 90, 45).fontSize).toBeLessThan(text.fontSize);
+  });
+
+  it("accounts for the print border when fitting a school name into one row", () => {
+    const school = { ...text, field: "school" as const, text: "MR wilapita Maha Viduahala",
+      width: 90, height: 18, fontSize: 22 };
+    const noBorder = getStickerTextFit(school, { widthMm: 70, heightMm: 35, borderWidth: 0 });
+    const printBorder = getStickerTextFit(school, { widthMm: 70, heightMm: 35, borderWidth: 1 });
+    expect(printBorder.fits).toBe(true);
+    expect(printBorder.fontSize).toBeLessThan(noBorder.fontSize);
+  });
+
+  it("shrinks a school name when its measured width would wrap it beyond its row height", () => {
+    const school = { ...text, field: "school" as const, text: "MR wilapita Maha Viduahala",
+      width: 90, height: 18, fontSize: 22 };
+    const fit = getFittedFontSize(school, 68, 33, (line, size) => line.length * size * 0.62);
+    expect(fit.fits).toBe(true);
+    expect(fit.fontSize).toBeLessThan(school.fontSize);
+    expect(school.text.length * fit.fontSize * 0.62).toBeLessThanOrEqual(68 * 0.9 * 96 / 25.4);
   });
 
   it("flags unusually long text that cannot fit even at the minimum size", () => {

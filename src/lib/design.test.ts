@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { starterTemplates } from "../data/templates";
-import { createDesign, createSubjectDesign, templateFromDesign } from "./design";
+import { createDesign, createSubjectDesign, getBlankStickerTextPosition, templateFromDesign } from "./design";
 import { createPrintSticker } from "./printing";
 import { stickerFill, stickerTextPaint } from "./sticker-paint";
 import type { StickerTemplate } from "../types";
@@ -142,5 +142,21 @@ describe("createDesign", () => {
     expect(custom?.customLabel).toBe("Student ID");
     expect(custom?.text).toBe("");
     expect(custom?.visible).toBe(true);
+  });
+});
+
+describe("blank sticker text placement", () => {
+  it("fits more than three independent text boxes without moving earlier fields", () => {
+    const fields = [{ y: 11, height: 12 }, { y: 27, height: 12 }, { y: 45, height: 12 }];
+    const fourth = getBlankStickerTextPosition(fields);
+    const fifth = getBlankStickerTextPosition([...fields, fourth]);
+    expect(fourth).toEqual({ y: 59, height: 12, overlaps: false });
+    expect(fifth).toEqual({ y: 73, height: 12, overlaps: false });
+    expect(fields.map(field => field.y)).toEqual([11, 27, 45]);
+  });
+
+  it("uses free space above an existing field when there is no room below", () => {
+    expect(getBlankStickerTextPosition([{ y: 91, height: 12 }]))
+      .toEqual({ y: 9, height: 12, overlaps: false });
   });
 });
