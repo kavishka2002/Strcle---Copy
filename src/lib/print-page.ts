@@ -66,6 +66,16 @@ export async function printCurrentPage(options?: PrintPageOptions): Promise<Prin
   return { status: "browser" };
 }
 
+export async function saveCurrentPagePdf(name: string, options: PrintPageOptions = {}): Promise<"saved" | "cancelled" | "previewed" | "browser"> {
+  requirePrintAccess();
+  await waitForPageToRender();
+  if (window.littlePaperDesktop?.saveCurrentPagePdf) {
+    return await window.littlePaperDesktop.saveCurrentPagePdf(options, name) ? "saved" : "cancelled";
+  }
+  const result = await printCurrentPage(options);
+  return result.status === "browser" ? "browser" : "previewed";
+}
+
 export async function printCurrentPageWithDialog(options?: PrintPageOptions): Promise<PrintDialogResult> {
   requirePrintAccess();
   if (window.littlePaperDesktop?.isDesktop) {

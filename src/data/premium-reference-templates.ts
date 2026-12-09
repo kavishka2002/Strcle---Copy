@@ -1,4 +1,6 @@
-import type { DesignImage, StickerTemplate, TextElement } from "@/types";
+import type { DesignImage, LanguageMode, StickerDesign, StickerTemplate, TextElement } from "@/types";
+import { createSubjectDesign } from "../lib/design";
+import { subjectNameForLanguage } from "../lib/subject-labels";
 import catalog from "./premium-reference-catalog.json";
 import artworkData from "./premium-reference-artwork.json";
 
@@ -134,4 +136,29 @@ export const premiumReferenceCategoryByBackground = new Map(premiumReferenceBack
 export function premiumDefaultSubject(templateId: string, english: boolean): string {
   const match = /^premium-reference-(?:illustrated-)?subjects-(0[1-6])$/.exec(templateId);
   return match ? (english ? englishSubjectNames : subjectNames)[Number(match[1]) - 1] : "";
+}
+
+export const subjectPrintSets = [
+  { id: "illustrated-subjects", name: "Illustrated subject set", templates: illustratedSubjectTemplates },
+  { id: "classic-subjects", name: "Classic subject set", templates: premiumReferenceTemplates.filter(template =>
+    /^premium-reference-subjects-0[1-6]$/.test(template.id)
+  ) }
+];
+
+export function subjectPrintSetLabel(template: StickerTemplate, language: LanguageMode) {
+  return subjectNameForLanguage({
+    en: premiumDefaultSubject(template.id, true),
+    si: premiumDefaultSubject(template.id, false)
+  }, language);
+}
+
+export function createSubjectPrintSet(set: typeof subjectPrintSets[number], language: LanguageMode): StickerDesign {
+  const subjects = set.templates.map(template => subjectPrintSetLabel(template, language));
+  const design = createSubjectDesign(set.name, { name: "", school: "", grade: "" }, subjects, set.templates[0], language);
+  return {
+    ...design,
+    subjectPrintSetId: set.id,
+    printSubjectCopies: subjects.map(subject => ({ subject, copies: 1 })),
+    printSubjectStyles: subjects.map((subject, index) => ({ subject, templateId: set.templates[index].id }))
+  };
 }

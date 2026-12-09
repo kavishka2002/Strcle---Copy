@@ -65,5 +65,11 @@ export function arrangeMixedSheets<T extends { widthMm: number; heightMm: number
     rowHeight = Math.max(rowHeight, heightMm);
   }
   if (page.length) pages.push(page);
-  return pages;
+  return pages.map(items => {
+    const usedWidth = Math.max(...items.map(({ sticker, x }) => x + sticker.widthMm)) - margin;
+    const usedHeight = Math.max(...items.map(({ sticker, y }) => y + sticker.heightMm)) - margin;
+    const offsetX = (width - usedWidth) / 2 - margin;
+    const offsetY = items.length <= 2 ? 0 : (height - usedHeight) / 2 - margin;
+    return items.map(item => ({ ...item, x: item.x + offsetX, y: item.y + offsetY }));
+  });
 }

@@ -43,6 +43,13 @@ describe("sticker text fitting", () => {
     expect(getFittedFontSize(longSchool, 90, 45).fits).toBe(true);
   });
 
+  it("honors manual size changes even when both sizes exceed the available text box", () => {
+    const narrow = { ...text, width: 20, height: 12, wrap: false, manualFontSize: true };
+    expect(getFittedFontSize({ ...narrow, fontSize: 22.5 }, 90, 45)).toEqual({ fontSize: 22.5, fits: false });
+    expect(getFittedFontSize({ ...narrow, fontSize: 30 }, 90, 45)).toEqual({ fontSize: 30, fits: false });
+    expect(getFittedFontSize({ ...narrow, fontSize: 30, fillTextBox: true }, 90, 45).fontSize).toBeLessThan(30);
+  });
+
   it("uses the Sinhala glyph width estimate and supports non-wrapping text", () => {
     const sinhala = { ...text, text: "මහින්ද රාජපක්ෂ විද්‍යාලය" };
     const oneLine = { ...sinhala, wrap: false };

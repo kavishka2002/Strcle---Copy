@@ -1,3 +1,7 @@
+import { englishDocumentTemplate } from "./document-library-en";
+
+export type DocumentLanguage = "si" | "en";
+
 export const documentCategories = [
   { id: "general", en: "General Government and Request Letters", si: "රාජ්‍ය හා සාමාන්‍ය ඉල්ලීම් ලිපි" },
   { id: "gn-divisional", en: "Grama Niladhari and Divisional Secretariat Letters", si: "ග්‍රාම නිලධාරී හා ප්‍රාදේශීය ලේකම් කාර්යාල ලිපි" },
@@ -30,6 +34,7 @@ export type OfficialFormLink = {
 };
 
 export type DocumentTemplate = {
+  language?: DocumentLanguage;
   id: string;
   titleEn: string;
   titleSi: string;
@@ -42,6 +47,7 @@ export type DocumentTemplate = {
 };
 
 export type SavedDocumentDraft = {
+  language?: DocumentLanguage;
   id: string;
   templateId: string;
   title: string;
@@ -186,6 +192,8 @@ export const documentTemplates: DocumentTemplate[] = [
   }
 ];
 
+export const englishDocumentTemplates = documentTemplates.map(englishDocumentTemplate);
+
 export function categoryForDocument(categoryId: DocumentTemplate["categoryId"]) {
   return documentCategories.find(category => category.id === categoryId);
 }
@@ -212,7 +220,7 @@ export function validateDocument(template: DocumentTemplate, values: Record<stri
   const invalidMoney = fields
     .filter(field => field.validation === "money" && values[field.id]?.trim())
     .filter(field => !/^(?:\d{1,3}(?:,\d{3})*|\d+)(?:\.\d{1,2})?$/.test(values[field.id].trim()))
-    .map(field => `${field.label} — කරුණාකර වලංගු මුදලක් ඇතුළත් කරන්න`);
+    .map(field => `${field.label} — ${template.language === "en" ? "Enter a valid amount" : "කරුණාකර වලංගු මුදලක් ඇතුළත් කරන්න"}`);
   return [...missing, ...invalidMoney];
 }
 
@@ -220,6 +228,8 @@ export function searchDocumentTemplate(template: DocumentTemplate, query: string
   const normalizedQuery = query.trim().toLocaleLowerCase();
   if (!normalizedQuery) return true;
   const category = categoryForDocument(template.categoryId);
-  return [template.titleEn, template.titleSi, template.description, category?.en, category?.si]
+  const otherLanguage = (template.language === "en" ? documentTemplates : englishDocumentTemplates)
+    .find(item => item.id === template.id);
+  return [template.titleEn, template.titleSi, template.description, otherLanguage?.description, category?.en, category?.si]
     .some(value => value?.toLocaleLowerCase().includes(normalizedQuery));
 }

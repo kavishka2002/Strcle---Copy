@@ -453,7 +453,6 @@ export function StickerDecoration({
       </svg>;
     case "collection-bright-mascot":
       return <svg aria-hidden="true" viewBox="0 0 100 50" preserveAspectRatio="none" style={common}>
-        <rect x="2" y="2" width="96" height="46" rx="8" fill="none" stroke={secondary} strokeWidth="1.1"/>
         <path d="M53 6h39M53 44h39" stroke={accent} strokeWidth=".55" strokeDasharray="1.4 1.4" opacity=".5"/>
         <path d="m80 18 1.5 3 3.4.5-2.5 2.4.6 3.4-3-1.6-3.1 1.6.6-3.4-2.5-2.4 3.5-.5z" fill={secondary}/>
         <circle cx="90" cy="14" r="1" fill={accent}/><circle cx="90" cy="36" r="1" fill={accent}/>

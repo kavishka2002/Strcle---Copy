@@ -7,8 +7,8 @@ describe("arrangeMixedSheets", () => {
     const tall = { widthMm: 60, heightMm: 75 };
     const pages = arrangeMixedSheets([wide, tall, wide, tall, wide], 5, 2, 3, 210, 160);
     expect(pages).toEqual([
-      [{ sticker: wide, x: 5, y: 5 }, { sticker: tall, x: 117, y: 5 }, { sticker: wide, x: 5, y: 83 }],
-      [{ sticker: tall, x: 5, y: 5 }, { sticker: wide, x: 67, y: 5 }]
+      [{ sticker: wide, x: 19, y: 18.5 }, { sticker: tall, x: 131, y: 18.5 }, { sticker: wide, x: 19, y: 96.5 }],
+      [{ sticker: tall, x: 19, y: 5 }, { sticker: wide, x: 81, y: 5 }]
     ]);
   });
   it("keeps an unlimited list in subject order across pages", () => {

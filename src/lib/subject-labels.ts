@@ -29,6 +29,7 @@ const normalize = (value: string) => value.normalize("NFC").trim().replace(/\s+/
 const englishSubjectNames = new Map<string, string>();
 
 const tamilSubjectNames = new Map(Object.entries({
+  Buddhism: "பௌத்தம்",
   Mathematics: "கணிதம்",
   English: "ஆங்கிலம்",
   Sinhala: "சிங்களம்",

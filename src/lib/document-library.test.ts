@@ -1,10 +1,43 @@
 import { describe, expect, it } from "vitest";
 import {
-  documentCategories, documentTemplates, initialDocumentValues, renderDocumentContent,
+  documentCategories, documentTemplates, englishDocumentTemplates, initialDocumentValues, renderDocumentContent,
   searchDocumentTemplate, validateDocument
 } from "./document-library";
 
 describe("Sinhala documents and forms library", () => {
+  it("provides English content, field labels and placeholders for every editable template", () => {
+    expect(englishDocumentTemplates.map(template => template.id)).toEqual(documentTemplates.map(template => template.id));
+    for (const [index, template] of englishDocumentTemplates.entries()) {
+      const original = documentTemplates[index];
+      expect(template.language).toBe("en");
+      expect(template.description).not.toMatch(/[\u0D80-\u0DFF]/);
+      if (original.officialLinks) {
+        expect(template.officialLinks).toEqual(original.officialLinks);
+        continue;
+      }
+      expect(template.fields?.map(field => field.id)).toEqual(original.fields?.map(field => field.id));
+      if (original.legalNotice) expect(template.legalNotice).toBeTruthy();
+      expect(template.legalNotice ?? "").not.toMatch(/[\u0D80-\u0DFF]/);
+      for (const field of template.fields ?? []) {
+        expect(field.label).not.toMatch(/[\u0D80-\u0DFF]/);
+        expect(field.placeholder).not.toMatch(/[\u0D80-\u0DFF]/);
+        expect(template.content, `${template.id} field ${field.id}`).toContain(`{{${field.id}}}`);
+      }
+      const content = renderDocumentContent(template, initialDocumentValues(template));
+      expect(content).not.toMatch(/[\u0D80-\u0DFF]|\{\{/);
+    }
+  });
+
+  it("uses the selected language for letter wording and retains supplied field values", () => {
+    const template = englishDocumentTemplates.find(item => item.id === "school-leave")!;
+    const values = { sender: "Kamal Perera", studentName: "Nila Perera", grade: "7A", period: "12 December" };
+    const text = renderDocumentContent(template, values);
+    expect(text).toContain("Dear Sir or Madam,");
+    expect(text).toContain("I request leave for my child, Nila Perera, of 7A");
+    expect(text).toContain("12 December");
+    expect(text).toContain("Kamal Perera");
+    expect(searchDocumentTemplate(template, "ශිෂ්‍යයෙකු වෙනුවෙන්")).toBe(true);
+  });
   it("provides all nine requested categories and thirty complete templates", () => {
     expect(documentCategories).toHaveLength(9);
     expect(documentTemplates).toHaveLength(30);

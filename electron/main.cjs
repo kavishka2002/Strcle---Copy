@@ -426,16 +426,19 @@ if (!app.requestSingleInstanceLock()) {
     return { pageSize: options.paperSize ?? "A4", landscape: orientation === "landscape", preferCSSPageSize: true };
   }
 
-  async function createPrintPreview(webContents, options = {}) {
+  async function renderPrintPdf(webContents, options = {}) {
     const printOptions = getPrintPageOptions(options);
-    const pdf = await webContents.printToPDF({
+    return webContents.printToPDF({
       pageSize: printOptions.pageSize,
       printBackground: true,
       landscape: printOptions.landscape,
       margins: { top: 0, bottom: 0, left: 0, right: 0 },
       preferCSSPageSize: printOptions.preferCSSPageSize
     });
-    return openPdfPreview(Buffer.from(pdf));
+  }
+
+  async function createPrintPreview(webContents, options) {
+    return openPdfPreview(Buffer.from(await renderPrintPdf(webContents, options)));
   }
 
   ipcMain.handle("activation-status", event => {
@@ -456,6 +459,19 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle("print-current-page", async (event, options) => {
     assertActivated(event);
     return createPrintPreview(mainWindow.webContents, options);
+  });
+
+  ipcMain.handle("save-current-page-pdf", async (event, options, suggestedName) => {
+    assertActivated(event);
+    const filename = typeof suggestedName === "string"
+      ? suggestedName.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").slice(0, 120).trim() : "";
+    const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+      defaultPath: `${filename || "stickers"}.pdf`,
+      filters: [{ name: "PDF", extensions: ["pdf"] }]
+    });
+    if (canceled || !filePath) return false;
+    await writeFile(filePath, await renderPrintPdf(mainWindow.webContents, options));
+    return true;
   });
 
   ipcMain.handle("print-with-dialog", (event, options) => {

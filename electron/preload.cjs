@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld("littlePaperDesktop", Object.freeze({
   getActivationStatus: () => ipcRenderer.invoke("activation-status"),
   activateLicense: code => ipcRenderer.invoke("activate-license", code),
   printCurrentPage: options => ipcRenderer.invoke("print-current-page", options),
+  saveCurrentPagePdf: (options, name) => ipcRenderer.invoke("save-current-page-pdf", options, name),
   printWithDialog: options => ipcRenderer.invoke("print-with-dialog", options),
   printResource: url => ipcRenderer.invoke("print-resource", url),
   printPdfData: pdfData => ipcRenderer.invoke("print-pdf-data", pdfData),

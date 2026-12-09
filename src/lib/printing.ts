@@ -1,9 +1,9 @@
-import type { PrintSubjectCopy, StickerDesign, StickerTemplate } from "@/types";
+import type { PrintSubjectCopy, StickerDesign, StickerTemplate, SubjectTextStyles } from "@/types";
 import { createDesign } from "./design";
 import { isEnglishCardSubject } from "./subject-labels";
 
 export function getPrintSubjects(design: StickerDesign): string[] {
-  if (design.labelMode === "name") return [""];
+  if (design.fillableMode || design.labelMode === "name") return [""];
   const selectedSubjects = design.printSubjects?.map(subject => subject.trim()).filter(Boolean) ?? [];
   if (selectedSubjects.length) return selectedSubjects;
 
@@ -45,6 +45,7 @@ export function expandPrintSubjectCopies(subjectCopies: PrintSubjectCopy[]): str
 }
 
 export function createPrintSticker(design: StickerDesign, subject: string): StickerDesign {
+  if (design.fillableMode) return design;
   const englishSubject = isEnglishCardSubject(subject);
   const name = englishSubject ? design.englishCardName : design.defaultCardName;
   const grade = englishSubject ? design.englishCardGrade : design.defaultCardGrade;
@@ -61,27 +62,79 @@ export function createPrintSticker(design: StickerDesign, subject: string): Stic
         visible: text.visible && Boolean(subject)
       }
       : text.field === "name" && name !== undefined
-        ? { ...text, text: name, visible: Boolean(name.trim()) }
+        ? { ...text, text: name, visible: text.visible && Boolean(name.trim()) }
         : text.field === "grade" && grade !== undefined
-          ? { ...text, text: grade, visible: Boolean(grade.trim()) }
+          ? { ...text, text: grade, visible: text.visible && Boolean(grade.trim()) }
         : text.field === "school" && school !== undefined
-          ? { ...text, text: school, visible: Boolean(school.trim()) }
+          ? { ...text, text: school, visible: text.visible && Boolean(school.trim()) }
       : text),
     printSubjects: undefined
   };
 }
 
+export function applySubjectTextStyles(card: StickerDesign, styles?: SubjectTextStyles): StickerDesign {
+  if (!styles) return card;
+  return {
+    ...card,
+    texts: card.texts.map(text => text.field === "custom" ? text : { ...text, ...styles[text.field] })
+  };
+}
+
+function stickerSizeScale(from: Pick<StickerDesign, "widthMm" | "heightMm">, to: Pick<StickerDesign, "widthMm" | "heightMm">) {
+  return Math.sqrt((to.widthMm / from.widthMm) * (to.heightMm / from.heightMm));
+}
+
+export function resizeSticker(card: StickerDesign, size: Pick<StickerDesign, "widthMm" | "heightMm">): StickerDesign {
+  if (card.widthMm === size.widthMm && card.heightMm === size.heightMm) return card;
+  const scale = stickerSizeScale(card, size);
+  return {
+    ...card, ...size,
+    stretchBackground: card.stretchBackground || Math.abs(size.widthMm * card.heightMm - size.heightMm * card.widthMm) > 0.001,
+    radius: card.radius * scale,
+    borderWidth: card.borderWidth * scale,
+    texts: card.texts.map(text => ({
+      ...text, fontSize: text.fontSize * scale, letterSpacing: text.letterSpacing * scale
+    }))
+  };
+}
+
+export function resizeTemplateStickers(
+  design: StickerDesign, templateId: string, current: Pick<StickerDesign, "widthMm" | "heightMm">,
+  change: Partial<Pick<StickerDesign, "widthMm" | "heightMm">>
+): StickerDesign {
+  const size = { widthMm: change.widthMm ?? current.widthMm, heightMm: change.heightMm ?? current.heightMm };
+  const templateStickerSizes = { ...design.templateStickerSizes, [templateId]: size };
+  if (templateId === design.templateId) return { ...resizeSticker(design, size), templateStickerSizes };
+
+  const scale = stickerSizeScale(current, size);
+  const printSubjectStyles = design.printSubjectStyles?.map(item => {
+    if (item.templateId !== templateId || !item.textStyles) return item;
+    const textStyles = { ...item.textStyles };
+    for (const field of ["name", "school", "grade", "subject"] as const) {
+      const style = textStyles[field];
+      if (style?.fontSize !== undefined) textStyles[field] = { ...style, fontSize: style.fontSize * scale };
+    }
+    return { ...item, textStyles };
+  });
+  return { ...design, templateStickerSizes, printSubjectStyles };
+}
+
 export function createStyledPrintSticker(design: StickerDesign, subject: string, template?: StickerTemplate): StickerDesign {
   const original = createPrintSticker(design, subject);
-  if (!template || template.kind !== design.kind || template.labelMode === "name"
+  if (!template || template.id === design.templateId || template.kind !== design.kind || template.labelMode === "name"
     || (design.labelMode === "subject" && template.labelMode !== "subject")) return original;
   const field = (id: "name" | "grade" | "school") => original.texts.find(text => text.field === id)?.text ?? "";
-  const style = design.labelMode === "subject"
-    ? { ...template, widthMm: design.widthMm, heightMm: design.heightMm }
-    : template;
-  return createDesign(design.name, {
+  const card = createDesign(design.name, {
     name: field("name"), grade: field("grade"), school: field("school"), subject
-  }, style, design.language);
+  }, template, design.independentSubjectText && isEnglishCardSubject(subject) ? "English" : design.language);
+  card.texts = card.texts.map(text => original.texts.find(item => item.field === text.field)?.visible === false
+    ? { ...text, visible: false } : text);
+  const matchingStyles = design.printSubjectStyles?.filter(item => item.templateId === template.id);
+  const textStyles = matchingStyles?.find(item => item.subject === subject)?.textStyles
+    ?? (design.independentSubjectText ? undefined : matchingStyles?.find(item => item.textStyles)?.textStyles);
+  const size = design.templateStickerSizes?.[template.id];
+  const sized = size ? resizeSticker(card, size) : card;
+  return applySubjectTextStyles(sized, textStyles);
 }
 
 export function getPrintSubjectIndex(stickerIndex: number, subjectCount: number): number {

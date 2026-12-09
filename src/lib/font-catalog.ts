@@ -15,7 +15,11 @@ export const englishFonts: Array<{
   { family: "Quicksand", category: "Rounded and friendly" },
   { family: "Playfair Display", category: "Elegant" },
   { family: "Lora", category: "Elegant" },
-  { family: "DM Sans", category: "Modern and professional" }
+  { family: "DM Sans", category: "Modern and professional" },
+  { family: "Georgia", category: "Elegant" },
+  { family: "Cambria", category: "Elegant" },
+  { family: "Trebuchet MS", category: "Simple and readable" },
+  { family: "Comic Sans MS", category: "Cute and playful" }
 ];
 
 export const sinhalaFonts: Array<{
@@ -31,7 +35,9 @@ export const sinhalaFonts: Array<{
   { family: "AdBhashitha", category: "Simple and readable" },
   { family: "Saddha", category: "Simple and readable" },
   { family: "Seela", category: "Elegant" },
-  { family: "Viriya", category: "Bold headings" }
+  { family: "Viriya", category: "Bold headings" },
+  { family: "Nirmala UI", category: "Simple and readable" },
+  { family: "Iskoola Pota", category: "Simple and readable" }
 ];
 
 export const fontCategories = [

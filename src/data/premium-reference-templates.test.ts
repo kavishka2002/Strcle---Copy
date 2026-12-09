@@ -3,15 +3,28 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createDesign } from "../lib/design";
 import { calculateSheetLayout } from "../lib/layout";
-import { createPrintSticker, expandPrintSubjectCopies, getPrintSubjects } from "../lib/printing";
+import { createPrintSticker, createStyledPrintSticker, expandPrintSubjectCopies, getPrintSubjectCopies, getPrintSubjects } from "../lib/printing";
 import { getDisplayText } from "../lib/text-layout";
 import catalog from "./premium-reference-catalog.json";
 import {
-  getPremiumReferencePhotoFrame, premiumDefaultSubject, premiumReferenceAssetUrls,
-  premiumReferenceTemplateIds, premiumReferenceTemplates
+  createSubjectPrintSet, getPremiumReferencePhotoFrame, premiumDefaultSubject, premiumReferenceAssetUrls,
+  premiumReferenceTemplateIds, premiumReferenceTemplates, subjectPrintSets
 } from "./premium-reference-templates";
 
 describe("Premium Reference Designs", () => {
+  it.each(subjectPrintSets)("prepares the matching artwork and one copy per subject for $name", set => {
+    const design = createSubjectPrintSet(set, "English");
+    const subjects = ["Buddhism", "Sinhala", "Mathematics", "Science", "History", "English"];
+    expect(getPrintSubjectCopies(design)).toEqual(subjects.map(subject => ({ subject, copies: 1 })));
+    const cards = subjects.map((subject, index) => {
+      const assignedId = design.printSubjectStyles?.find(item => item.subject === subject)?.templateId;
+      expect(assignedId).toBe(set.templates[index].id);
+      return createStyledPrintSticker(design, subject, set.templates.find(template => template.id === assignedId));
+    });
+    expect(new Set(cards.map(card => card.backgroundAssetId)).size).toBe(subjects.length);
+    expect(cards.map(card => card.texts.filter(text => text.visible).map(text => text.text))).toEqual(subjects.map(subject => [subject]));
+    expect(getPrintSubjects(createSubjectPrintSet(set, "Tamil"))[0]).toBe("பௌத்தம்");
+  });
   it("bundles a distinct illustrated base template for each catalog entry and covers every reference sheet", () => {
     expect(new Set(catalog.flatMap(item => item.references)).size).toBe(30);
     expect(premiumReferenceTemplateIds.size).toBe(premiumReferenceTemplates.length);

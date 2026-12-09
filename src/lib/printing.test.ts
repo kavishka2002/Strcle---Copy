@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createSubjectDesign } from "./design";
 import { calculateSheetLayout } from "./layout";
-import { createPrintSticker, createStyledPrintSticker, expandPrintSubjectCopies, getPrintStickerCount, getPrintSubjectCopies, getPrintSubjectIndex, getPrintSubjects } from "./printing";
+import { createPrintSticker, createStyledPrintSticker, expandPrintSubjectCopies, getPrintStickerCount, getPrintSubjectCopies, getPrintSubjectIndex, getPrintSubjects, resizeSticker, resizeTemplateStickers } from "./printing";
 import type { StickerTemplate } from "@/types";
 
 const template: StickerTemplate = {
@@ -15,6 +15,24 @@ describe("subject-specific A4 printing", () => {
     name: "Nethmi", grade: "Grade 5", school: "Central School"
   }, ["සිංහල", "Mathematics", "Science"], template, "Sinhala");
 
+  it("scales text with physical size in either edit order", () => {
+    const resized = resizeSticker(design, { widthMm: 180, heightMm: 90 });
+    const staged = resizeSticker(resizeSticker(design, { widthMm: 180, heightMm: 45 }), { widthMm: 180, heightMm: 90 });
+    expect(staged.texts[0].fontSize).toBeCloseTo(resized.texts[0].fontSize);
+    expect(resized.texts[0].fontSize).toBe(design.texts[0].fontSize * 2);
+  });
+
+  it("changes only the selected template and dimension for every subject using that template", () => {
+    const science = { ...template, id: "science", widthMm: 65, heightMm: 70 };
+    const maths = { ...template, id: "maths", widthMm: 80, heightMm: 30 };
+    const resized = resizeTemplateStickers(design, science.id, science, { widthMm: 100 });
+    const saved = resizeTemplateStickers(resized, design.templateId, resized, { heightMm: 35 });
+    expect(createStyledPrintSticker(saved, "Science", science)).toMatchObject({ widthMm: 100, heightMm: 70, stretchBackground: true });
+    expect(createStyledPrintSticker(saved, "History", science)).toMatchObject({ widthMm: 100, heightMm: 70 });
+    expect(createStyledPrintSticker(saved, "Mathematics", maths)).toMatchObject({ widthMm: 80, heightMm: 30 });
+    expect(createStyledPrintSticker(saved, "English")).toMatchObject({ widthMm: 90, heightMm: 35 });
+  });
+
   it("uses each assigned template's artwork and size with the same student details", () => {
     const maths = createStyledPrintSticker(design, "Mathematics", {
       ...template, id: "maths-geometric", background: "#ccff00", backgroundAssetId: "maths-art", widthMm: 72, heightMm: 60
@@ -25,7 +43,7 @@ describe("subject-specific A4 printing", () => {
     expect(createStyledPrintSticker(design, "Science")).toMatchObject({ widthMm: 90, background: "#ffffff" });
   });
 
-  it("prints all subject-only artwork at the shared sticker size and keeps each subject's copies", () => {
+  it("prints subject-only artwork at each template's native size and keeps each subject's copies", () => {
     const base = { ...template, labelMode: "subject" as const, widthMm: 48, heightMm: 52, backgroundAssetId: "maths" };
     const subjectDesign = createSubjectDesign("School subjects", { name: "", school: "", grade: "" },
       ["Mathematics", "Science", "History"], base, "English");
@@ -39,7 +57,28 @@ describe("subject-specific A4 printing", () => {
     expect(cards.map(card => card.backgroundAssetId)).toEqual(["maths", "science", "science", "history"]);
     expect(cards.map(card => card.texts.filter(text => text.visible).map(text => text.text)))
       .toEqual([["Mathematics"], ["Science"], ["Science"], ["History"]]);
-    expect(cards.every(card => card.widthMm === 48 && card.heightMm === 52)).toBe(true);
+    expect(cards.map(card => [card.widthMm, card.heightMm])).toEqual([[48, 52], [63, 62.9], [63, 62.9], [74, 64]]);
+  });
+
+  it("keeps text styling on the assigned subject and honors hidden fields in print", () => {
+    const styledTemplate = { ...template, id: "science-template" };
+    const edited = {
+      ...design,
+      defaultCardGrade: "Grade 5",
+      texts: design.texts.map(text => text.field === "grade" ? { ...text, visible: false } : text),
+      printSubjectStyles: [{
+        subject: "Science", templateId: styledTemplate.id,
+        textStyles: { subject: { fontSize: 18, color: "#123456", prefix: "", x: 68, y: 77 } }
+      }]
+    };
+    const science = createStyledPrintSticker(edited, "Science", styledTemplate);
+    const maths = createStyledPrintSticker(edited, "Mathematics", { ...template, id: "maths-template" });
+    expect(science.texts.find(text => text.field === "subject")).toMatchObject({ fontSize: 18, color: "#123456", prefix: "", x: 68, y: 77 });
+    expect(maths.texts.find(text => text.field === "subject")).toMatchObject({ fontSize: 12, x: 50, y: 82 });
+    expect(createStyledPrintSticker(edited, "Mathematics", styledTemplate).texts.find(text => text.field === "subject"))
+      .toMatchObject({ fontSize: 18, x: 68, y: 77 });
+    expect(science.texts.find(text => text.field === "grade")?.visible).toBe(false);
+    expect(createPrintSticker(edited, "Science").texts.find(text => text.field === "grade")?.visible).toBe(false);
   });
 
   it("shows one subject in the editor while retaining all selected subjects for printing", () => {

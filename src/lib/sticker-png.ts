@@ -80,7 +80,7 @@ export async function renderStickerPng(design: StickerDesign, urls: Record<strin
   ctx.restore();
   const border = design.borderWidth * CSS_PIXELS_PER_MM;
   if (background) {
-    if (design.labelMode === "subject") {
+    if (design.labelMode === "subject" || design.stretchBackground) {
       ctx.drawImage(background, border, border, width - border * 2, height - border * 2);
     } else {
       cover(ctx, background, border, border, width - border * 2, height - border * 2);

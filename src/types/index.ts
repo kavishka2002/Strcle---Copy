@@ -12,13 +12,22 @@ export type EnglishFontFamily =
   | "Baloo 2"
   | "Roboto"
   | "Lora"
-  | "DM Sans";
-export type SinhalaFontFamily = "Noto Sans Sinhala" | "Noto Serif Sinhala" | "Abhaya Libre" | "Gemunu Libre" | "Yaldevi" | "Maname" | "AdBhashitha" | "Saddha" | "Seela" | "Viriya";
+  | "DM Sans"
+  | "Georgia"
+  | "Cambria"
+  | "Trebuchet MS"
+  | "Comic Sans MS";
+export type SinhalaFontFamily = "Noto Sans Sinhala" | "Noto Serif Sinhala" | "Abhaya Libre" | "Gemunu Libre" | "Yaldevi" | "Maname" | "AdBhashitha" | "Saddha" | "Seela" | "Viriya" | "Nirmala UI" | "Iskoola Pota";
 export type FontWeight = 400 | 500 | 600 | 700;
 export type BorderStyle = "solid" | "dashed" | "dotted";
 export type AssetCategory = "Cartoon" | "Flowers" | "Animals" | "Nature" | "School" | "Sports" | "Space" | "Custom";
 export type DesignKind = "sticker" | "cover";
 export type MeasurementUnit = "in" | "cm";
+
+export type SubjectTextStyles = Partial<Record<
+  Exclude<TextElement["field"], "custom">,
+  Partial<Pick<TextElement, "text" | "visible" | "fontFamily" | "sinhalaFontFamily" | "fontSize" | "fillTextBox" | "manualFontSize" | "color" | "gradientEnd" | "prefix" | "x" | "y">>
+>>;
 
 export interface TextElement {
   id: string;
@@ -33,6 +42,7 @@ export interface TextElement {
   fontWeight?: FontWeight;
   fontSize: number;
   fillTextBox?: boolean;
+  manualFontSize?: boolean;
   height?: number;
   wrap?: boolean;
   color: string;
@@ -65,6 +75,8 @@ export interface PrintSubjectCopy {
   copies: number;
 }
 
+export type SubjectPhotoLayout = Pick<DesignImage, "x" | "y" | "width">;
+
 export interface StickerDesign {
   id: string;
   name: string;
@@ -89,8 +101,15 @@ export interface StickerDesign {
   showCutline: boolean;
   texts: TextElement[];
   printSubjects?: string[];
+  subjectPrintSetId?: string;
+  fillableMode?: "blank" | "filled";
+  independentSubjectText?: boolean;
   printSubjectCopies?: PrintSubjectCopy[];
-  printSubjectStyles?: { subject: string; templateId: string; photoAssetId?: string }[];
+  printSubjectStyles?: { subject: string; templateId: string; photoAssetId?: string | null; photoLayout?: SubjectPhotoLayout; textStyles?: SubjectTextStyles }[];
+  sharedSubjectPhotoAssetId?: string;
+  sharedSubjectPhotoLayout?: SubjectPhotoLayout;
+  templateStickerSizes?: Record<string, Pick<StickerDesign, "widthMm" | "heightMm">>;
+  stretchBackground?: boolean;
   defaultCardName?: string;
   defaultCardGrade?: string;
   defaultCardSchool?: string;

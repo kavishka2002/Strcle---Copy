@@ -56,15 +56,20 @@ export function getFittedFontSize(
   const maxFontSize = Math.max(MIN_FONT_SIZE, requestedSize);
   const minFontSize = Math.min(MIN_FONT_SIZE, maxFontSize);
 
-  for (let fontSize = maxFontSize; fontSize >= minFontSize; fontSize -= 0.5) {
+  const fitsAtSize = (fontSize: number) => {
     const measure = (line: string) => (measureText?.(line, fontSize)
       ?? [...line].reduce((width, character) => width + glyphWidth(character) * fontSize, 0))
       + [...line].length * text.letterSpacing;
     const widths = text.wrap === false ? [measure(content)] : lineWidths(content, availableWidth, measure);
-    const lines = widths.length;
-    if (widths.every(width => width <= availableWidth) && lines * fontSize * text.lineHeight <= availableHeight) {
-      return { fontSize, fits: true };
-    }
+    return widths.every(width => width <= availableWidth) && widths.length * fontSize * text.lineHeight <= availableHeight;
+  };
+
+  if (text.manualFontSize && !text.fillTextBox) {
+    return { fontSize: text.fontSize, fits: fitsAtSize(text.fontSize) };
+  }
+
+  for (let fontSize = maxFontSize; fontSize >= minFontSize; fontSize -= 0.5) {
+    if (fitsAtSize(fontSize)) return { fontSize, fits: true };
   }
 
   return { fontSize: minFontSize, fits: false };
