@@ -36,9 +36,9 @@ export function SchoolTemplateGallery({language,onOpen}: {language:Language; onO
   </section>;
 }
 
-export function SchoolLabels({language, initial, onTemplate, singlishReady, subjects}: {
+export function SchoolLabels({language, initial, onTemplate, singlishReady, subjects, onAddSubject}: {
   language: Language; initial?: SchoolTemplate; onTemplate:(item?:SchoolTemplate)=>void;
-  singlishReady:boolean; subjects:SubjectOption[];
+  singlishReady:boolean; subjects:SubjectOption[]; onAddSubject:(text:string)=>string;
 }) {
   const t = (en: string, si: string, ta: string) => language === "si" ? si : language === "ta" ? ta : en;
   const [d, set] = useState(() => initial?.design ?? schoolLabel(language));
@@ -239,7 +239,7 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
                 onClick={()=>index<0?addSubject(item.id):removeSubject(index)}>{index>=0?"✓ ":""}{subjectCardLabel(item,schoolMedium[medium])}</button>;
             })}
           </div>
-          <form className="flex gap-2" onSubmit={e=>{e.preventDefault();if(custom.trim()&&total<10){addSubject(crypto.randomUUID(),custom.trim());setCustom("");}}}>
+          <form className="flex gap-2" onSubmit={e=>{e.preventDefault();if(custom.trim()&&total<10){addSubject(onAddSubject(portraitText(custom.trim(),mode)),custom.trim());setCustom("");}}}>
             <LabelInput className="text-input min-w-0 flex-1" lang={medium} raw={custom} mode={mode} onValue={setCustom} placeholder={t("Custom subject","වෙනත් විෂයක්","வேறு பாடம்")}/>
             <button disabled={!custom.trim()||total>=10} className="secondary-button">+ {t("Add","එක් කරන්න","சேர்")}</button>
           </form>

@@ -11,7 +11,7 @@ describe("Tamil application localization", () => {
       "Add the student name to create a sticker.",
       "Sheet setup",
       "Install and Restart",
-      "Activate LittlePaper"
+      "Activate PaperBloom"
     ]) {
       expect(translateUiText(label, "ta")).toMatch(/[\u0B80-\u0BFF]/u);
       expect(translateUiText(label, "en")).toBe(label);

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { AppLanguageProvider, LanguageToggle, LocalizedUi, useAppLanguage } from "@/components/app-language";
@@ -14,7 +14,7 @@ const errorMessage = (error: unknown) => error instanceof Error ? error.message 
 
 export function StudioAccess({ children, demo = false }: { children: ReactNode; demo?: boolean }) {
   const platform = useSyncExternalStore(subscribe, () => window.littlePaperDesktop ? "desktop" : "browser", () => "loading");
-  if (platform === "loading") return <div className="auth-loading">Opening LittlePaper…</div>;
+  if (platform === "loading") return <div className="auth-loading">Opening PaperBloom…</div>;
   if (platform === "browser") {
     return demo
       ? <AppLanguageProvider><TrialAccessBoundary enabled editable><LocalWorkspace id="strcle-browser-demo">{children}</LocalWorkspace></TrialAccessBoundary></AppLanguageProvider>
@@ -68,10 +68,10 @@ function DesktopActivation({ children }: { children: ReactNode }) {
   }
 
   if (status?.allowed) return <LocalWorkspace>{children}</LocalWorkspace>;
-  if (!status && !error) return <LocalizedUi><div className="auth-loading">Checking LittlePaper activation…</div></LocalizedUi>;
+  if (!status && !error) return <LocalizedUi><div className="auth-loading">Checking PaperBloom activation…</div></LocalizedUi>;
   return <LocalizedUi><main className="auth-page">
     <section className="auth-card">
-      <div className="auth-welcome"><LanguageToggle/><h1>Activate LittlePaper</h1><p>Send your Device ID to get a code, then paste it below.</p></div>
+      <div className="auth-welcome"><LanguageToggle/><h1>Activate PaperBloom</h1><p>Send your Device ID to get a code, then paste it below.</p></div>
       {status && <form className="auth-form" onSubmit={activate}>
         <label>Device ID<input className="text-input" readOnly value={status.deviceId} onFocus={event => event.target.select()}/></label>
         <button className="secondary-button" type="button" onClick={() => {

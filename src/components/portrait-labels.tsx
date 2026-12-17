@@ -7,8 +7,9 @@ import { mascot, paintLabel, paintSheet, themes } from "@/lib/portrait-art";
 import { printCurrentPage } from "@/lib/print-page";
 import { LabelInput } from "./label-input";
 import { portraitText, type PortraitTyping } from "@/lib/sinhala";
-import { portraitCatalog as catalog, portraitGrade, portraitSubject } from "@/lib/portrait-subject";
-import { subjectCardSubjects, subjectCardLabel } from "@/data/subject-card-templates";
+import { portraitGrade, portraitSubject } from "@/lib/portrait-subject";
+import type { SubjectOption } from "@/lib/subject-presets";
+import { getSubjectCardCatalog, subjectCardSubjects, subjectCardLabel } from "@/data/subject-card-templates";
 
 const artworkUrls = [
   ...themes.map((_, i) => mascot(i)),
@@ -25,7 +26,7 @@ const fields = {
   ta: ["பெயர்", "பாடம்", "பாடசாலை", "தரம்"]
 };
 
-export function PortraitLabels({ language: appLanguage, singlishReady }: { language: keyof typeof fields; singlishReady: boolean }) {
+export function PortraitLabels({ language: appLanguage, singlishReady, options, onAddSubject }: { options: SubjectOption[]; onAddSubject: (text: string) => string; language: keyof typeof fields; singlishReady: boolean }) {
   const [override, setOverride] = useState<keyof typeof fields>();
   const language = override ?? appLanguage;
   const t = (en: string, si: string, ta: string) => language === "si" ? si : language === "ta" ? ta : en;
@@ -43,7 +44,8 @@ export function PortraitLabels({ language: appLanguage, singlishReady }: { langu
   const current = groups[active];
   const { theme } = current;
   const total = starter ? 0 : groups.reduce((sum, group) => sum + group.copies, 0);
-  const subjects = useMemo(() => new Map(catalog.map(item => [item.id, subjectCardLabel(item, mediums[language])])), [language]);
+  const catalog = useMemo(() => getSubjectCardCatalog(options), [options]);
+  const subjects = useMemo(() => new Map(catalog.map(item => [item.id, subjectCardLabel(item, mediums[language])])), [language, catalog]);
   const update = (patch: Partial<typeof newGroup>) => {
     if (patch.subject !== undefined || patch.copies !== undefined) setStarter(false);
     setGroups(previous => previous.map((group, i) => i === active ? { ...group, ...patch } : group));
@@ -293,7 +295,7 @@ export function PortraitLabels({ language: appLanguage, singlishReady }: { langu
                   onClick={() => selected >= 0 ? discard(selected) : add(item.id)}>{selected >= 0 ? "✓ " : ""}{subjects.get(item.id)}</button>;
               })}
             </div>
-            <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (custom.trim() && total < 10) { add("custom", custom.trim()); setCustom(""); } }}>
+            <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (custom.trim() && total < 10) { add(onAddSubject(typed(custom.trim()))); setCustom(""); } }}>
               <LabelInput mode={mode} lang={language} className="text-input min-w-0 flex-1" raw={custom} onValue={setCustom}
                 placeholder={t("Type a missing subject", "ලැයිස්තුවේ නැති විෂයක්", "புதிய பாடத்தை உள்ளிடு")}/>
               <button type="submit" disabled={!custom.trim() || total >= 10} className="secondary-button">+ {t("Add", "එක් කරන්න", "சேர்")}</button>

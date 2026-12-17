@@ -6,7 +6,7 @@ import { addMissingStarterSubjects } from "./subject-presets";
 describe("subject preset updates", () => {
   it("offers language books once in every grade band", () => {
     for (const subjects of Object.values(subjectPresets)) {
-      for (const name of ["Mother Tongue", "English Dictation", "English Diction", "English Grammar"]) {
+      for (const name of ["Copy Writing", "Handwriting Practice", "Reading Practice", "Mother Tongue", "English Dictation", "English Diction", "English Grammar"]) {
         expect(subjects.filter(item => item.en === name)).toHaveLength(1);
       }
     }

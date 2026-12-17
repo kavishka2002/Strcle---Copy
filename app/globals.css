@@ -3261,3 +3261,39 @@ html[data-theme="dark"] .env-search input[type="search"]:not([disabled]) { backg
     font-size: .6875rem !important;
   }
 }
+
+@media screen {
+  .studio-dashboard .studio-hero, .bloom-cards > div:first-child {
+    color: #fffaf1;
+    background: radial-gradient(ellipse at 92% 12%, #216369, transparent 60%), linear-gradient(115deg,#0c1b34,#163950);
+    border: 1px solid #42727d;
+    border-radius: 22px;
+    box-shadow: inset 0 1px #ffffff18, 0 14px 36px #02102524;
+  }
+  .bloom-signature {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    color: #ffdfa5;
+    font-size: 17px;
+    font-weight: 750;
+  }
+  .bloom-signature img { width: 42px; border-radius: 12px; box-shadow: 0 0 0 1px #ffdfa548; }
+  .studio-dashboard .studio-hero h1 { color: #fffaf1; font-size: clamp(1.65rem,4cqi,3rem); line-height: 1.3; }
+  .studio-dashboard .studio-hero p, .bloom-cards > div:first-child p { color: #d0e4e9 !important; font-size: .91rem; line-height: 1.7; }
+  .studio-dashboard .studio-hero .primary-button, .bloom-cards .subject-picker .primary-button {
+    background: #ffdd9f; border-color: #ffdd9f; color: #152437; font-weight: 750;
+  }
+  .studio-dashboard .studio-hero .primary-button:hover, .bloom-cards .subject-picker .primary-button:hover { background: #ffedc9; }
+  .bloom-cards > div:first-child { padding: clamp(18px, 2.6vw, 32px); }
+  .bloom-cards > div:first-child .page-title { color: #fffaf1 !important; line-height: 1.4; }
+  .bloom-cards > .soft-card { border-radius: 18px; box-shadow: 0 6px 22px #04122c0d; }
+  .bloom-cards .subject-picker .subject-pill { padding: 8px 13px; font-size: .82rem; line-height: 1.5; }
+  .bloom-cards .subject-picker .subject-pill.chosen { background: #9ce8d7; border-color: #9ce8d7; color: #0d3540; }
+  .bloom-cards .subject-picker .subject-pill.chosen::before { content: "✓ "; }
+  .bloom-cards .subject-picker .text-input { min-width: 0; }
+  @media (max-width: 640px) {
+    .bloom-cards .subject-picker label, .bloom-cards .subject-picker .text-input { width: 100%; flex-basis: 100%; }
+  }
+}

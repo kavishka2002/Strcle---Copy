@@ -2,12 +2,20 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createStyledPrintSticker, getPrintSubjects } from "../lib/printing";
-import { createSubjectCardCollection, featuredSubjectCardIds, getPrimarySubjectCardIds, getSubjectCardCatalog, subjectCardAssetUrls, subjectCardSubjects, subjectCardTemplates } from "./subject-card-templates";
+import { resolveSubjectEntries, createSubjectCardCollection, featuredSubjectCardIds, getPrimarySubjectCardIds, getSubjectCardCatalog, subjectCardAssetUrls, subjectCardSubjects, subjectCardTemplates } from "./subject-card-templates";
 
 const sinhala = { name: "අමායා පෙරේරා", school: "මධ්‍ය මහා විද්‍යාලය", grade: "11 ශ්‍රේණිය" };
 const english = { name: "Amaya Perera", school: "Central College", grade: "Grade 11" };
 
 describe("subject card designer", () => {
+  it("shares new subject IDs across pickers and reuses localized and saved names", () => {
+    const result = resolveSubjectEntries(["  My Book ", "my book", "පිටපත් ලිවීම", "Copy Writing", ""], []);
+    expect(result.additions).toEqual([{ en: "My Book", si: "My Book" }]);
+    expect(result.selected.map(item => item.en)).toEqual(["My Book", "Copy Writing"]);
+    const restored = resolveSubjectEntries(["MY BOOK"], result.additions);
+    expect(restored.additions).toEqual([]);
+    expect(restored.selected[0].id).toBe(result.selected[0].id);
+  });
   it.each(["island", "sunset"] as const)("creates twelve portrait cards for %s", layout => {
     const design = createSubjectCardCollection(featuredSubjectCardIds, sinhala, english, getSubjectCardCatalog(), layout);
     const cards = design.printSubjectStyles!.map(({ subject, templateId }) =>

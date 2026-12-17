@@ -35,7 +35,7 @@ jobs:
         env:
           RELEASE_REF: ${{ github.ref }}
         run: |
-          $version = node -e "const p=require('./package.json'),l=require('./package-lock.json');if(p.version!==l.version||p.version!==l.packages[''].version||p.build.appId!=='lk.littlepaper.desktop'||p.build.productName!=='LittlePaper')process.exit(1);console.log(p.version)"
+          $version = node -e "const p=require('./package.json'),l=require('./package-lock.json');if(p.version!==l.version||p.version!==l.packages[''].version||p.build.appId!=='lk.littlepaper.desktop'||p.build.productName!=='PaperBloom')process.exit(1);console.log(p.version)"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/desktop-release-routing.cjs $version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -62,7 +62,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: LittlePaper-v${{ steps.release.outputs.version }}-windows
+          name: PaperBloom-v${{ steps.release.outputs.version }}-windows
           if-no-files-found: error
           path: |
             release/LittlePaper-Setup-${{ steps.release.outputs.version }}.exe
@@ -78,7 +78,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: LittlePaper-v${{ needs.build.outputs.version }}-windows
+          name: PaperBloom-v${{ needs.build.outputs.version }}-windows
           path: release
 
       - name: Create GitHub release draft
@@ -96,4 +96,4 @@ jobs:
             exit 0
           fi
           gh release create "$tag" "$installer" "$installer.blockmap" release/latest.yml \
-            --verify-tag --draft --title "LittlePaper $VERSION" --generate-notes
+            --verify-tag --draft --title "PaperBloom $VERSION" --generate-notes

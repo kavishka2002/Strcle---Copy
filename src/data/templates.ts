@@ -238,7 +238,14 @@ export const englishBookSubjectOptions = [
   { en: "English Textbook", si: "English Textbook" }
 ];
 
+export const writingBooks = [
+  { en: "Copy Writing", si: "පිටපත් ලිවීම" },
+  { en: "Handwriting Practice", si: "අත්අකුරු පුහුණුව" },
+  { en: "Reading Practice", si: "කියවීමේ පුහුණුව" }
+];
+
 export const languageBooks = [
+  ...writingBooks,
   { en: "Mother Tongue", si: "මව්බස" },
   { en: "Sinhala Grammar", si: "සිංහල ව්‍යාකරණ" },
   { en: "Sinhala Reading", si: "සිංහල කියවීම" },

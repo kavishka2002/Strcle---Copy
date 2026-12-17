@@ -69,6 +69,33 @@ export function getSubjectCardCatalog(additional: readonly SubjectOption[] = [])
   return [...byName.values()];
 }
 
+export function resolveSubjectEntries(values: string[], options: SubjectOption[]) {
+  const known = new Map<string, SubjectCardOption>();
+  for (const item of getSubjectCardCatalog(options)) {
+    for (const label of [item.en, item.si, subjectCardLabel(item, "Tamil")]) {
+      const key = subjectKey(label);
+      if (key && !known.has(key)) known.set(key, item);
+    }
+  }
+  const additions: SubjectOption[] = [];
+  const selected = new Map<string, SubjectCardOption>();
+  for (const value of values) {
+    const name = value.trim().normalize("NFC");
+    if (!name) continue;
+    const key = subjectKey(name);
+    let item = known.get(key);
+    if (!item) {
+      const option = { en: name, si: name };
+      item = getSubjectCardCatalog([option]).find(entry => subjectKey(entry.en) === key);
+      if (!item) continue;
+      known.set(key, item);
+      additions.push(option);
+    }
+    selected.set(item.id, item);
+  }
+  return { additions, selected: [...selected.values()] };
+}
+
 export function getPrimarySubjectCardIds(catalog: readonly SubjectCardOption[], additional: readonly SubjectOption[] = []) {
   const primaryOptions = [...primarySubjects, ...additional];
   const names = new Set(primaryOptions.map(subject => subjectKey(subject.en.trim() || subject.si)));

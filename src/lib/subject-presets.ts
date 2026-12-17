@@ -1,6 +1,6 @@
 export type SubjectOption = { en: string; si: string };
 
-export const SUBJECT_PRESET_VERSION = 3;
+export const SUBJECT_PRESET_VERSION = 4;
 
 export function addMissingStarterSubjects(
   savedSubjects: SubjectOption[],

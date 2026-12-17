@@ -73,4 +73,4 @@ iconPngs.forEach((png, index) => {
 });
 
 await writeFile(iconOutputPath, icon);
-console.log("Prepared the standalone Next.js server, public assets, and LittlePaper Windows icon.");
+console.log("Prepared the standalone Next.js server, public assets, and PaperBloom Windows icon.");

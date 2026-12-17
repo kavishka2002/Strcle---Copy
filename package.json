@@ -1,6 +1,6 @@
 {
   "name": "lanka-sticker-studio",
-  "version": "1.0.20",
+  "version": "1.0.21",
   "private": true,
   "main": "electron/main.cjs",
   "scripts": {
@@ -67,8 +67,8 @@
   },
   "build": {
     "appId": "lk.littlepaper.desktop",
-    "productName": "LittlePaper",
-    "artifactName": "${productName}-Setup-${version}.${ext}",
+    "productName": "PaperBloom",
+    "artifactName": "LittlePaper-Setup-${version}.${ext}",
     "directories": {
       "output": "release"
     },

@@ -26,7 +26,7 @@ export type MeasurementUnit = "in" | "cm";
 
 export type SubjectTextStyles = Partial<Record<
   Exclude<TextElement["field"], "custom">,
-  Partial<Pick<TextElement, "text" | "visible" | "fontFamily" | "sinhalaFontFamily" | "fontSize" | "fillTextBox" | "manualFontSize" | "color" | "gradientEnd" | "prefix" | "x" | "y">>
+  Partial<Pick<TextElement, "text" | "visible" | "fontFamily" | "sinhalaFontFamily" | "fontSize" | "fillTextBox" | "manualFontSize" | "color" | "gradientEnd" | "prefix" | "x" | "y" | "width" | "height">>
 >>;
 
 export interface TextElement {

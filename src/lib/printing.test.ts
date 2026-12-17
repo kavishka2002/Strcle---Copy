@@ -95,15 +95,15 @@ describe("subject-specific A4 printing", () => {
       texts: design.texts.map(text => text.field === "grade" ? { ...text, visible: false } : text),
       printSubjectStyles: [{
         subject: "Science", templateId: styledTemplate.id,
-        textStyles: { subject: { fontSize: 18, color: "#123456", prefix: "", x: 68, y: 77 } }
+        textStyles: { subject: { fontSize: 18, color: "#123456", prefix: "", x: 68, y: 77, width: 71, height: 23 } }
       }]
     };
     const science = createStyledPrintSticker(edited, "Science", styledTemplate);
     const maths = createStyledPrintSticker(edited, "Mathematics", { ...template, id: "maths-template" });
-    expect(science.texts.find(text => text.field === "subject")).toMatchObject({ fontSize: 18, color: "#123456", prefix: "", x: 68, y: 77 });
+    expect(science.texts.find(text => text.field === "subject")).toMatchObject({ fontSize: 18, color: "#123456", prefix: "", x: 68, y: 77, width: 71, height: 23 });
     expect(maths.texts.find(text => text.field === "subject")).toMatchObject({ fontSize: 12, x: 50, y: 82 });
     expect(createStyledPrintSticker(edited, "Mathematics", styledTemplate).texts.find(text => text.field === "subject"))
-      .toMatchObject({ fontSize: 18, x: 68, y: 77 });
+      .toMatchObject({ fontSize: 18, x: 68, y: 77, width: 71, height: 23 });
     expect(science.texts.find(text => text.field === "grade")?.visible).toBe(false);
     expect(createPrintSticker(edited, "Science").texts.find(text => text.field === "grade")?.visible).toBe(false);
   });

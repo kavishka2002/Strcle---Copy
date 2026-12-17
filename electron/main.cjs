@@ -23,7 +23,10 @@ const DRIVE_PAPERS_BY_FILE_ID = new Map([
     .map(paper => [paper.driveFileId, { ...paper, cacheFolder: `Grade${String(paper.grade).padStart(2, "0")}` }])
 ]);
 
-app.setName("LittlePaper");
+// Preserve the installed studio's local database and activation across the rename.
+app.setPath("userData", path.join(app.getPath("appData"), "LittlePaper"));
+app.setPath("sessionData", app.getPath("userData"));
+app.setName("PaperBloom");
 app.setAppUserModelId("lk.littlepaper.desktop");
 
 autoUpdater.autoDownload = false;
@@ -220,7 +223,7 @@ if (!app.requestSingleInstanceLock()) {
         await probePort(savedPort);
       } catch (cause) {
         throw new Error(
-          `LittlePaper's saved local port ${savedPort} is already in use. Close the other application using it and restart LittlePaper.`,
+          `PaperBloom's saved local port ${savedPort} is already in use. Close the other application using it and restart PaperBloom.`,
           { cause }
         );
       }
@@ -253,7 +256,7 @@ if (!app.requestSingleInstanceLock()) {
         else if (!isQuitting) {
           void dialog.showMessageBox({
             type: "error",
-            title: "LittlePaper server stopped",
+            title: "PaperBloom server stopped",
             message: error.message,
             detail: serverOutput
           }).finally(() => app.quit());
@@ -295,7 +298,7 @@ if (!app.requestSingleInstanceLock()) {
       await access(serverPath);
     } catch (error) {
       if (error && error.code === "ENOENT") {
-        throw new Error("The LittlePaper desktop server bundle is missing. Run `npm run desktop:build` before starting the desktop app.", { cause: error });
+        throw new Error("The PaperBloom desktop server bundle is missing. Run `npm run desktop:build` before starting the desktop app.", { cause: error });
       }
       throw error;
     }
@@ -349,7 +352,7 @@ if (!app.requestSingleInstanceLock()) {
       height: 900,
       minWidth: 900,
       minHeight: 640,
-      title: "LittlePaper",
+      title: "PaperBloom",
       autoHideMenuBar: true,
       backgroundColor: "#f5f7f5",
       icon: path.join(app.getAppPath(), ".next-desktop", "littlepaper.ico"),
@@ -365,7 +368,7 @@ if (!app.requestSingleInstanceLock()) {
 
     mainWindow.on("page-title-updated", event => {
       event.preventDefault();
-      mainWindow.setTitle("LittlePaper");
+      mainWindow.setTitle("PaperBloom");
     });
 
     mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -388,7 +391,7 @@ if (!app.requestSingleInstanceLock()) {
 
   function assertMainWindowSender(event) {
     if (!mainWindow || event.sender !== mainWindow.webContents) {
-      throw new Error("Desktop requests are only accepted from the LittlePaper window.");
+      throw new Error("Desktop requests are only accepted from the PaperBloom window.");
     }
   }
 
@@ -396,7 +399,7 @@ if (!app.requestSingleInstanceLock()) {
     if (!Buffer.isBuffer(pdf) || pdf.length < 5 || pdf.subarray(0, 5).toString("ascii") !== "%PDF-") {
       throw new Error("The print preview did not produce a valid PDF.");
     }
-    const filePath = path.join(app.getPath("temp"), `LittlePaper-Print-${randomUUID()}.pdf`);
+    const filePath = path.join(app.getPath("temp"), `PaperBloom-Print-${randomUUID()}.pdf`);
     await writeFile(filePath, pdf);
     const openError = await shell.openPath(filePath);
     if (openError) throw new Error(`Could not open the print preview: ${openError}`);
@@ -456,7 +459,7 @@ if (!app.requestSingleInstanceLock()) {
 
   function assertActivated(event) {
     assertMainWindowSender(event);
-    if (!activation.status().allowed) throw new Error("Activate LittlePaper to use this feature.");
+    if (!activation.status().allowed) throw new Error("Activate PaperBloom to use this feature.");
   }
 
   ipcMain.handle("print-current-page", async (event, options) => {
@@ -576,7 +579,7 @@ if (!app.requestSingleInstanceLock()) {
     assertActivated(event);
     if (typeof rawUrl !== "string") throw new TypeError("A print resource URL is required.");
     const url = new URL(rawUrl, appOrigin);
-    if (url.origin !== appOrigin) throw new Error("Only resources from this LittlePaper installation can be printed.");
+    if (url.origin !== appOrigin) throw new Error("Only resources from this PaperBloom installation can be printed.");
     if (!url.pathname.toLowerCase().endsWith(".pdf")) {
       throw new Error("Only PDF files can be opened directly as a print preview.");
     }
@@ -590,7 +593,7 @@ if (!app.requestSingleInstanceLock()) {
     const filePath = path.resolve(publicDirectory, relativeResource);
     const relativePath = path.relative(publicDirectory, filePath);
     if (!relativePath || relativePath === ".." || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) {
-      throw new Error("The PDF path is outside the LittlePaper library.");
+      throw new Error("The PDF path is outside the PaperBloom library.");
     }
     const openError = await shell.openPath(filePath);
     if (openError) throw new Error(`Could not open the PDF print preview: ${openError}`);
@@ -618,8 +621,8 @@ if (!app.requestSingleInstanceLock()) {
       const message = error instanceof Error ? error.message : String(error);
       await dialog.showMessageBox({
         type: "error",
-        title: "Could not start LittlePaper",
-        message: "LittlePaper could not start its local application server.",
+        title: "Could not start PaperBloom",
+        message: "PaperBloom could not start its local application server.",
         detail: message
       });
       app.quit();
