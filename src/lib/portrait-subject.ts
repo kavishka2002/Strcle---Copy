@@ -1,0 +1,23 @@
+import { getSubjectCardCatalog, subjectCardLabel, subjectCardSubjects } from "../data/subject-card-templates";
+
+export const portraitCatalog = getSubjectCardCatalog();
+const byId = new Map(portraitCatalog.map(item => [item.id, item]));
+const palettes = { mathematics: 1, sinhala: 6, english: 2, science: 3, history: 15, civics: 5,
+  aesthetic: 11, health: 13, buddhism: 4, geography: 9, ict: 7, music: 8, sports: 12 };
+
+export function portraitGrade(grade: string, division: string, custom: string, localized: string) {
+  if (division === "custom") return custom.trim() || localized;
+  return division ? grade + "-" + division : localized;
+}
+
+export function portraitSubject(id: string, name: string, auto: boolean, inBanner: boolean, title: string, grade: string, gradeBelow = false) {
+  const text = name.trim();
+  const heading = title.trim() || (inBanner && text) || (gradeBelow ? "" : grade);
+  const gradeOnTop = heading === grade;
+  const omitSubject = id === "none" || Boolean(text && heading === text);
+  const item = id === "custom" && text ? portraitCatalog.find(entry =>
+    [entry.en, entry.si, subjectCardLabel(entry, "Tamil")].some(label => label.toLowerCase() === text.toLowerCase())) : byId.get(id);
+  const index = auto && item ? subjectCardSubjects.findIndex(entry => entry.id === item.artworkId) : -1;
+  const artwork = subjectCardSubjects[index];
+  return { heading, gradeOnTop, omitSubject, index, color: artwork?.color, theme: artwork && palettes[artwork.id] };
+}

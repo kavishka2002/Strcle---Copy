@@ -35,6 +35,9 @@ describe("English subject labels", () => {
   });
 
   it("recognizes English book subjects for English-only card details", () => {
+    for (const subject of ["English Dictation", "English Dictionary", "Spoken English", "Dictation", "English – Reading"]) {
+      expect(isEnglishCardSubject(subject)).toBe(true);
+    }
     expect(isEnglishCardSubject("English Pupil Book 1-5")).toBe(true);
     expect(isEnglishCardSubject("English Workbook")).toBe(true);
     expect(isEnglishCardSubject("ගණිතය")).toBe(false);

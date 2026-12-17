@@ -15,7 +15,7 @@ const SERVER_PORT_FILE = "next-server-port";
 const UPDATE_PREFERENCES_FILE = "update-preferences.json";
 const STARTUP_TIMEOUT_MS = 60_000;
 const STARTUP_POLL_MS = 250;
-const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;
 const DRIVE_PAPERS_BY_FILE_ID = new Map([
   ...OL_PAPER_MANIFEST.map(paper => [paper.driveFileId, { ...paper, cacheFolder: "OL" }]),
   ...GRADE_PAPER_MANIFEST
@@ -91,6 +91,7 @@ if (!app.requestSingleInstanceLock()) {
   }
 
   async function checkForUpdates(manual = false) {
+    if (["downloading", "downloaded"].includes(updateSnapshot.state) || (!manual && updateSnapshot.state === "available")) return;
     if (!updateSnapshot.enabled) {
       if (manual) publishUpdateState({ state: "disabled", notify: false });
       return;
@@ -306,6 +307,8 @@ if (!app.requestSingleInstanceLock()) {
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: "1",
+        SHEET_CACHE_DIR: path.join(app.getPath("userData"), "picture-sheets"),
+        SHEET_CONFIG_PATH: path.join(standaloneDirectory, "sheet-storage.json"),
         HOSTNAME: SERVER_HOST,
         NODE_ENV: "production",
         PORT: String(port)

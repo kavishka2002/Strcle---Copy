@@ -4,10 +4,11 @@ import type { SavedPaper } from "./past-papers";
 import type { CvDraft, SavedCv } from "./cv";
 import type { SavedDocumentDraft } from "./document-library";
 import type { WorksheetDraft } from "./worksheets";
+import type { SchoolTemplate } from "./school-label";
 
 const DB_NAME = "little-paper-studio";
-const DB_VERSION = 8;
-type StoreName = "designs" | "templates" | "assets" | "subjects" | "customPrintDesigns" | "pastPapers" | "cvDrafts" | "cvProjects" | "documentDrafts" | "worksheetDrafts";
+const DB_VERSION = 9;
+type StoreName = "designs" | "templates" | "assets" | "subjects" | "customPrintDesigns" | "pastPapers" | "cvDrafts" | "cvProjects" | "documentDrafts" | "worksheetDrafts" | "schoolLabels";
 let activeTenantId = "legacy";
 
 function databaseName(tenantId = activeTenantId): string {
@@ -30,6 +31,7 @@ function openDatabase(name = databaseName()): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains("cvProjects")) db.createObjectStore("cvProjects", { keyPath: "id" });
       if (!db.objectStoreNames.contains("documentDrafts")) db.createObjectStore("documentDrafts", { keyPath: "id" });
       if (!db.objectStoreNames.contains("worksheetDrafts")) db.createObjectStore("worksheetDrafts", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("schoolLabels")) db.createObjectStore("schoolLabels", { keyPath: "id" });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error("Could not open local design storage."));
@@ -38,7 +40,7 @@ function openDatabase(name = databaseName()): Promise<IDBDatabase> {
 
 async function copyLegacyDatabase(target: IDBDatabase): Promise<void> {
   const legacy = await openDatabase(DB_NAME);
-  const stores: StoreName[] = ["designs", "templates", "assets", "subjects", "customPrintDesigns", "pastPapers", "cvDrafts", "cvProjects", "documentDrafts", "worksheetDrafts"];
+  const stores: StoreName[] = ["designs", "templates", "assets", "subjects", "customPrintDesigns", "pastPapers", "cvDrafts", "cvProjects", "documentDrafts", "worksheetDrafts", "schoolLabels"];
   await new Promise<void>((resolve, reject) => {
     const names = stores.filter(name => legacy.objectStoreNames.contains(name));
     if (!names.length) {
@@ -153,6 +155,9 @@ async function request<T>(storeName: StoreName, mode: IDBTransactionMode, action
 }
 
 export const db = {
+  getSchoolLabels: () => request<SchoolTemplate[]>("schoolLabels", "readonly", store => store.getAll()),
+  putSchoolLabel: (item: SchoolTemplate) => request<IDBValidKey>("schoolLabels", "readwrite", store => store.put(item)),
+  deleteSchoolLabel: (id: string) => request<undefined>("schoolLabels", "readwrite", store => store.delete(id)),
   getAllDesigns: () => request<StickerDesign[]>("designs", "readonly", store => store.getAll()),
   putDesign: (design: StickerDesign) => request<IDBValidKey>("designs", "readwrite", store => store.put(design)),
   deleteDesign: (id: string) => request<undefined>("designs", "readwrite", store => store.delete(id)),

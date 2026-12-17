@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSubjectDesign } from "./design";
+import { sheetSelection } from "./printing";
 import { calculateSheetLayout } from "./layout";
 import { createPrintSticker, createStyledPrintSticker, expandPrintSubjectCopies, getPrintStickerCount, getPrintSubjectCopies, getPrintSubjectIndex, getPrintSubjects, resizeSticker, resizeTemplateStickers } from "./printing";
 import type { StickerTemplate } from "@/types";
@@ -11,9 +12,35 @@ const template: StickerTemplate = {
 };
 
 describe("subject-specific A4 printing", () => {
+  it("keeps English names, local names and quantities after reopening a mixed job", () => {
+    const subjects = ["සිංහල", "Science", "English Dictation", "Spoken English"];
+    const job = createSubjectDesign("Amaya", { name: "අමායා", grade: "5 ශ්‍රේණිය", school: "පාසල" },
+      subjects, template, "Sinhala", { name: "Amaya", school: "College", grade: "Grade 5" }, subjects.slice(1));
+    job.printSubjectCopies = subjects.map((subject, index) => ({ subject, copies: index + 1 }));
+    const reopened = JSON.parse(JSON.stringify(job));
+    const sheets = expandPrintSubjectCopies(getPrintSubjectCopies(reopened));
+    expect(sheets).toHaveLength(10);
+    expect(sheets.map(subject => createPrintSticker(reopened, subject).texts.find(field => field.field === "name")?.text))
+      .toEqual(["අමායා", ...Array(9).fill("Amaya")]);
+  });
   const design = createSubjectDesign("Nethmi", {
     name: "Nethmi", grade: "Grade 5", school: "Central School"
   }, ["සිංහල", "Mathematics", "Science"], template, "Sinhala");
+
+  it("mixes subjectless copies with selected subjects and removes stale assignments", () => {
+    const original = { ...design, printSubjectStyles: [{subject: "Science", templateId: "old"}] };
+    const mixed = { ...original, ...sheetSelection(original, [
+      {subject: "Mathematics", copies: 1}, {subject: "", copies: 2}
+    ]) };
+    expect(expandPrintSubjectCopies(getPrintSubjectCopies(mixed))).toEqual(["Mathematics", "", ""]);
+    expect(mixed.printSubjectStyles).toEqual([]);
+    expect(createPrintSticker(mixed, "").texts.find(text => text.field === "subject")).toMatchObject({text: "", visible: false});
+    const onlyBlank = { ...mixed, ...sheetSelection(mixed, [{ subject: "", copies: 2 }]) };
+    expect(getPrintSubjects(onlyBlank)).toEqual([""]);
+    const restored = { ...onlyBlank, ...sheetSelection(onlyBlank, [{ subject: "Art", copies: 1 }]) };
+    expect(getPrintSubjects(restored)).toEqual(["Art"]);
+    expect(createPrintSticker(restored, "Art").texts.find(text => text.field === "subject")).toMatchObject({text: "Art", visible: true});
+  });
 
   it("scales text with physical size in either edit order", () => {
     const resized = resizeSticker(design, { widthMm: 180, heightMm: 90 });

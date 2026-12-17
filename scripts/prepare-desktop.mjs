@@ -1,8 +1,9 @@
-import { access, cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { shouldCopyPublicAsset } from "./public-asset-copy.mjs";
+import { verifiedSheets } from "./r2-sheets.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const desktopOutputDirectory = path.join(
@@ -25,14 +26,25 @@ try {
   throw new Error("Run `npm run build` successfully before preparing the desktop app.", { cause });
 }
 
+const cloud = await verifiedSheets();
+const documents = JSON.parse(await readFile(path.join(projectRoot, "src/data/verified-documents.json"), "utf8"));
+await writeFile(path.join(standaloneDirectory, "sheet-storage.json"), JSON.stringify(cloud));
 await Promise.all([
   cp(publicDirectory, path.join(standaloneDirectory, "public"), {
     recursive: true,
     force: true,
     filter: assetPath => shouldCopyPublicAsset(publicDirectory, assetPath)
+      && !cloud?.files[path.relative(publicDirectory, assetPath).split(path.sep).join("/")]
+      && !documents.files[path.relative(publicDirectory, assetPath).split(path.sep).join("/")]
   }),
   mkdir(path.join(standaloneDirectory, desktopDistPath), { recursive: true })
 ]);
+// Next can trace public assets into standalone before the filtered copy runs.
+for (const file of [...Object.keys(cloud?.files ?? {}), ...Object.keys(documents.files)]) {
+  const generated = path.join(standaloneDirectory, "public", file);
+  if (!generated.startsWith(path.join(standaloneDirectory, "public") + path.sep)) throw new Error("Invalid asset path");
+  await unlink(generated).catch(error => { if (error.code !== "ENOENT") throw error; });
+}
 await cp(staticDirectory, path.join(standaloneDirectory, desktopDistPath, "static"), { recursive: true, force: true });
 
 const iconSvg = await readFile(iconSourcePath);

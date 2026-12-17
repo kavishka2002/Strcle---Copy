@@ -102,13 +102,15 @@ export function createSubjectDesign(
   subjects: string[],
   template: StickerTemplate,
   language: LanguageMode,
-  englishCardDetails?: { name: string; school: string; grade: string }
+  englishCardDetails?: { name: string; school: string; grade: string },
+  englishSubjects?: string[]
 ): StickerDesign {
   const selectedSubjects = subjects.map(item => item.trim()).filter(Boolean);
-  const subject = (englishCardDetails ? selectedSubjects.find(isEnglishCardSubject) : undefined)
+  const useEnglish = (label: string) => englishSubjects?.includes(label) ?? isEnglishCardSubject(label);
+  const subject = (englishCardDetails ? selectedSubjects.find(useEnglish) : undefined)
     ?? selectedSubjects[0]
     ?? "";
-  const isEnglishPreview = isEnglishCardSubject(subject);
+  const isEnglishPreview = useEnglish(subject);
   const design = createDesign(name, {
     ...values,
     name: isEnglishPreview ? englishCardDetails?.name ?? values.name : values.name,
@@ -117,7 +119,8 @@ export function createSubjectDesign(
     subject
   }, template, language);
   design.printSubjects = selectedSubjects;
-  if (selectedSubjects.some(isEnglishCardSubject) && englishCardDetails) {
+  if (englishSubjects) design.englishSubjects = englishSubjects;
+  if (selectedSubjects.some(useEnglish) && englishCardDetails) {
     design.defaultCardName = values.name;
     design.defaultCardGrade = values.grade;
     design.defaultCardSchool = values.school;

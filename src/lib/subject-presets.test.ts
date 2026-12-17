@@ -4,6 +4,14 @@ import { schoolSubjectGroups } from "../data/school-subjects";
 import { addMissingStarterSubjects } from "./subject-presets";
 
 describe("subject preset updates", () => {
+  it("offers language books once in every grade band", () => {
+    for (const subjects of Object.values(subjectPresets)) {
+      for (const name of ["Mother Tongue", "English Dictation", "English Diction", "English Grammar"]) {
+        expect(subjects.filter(item => item.en === name)).toHaveLength(1);
+      }
+    }
+  });
+
   it("adds new Grade 1-5 starter subjects to a saved preset without removing user entries", () => {
     const saved = [
       { en: "Mathematics", si: "ගණිතය" },

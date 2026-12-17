@@ -224,6 +224,28 @@ const legacySubjectPresets = {
 
 const additionalBooks = [...schoolSubjectGroups["primary-books"], ...schoolSubjectGroups["additional-books"]];
 
+export const englishBookSubjectOptions = [
+  { en: "English Grammar", si: "English Grammar" },
+  { en: "English Diction", si: "English Diction" },
+  { en: "English Spelling", si: "English Spelling" },
+  { en: "English Reading", si: "English Reading" },
+  { en: "English Writing", si: "English Writing" },
+  { en: "English Vocabulary", si: "English Vocabulary" },
+  { en: "English Dictation", si: "English Dictation" },
+  { en: "English Dictionary", si: "English Dictionary" },
+  { en: "English Workbook", si: "English Workbook" },
+  { en: "English Book", si: "English Book" },
+  { en: "English Textbook", si: "English Textbook" }
+];
+
+export const languageBooks = [
+  { en: "Mother Tongue", si: "මව්බස" },
+  { en: "Sinhala Grammar", si: "සිංහල ව්‍යාකරණ" },
+  { en: "Sinhala Reading", si: "සිංහල කියවීම" },
+  { en: "Sinhala Writing", si: "සිංහල ලිවීම" },
+  ...englishBookSubjectOptions
+];
+
 export const schoolSubjectAdditions: Record<string, SubjectOption[]> = {
   "1-5": [...schoolSubjectGroups.primary, ...additionalBooks],
   "6-11": [
@@ -236,12 +258,8 @@ export const schoolSubjectAdditions: Record<string, SubjectOption[]> = {
 
 export const subjectPresets = Object.fromEntries(
   Object.entries(legacySubjectPresets).map(([band, subjects]) =>
-    [band, addMissingStarterSubjects(subjects, schoolSubjectAdditions[band])]
+    [band, addMissingStarterSubjects(subjects, [...schoolSubjectAdditions[band], ...languageBooks])]
   )
 );
 
-export const englishBookSubjectOptions = [
-  { en: "English Workbook", si: "English Workbook" },
-  { en: "English Book", si: "English Book" },
-  { en: "English Textbook", si: "English Textbook" }
-];
+

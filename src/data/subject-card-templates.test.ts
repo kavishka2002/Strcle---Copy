@@ -8,6 +8,41 @@ const sinhala = { name: "අමායා පෙරේරා", school: "මධ්
 const english = { name: "Amaya Perera", school: "Central College", grade: "Grade 11" };
 
 describe("subject card designer", () => {
+  it.each(["island", "sunset"] as const)("creates twelve portrait cards for %s", layout => {
+    const design = createSubjectCardCollection(featuredSubjectCardIds, sinhala, english, getSubjectCardCatalog(), layout);
+    const cards = design.printSubjectStyles!.map(({ subject, templateId }) =>
+      createStyledPrintSticker(design, subject, subjectCardTemplates.find(template => template.id === templateId)));
+    expect(cards).toHaveLength(12);
+    expect(new Set(cards.map(card => card.images[0].assetId)).size).toBe(12);
+    for (const card of cards) {
+      expect(card).toMatchObject({ widthMm: 64, heightMm: 80 });
+      expect(card.texts.find(text => text.field === "subject")?.rainbowTitle).toBe(true);
+    }
+  });
+  it("prints only the selected cards with their individual layouts", () => {
+    const design = createSubjectCardCollection(["science", "mathematics", "science"], sinhala, english,
+      getSubjectCardCatalog(), "classic", "English", { science: "subject-first", history: "colourful" });
+    expect(getPrintSubjects(design)).toEqual(["Mathematics", "Science"]);
+    expect(design.printSubjectStyles).toEqual([
+      { subject: "Mathematics", templateId: "subject-card-mathematics" },
+      { subject: "Science", templateId: "subject-card-science-subject-first" }
+    ]);
+  });
+
+  it.each(["English", "Tamil"] as const)("prints the entire catalog in %s with matching artwork", medium => {
+    const catalog = getSubjectCardCatalog();
+    const tamil = { name: "அமயா", school: "மத்திய கல்லூரி", grade: "தரம் 11" };
+    const design = createSubjectCardCollection(catalog.map(item => item.id), tamil, english, catalog, "colourful", medium);
+    expect(new Set(getPrintSubjects(design)).size).toBe(catalog.length);
+    design.printSubjectStyles?.forEach(({ subject, templateId }, index) => {
+      expect(templateId).toBe(`subject-card-${catalog[index].artworkId}-colourful`);
+      expect(subject).toMatch(medium === "Tamil" ? /^[^a-zA-Z\u0D80-\u0DFF]+$/ : /^[^\u0B80-\u0BFF\u0D80-\u0DFF]+$/);
+      const card = createStyledPrintSticker(design, subject, subjectCardTemplates.find(item => item.id === templateId));
+      expect(Object.fromEntries(card.texts.map(field => [field.field, field.text])))
+        .toMatchObject({ ...(medium === "Tamil" ? tamil : english), subject });
+    });
+  });
+
   it("prepares the twelve featured subjects plus civics and keeps English details on the English card", () => {
     expect(featuredSubjectCardIds).toHaveLength(12);
     const design = createSubjectCardCollection(subjectCardSubjects.map(subject => subject.id), sinhala, english, getSubjectCardCatalog(), "colourful");

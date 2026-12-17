@@ -1,4 +1,4 @@
-import init, { candidates, transliterate } from "singlish-sinhala";
+import init, { candidates, reverse_transliterate, transliterate } from "singlish-sinhala";
 import type { InitInput } from "singlish-sinhala";
 
 let initialization: Promise<void> | undefined;
@@ -46,6 +46,42 @@ export function transliterateSinglish(value: string): string {
 export interface TransliterationDraft {
   rawValue: string;
   displayedValue: string;
+}
+
+export type PortraitTyping = "direct" | "sinhala" | "english";
+
+export function portraitText(raw: string, mode: PortraitTyping) {
+  if (mode === "sinhala") return transliterateSinglish(raw);
+  if (mode === "english") return raw.replace(/[\u0D80-\u0DFF][\u0D80-\u0DFF\u200C\u200D]*/gu, word => reverse_transliterate(word));
+  return raw;
+}
+
+// Keep the original keystrokes when the visible text has a different length.
+export function editPortraitText(raw: string, mode: PortraitTyping, next: string, caret: number) {
+  const before = portraitText(raw, mode);
+  if (mode === "direct" || !next) return { raw: next, caret };
+  if (next.startsWith(before)) {
+    const value = raw + next.slice(before.length);
+    return { raw: value, caret: portraitText(value, mode).length };
+  }
+  // Preserve unchanged words in their original script during edits and deletions.
+  const chunks = raw.split(/(\s+)/);
+  let left = 0, right = chunks.length, start = 0, end = next.length;
+  while (left < right) {
+    const part = portraitText(chunks[left], mode);
+    if (start + part.length > caret || !next.startsWith(part, start)) break;
+    start += part.length;
+    left++;
+  }
+  while (right > left) {
+    const part = portraitText(chunks[right - 1], mode);
+    if (end - part.length < caret || !next.endsWith(part, end)) break;
+    end -= part.length;
+    right--;
+  }
+  const prefix = chunks.slice(0, left).join("") + next.slice(start, caret);
+  const value = prefix + next.slice(caret, end) + chunks.slice(right).join("");
+  return { raw: value, caret: portraitText(prefix, mode).length };
 }
 
 function displayOffsetToRawOffset(rawValue: string, displayedValue: string, displayOffset: number): number {

@@ -7,9 +7,16 @@ describe("arrangeMixedSheets", () => {
     const tall = { widthMm: 60, heightMm: 75 };
     const pages = arrangeMixedSheets([wide, tall, wide, tall, wide], 5, 2, 3, 210, 160);
     expect(pages).toEqual([
-      [{ sticker: wide, x: 19, y: 18.5 }, { sticker: tall, x: 131, y: 18.5 }, { sticker: wide, x: 19, y: 96.5 }],
-      [{ sticker: tall, x: 19, y: 5 }, { sticker: wide, x: 81, y: 5 }]
+      [{ sticker: wide, x: 5, y: 5 }, { sticker: tall, x: 117, y: 5 }, { sticker: wide, x: 5, y: 83 }],
+      [{ sticker: tall, x: 5, y: 5 }, { sticker: wide, x: 67, y: 5 }]
     ]);
+  });
+  it.each([1, 2, 3, 13, 14, 15])("starts every page at the top left for %i stickers", count => {
+    const stickers = Array.from({ length: count }, () => ({ widthMm: 90, heightMm: 45 }));
+    for (const [width, height] of [[210, 297], [297, 210]]) {
+      const pages = arrangeMixedSheets(stickers, 4, 2.5, 2.5, width, height);
+      for (const page of pages) expect(page[0]).toMatchObject({ x: 4, y: 4 });
+    }
   });
   it("keeps an unlimited list in subject order across pages", () => {
     const stickers = Array.from({ length: 72 }, (_, subject) => ({ subject, widthMm: 90, heightMm: 45 }));

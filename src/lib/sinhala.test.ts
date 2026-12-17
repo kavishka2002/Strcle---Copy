@@ -1,9 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { initializeSinglish, transliterateSinglish, updateLiveTransliterationDraft } from "./sinhala";
+import { editPortraitText, initializeSinglish, portraitText, transliterateSinglish, updateLiveTransliterationDraft } from "./sinhala";
 
 await initializeSinglish(await readFile(resolve("node_modules/singlish-sinhala/singlish_core_bg.wasm")));
+
+describe("Photo label typing", () => {
+  it.each([
+    ["sinhala", "amma", "අම්මා"],
+    ["english", "කවිෂ්ක සඳරුවන්", "kawishka sandaruwan"]
+  ] as const)("updates the field and retains the original input in %s mode", (mode, input, expected) => {
+    let raw = "";
+    for (const letter of input) {
+      const next = portraitText(raw, mode) + letter;
+      const edit = editPortraitText(raw, mode, next, next.length);
+      raw = edit.raw;
+      expect(edit.caret).toBe(portraitText(raw, mode).length);
+    }
+    expect(portraitText(raw, mode)).toBe(expected);
+    expect(portraitText(raw, "direct")).toBe(input);
+  });
+
+  it("preserves English, punctuation and unaffected words", () => {
+    expect(portraitText("M.V. අම්මා 2-B", "english")).toBe("M.V. ammaa 2-B");
+    expect(editPortraitText("amma nethmi", "sinhala", "අම්මා ", 6).raw).toBe("amma ");
+    expect(editPortraitText("amma", "sinhala", "", 0).raw).toBe("");
+  });
+});
 
 describe("Singlish to Sinhala typing", () => {
   it("converts common vowels and consonants including amma", () => {

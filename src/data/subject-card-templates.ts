@@ -1,6 +1,6 @@
 import type { StickerDesign, StickerTemplate, TextElement } from "@/types";
 import { createSubjectDesign } from "../lib/design";
-import { isEnglishCardSubject } from "../lib/subject-labels";
+import { isEnglishCardSubject, subjectNameForLanguage } from "../lib/subject-labels";
 import type { SubjectOption } from "../lib/subject-presets";
 import { schoolSubjectGroups } from "./school-subjects";
 import { subjectPresets } from "./templates";
@@ -24,6 +24,8 @@ type ArtworkId = typeof subjectCardSubjects[number]["id"];
 export type SubjectCardOption = SubjectOption & { id: string; artworkId: ArtworkId };
 export const subjectCardLayouts = [
   { id: "colourful", label: "Colourful" },
+  { id: "island", label: "Island Adventures" },
+  { id: "sunset", label: "Sunset Readers" },
   { id: "subject-first", label: "Subject at the top" },
   { id: "classic", label: "Classic" }
 ] as const;
@@ -33,7 +35,10 @@ export const featuredSubjectCardIds = subjectCardSubjects.filter(subject => subj
 const subjectKey = (name: string) => name.normalize("NFC").trim().toLowerCase();
 const primarySubjects = [...schoolSubjectGroups.primary, ...schoolSubjectGroups["primary-books"], ...subjectPresets["1-5"]];
 
-export function subjectCardLabel(subject: SubjectOption) {
+type CardMedium = "Sinhala" | "English" | "Tamil";
+
+export function subjectCardLabel(subject: SubjectOption, medium: CardMedium = "Sinhala") {
+  if (medium !== "Sinhala") return subjectNameForLanguage(subject, medium);
   return isEnglishCardSubject(subject.en) ? subject.en : subject.si.trim() || subject.en;
 }
 
@@ -73,8 +78,9 @@ export function getPrimarySubjectCardIds(catalog: readonly SubjectCardOption[], 
 }
 
 export const subjectCardAssetUrls: Record<string, string> = Object.fromEntries(
-  subjectCardSubjects.flatMap(({ id }) => ["card", "emblem", "colourful", "subject-first"].map(part => {
+  subjectCardSubjects.flatMap(({ id }) => ["card", "emblem", "colourful", "subject-first", "island", "sunset"].map(part => {
     const key = `subject-card-${id}-${part}`;
+    if (part === "island" || part === "sunset") return [key, `/stickers/subject-cards/${part}.svg`];
     return [key, `/stickers/subject-cards/${id}-${part}.webp`];
   }))
 );
@@ -93,23 +99,37 @@ const upperSubjectLayouts = {
   subject: { ...fieldLayouts.subject, y: 38.5, height: 20 }
 };
 
+const storyFields = {
+  subject: { x: 50, y: 18, width: 78, height: 28, fontSize: 48 },
+  name: { x: 50, y: 75, width: 80, height: 10, fontSize: 26 },
+  grade: { x: 50, y: 84, width: 78, height: 7, fontSize: 18 },
+  school: { x: 50, y: 92, width: 78, height: 7, fontSize: 18 }
+};
+
 export const subjectCardTemplates: StickerTemplate[] = subjectCardSubjects.flatMap(({ id, en, color }) => subjectCardLayouts.map(({ id: layout, label }) => {
   const assetId = `subject-card-${id}`;
   const templateId = layout === "classic" ? assetId : `${assetId}-${layout}`;
-  const layoutFields = layout === "subject-first" ? upperSubjectLayouts : fieldLayouts;
+  const story = layout === "island" || layout === "sunset";
+  const layoutFields = story ? storyFields : layout === "subject-first" ? upperSubjectLayouts : fieldLayouts;
   const texts: TextElement[] = (Object.keys(layoutFields) as Array<keyof typeof fieldLayouts>).map(field => ({
     id: `${templateId}-${field}`, field, ...layoutFields[field], text: "", visible: true,
     fontFamily: "Nunito", sinhalaFontFamily: "Noto Sans Sinhala", bold: true,
     fontWeight: field === "name" || field === "subject" ? 700 : 600,
     color: field === "subject" ? "#ffffff" : "#15243f", align: "center",
-    wrap: field === "subject", rotation: 0, lineHeight: 1.15, letterSpacing: 0
+    wrap: field === "subject", rotation: 0, lineHeight: 1.15, letterSpacing: 0,
+    ...(story && field === "subject" ? {
+      color: layout === "island" ? "#0064dc" : "#ec305d", gradientEnd: layout === "island" ? "#bb19ae" : "#6425bb",
+      outlineColor: "#ffffff", shadowColor: "#403076", fillTextBox: true, rainbowTitle: true
+    } : {})
   }));
   return {
     id: templateId, name: layout === "classic" ? en : `${en} · ${label}`, kind: "sticker", labelMode: "full", layout: "centered",
-    widthMm: 90, heightMm: 55, background: "#fffefa", backgroundAssetId: layout === "classic" ? `${assetId}-card` : templateId,
+    widthMm: story ? 64 : 90, heightMm: story ? 80 : 55, background: "#fffefa", backgroundAssetId: layout === "classic" ? `${assetId}-card` : templateId,
     borderColor: color, accent: color, borderStyle: "solid", borderWidth: 0.9, radius: 12,
     decoration: "", favourite: false, createdAt: 0, updatedAt: 0, texts,
-    images: [{ id: `${templateId}-image`, assetId: `${assetId}-emblem`, x: 15.5, y: layout === "subject-first" ? 61 : 76, width: layout === "classic" ? 25 : 27, rotation: 0 }]
+    images: story
+      ? [{ id: `${templateId}-image`, assetId: `${assetId}-emblem`, x: layout === "island" ? 76 : 24, y: 52, width: 36, rotation: layout === "island" ? 7 : -7 }]
+      : [{ id: `${templateId}-image`, assetId: `${assetId}-emblem`, x: 15.5, y: layout === "subject-first" ? 61 : 76, width: layout === "classic" ? 25 : 27, rotation: 0 }]
   };
 }));
 
@@ -122,25 +142,35 @@ export function subjectCardTemplate(subject: SubjectCardOption, layout: SubjectC
 
 export function createSubjectCardCollection(
   selected: readonly string[],
-  sinhala: { name: string; grade: string; school: string },
+  localDetails: { name: string; grade: string; school: string },
   english: { name: string; grade: string; school: string },
   catalog = getSubjectCardCatalog(),
-  layout: SubjectCardLayout = "classic"
+  layout: SubjectCardLayout = "classic",
+  medium: CardMedium = "Sinhala",
+  layouts: Readonly<Record<string, SubjectCardLayout>> = {},
+  englishIds?: ReadonlySet<string>
 ): StickerDesign {
   const ids = new Set(selected);
   const entries = catalog.filter(subject => ids.has(subject.id))
-    .map(subject => ({ subject: subjectCardLabel(subject), template: subjectCardTemplate(subject, layout) }));
+    .map(subject => ({
+      subject: englishIds?.has(subject.id) ? subject.en
+        : englishIds && medium === "Sinhala" ? subject.si.trim() || subject.en : subjectCardLabel(subject, medium),
+      english: englishIds?.has(subject.id), template: subjectCardTemplate(subject, layouts[subject.id] ?? layout)
+    }));
   const first = entries[0];
   if (!first) throw new RangeError("Select at least one subject.");
   const base = { ...first.template, id: "subject-card-collection" };
+  const details = medium === "English" ? english : localDetails;
   const design = createSubjectDesign(
-    sinhala.name || english.name, sinhala, entries.map(item => item.subject), base, "Sinhala", english
+    details.name || english.name, details, entries.map(item => item.subject), base, medium,
+    medium === "Sinhala" || englishIds?.size ? english : undefined,
+    englishIds ? entries.filter(entry => entry.english).map(entry => entry.subject) : undefined
   );
   return {
     ...design,
     independentSubjectText: true,
     texts: design.texts.map(text => text.field === "school"
-      ? { ...text, visible: Boolean(sinhala.school.trim() || english.school.trim()) } : text),
+      ? { ...text, visible: Boolean(details.school.trim() || (design.englishCardSchool ?? "").trim()) } : text),
     printSubjectStyles: entries.map(({ subject, template }) => ({ subject, templateId: template.id })),
     printSubjectCopies: entries.map(({ subject }) => ({ subject, copies: 1 }))
   };

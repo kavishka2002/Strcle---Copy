@@ -1,10 +1,11 @@
 import type { PrintSubjectCopy, StickerDesign, StickerTemplate, SubjectTextStyles } from "@/types";
 import { createDesign } from "./design";
-import { isEnglishCardSubject } from "./subject-labels";
+import { usesEnglishDetails } from "./subject-labels";
 
 export function getPrintSubjects(design: StickerDesign): string[] {
   if (design.fillableMode || design.labelMode === "name") return [""];
   const selectedSubjects = design.printSubjects?.map(subject => subject.trim()).filter(Boolean) ?? [];
+  if (design.includeSubjectless && design.labelMode !== "subject") return [...selectedSubjects, ""];
   if (selectedSubjects.length) return selectedSubjects;
 
   const subjectText = design.texts.find(text => text.field === "subject")?.text.trim() ?? "";
@@ -17,6 +18,19 @@ export function getPrintStickerCount(copiesPerSubject: number, subjects: string[
     throw new RangeError("Copies per subject and the subject list must not be empty.");
   }
   return copiesPerSubject * subjects.length;
+}
+
+export function sheetSelection(design: StickerDesign, entries: PrintSubjectCopy[]): Partial<StickerDesign> {
+  const names = entries.map(entry => entry.subject).filter(Boolean);
+  const selected = new Set(entries.map(entry => entry.subject));
+  return {
+    printSubjects: names,
+    includeSubjectless: selected.has(""),
+    printSubjectCopies: entries,
+    printSubjectStyles: design.printSubjectStyles?.filter(entry => selected.has(entry.subject)),
+    texts: design.texts.map(text => text.field === "subject" && (!text.text.trim() || !selected.has(text.text))
+      ? { ...text, text: names[0] ?? "", visible: names.length > 0 } : text)
+  };
 }
 
 export function getPrintSubjectCopies(design: StickerDesign, defaultCopies = 1): PrintSubjectCopy[] {
@@ -46,7 +60,7 @@ export function expandPrintSubjectCopies(subjectCopies: PrintSubjectCopy[]): str
 
 export function createPrintSticker(design: StickerDesign, subject: string): StickerDesign {
   if (design.fillableMode) return design;
-  const englishSubject = isEnglishCardSubject(subject);
+  const englishSubject = usesEnglishDetails(design, subject);
   const name = englishSubject ? design.englishCardName : design.defaultCardName;
   const grade = englishSubject ? design.englishCardGrade : design.defaultCardGrade;
   const school = englishSubject ? design.englishCardSchool : design.defaultCardSchool;
@@ -68,7 +82,8 @@ export function createPrintSticker(design: StickerDesign, subject: string): Stic
         : text.field === "school" && school !== undefined
           ? { ...text, text: school, visible: text.visible && Boolean(school.trim()) }
       : text),
-    printSubjects: undefined
+    printSubjects: undefined,
+    includeSubjectless: undefined
   };
 }
 
@@ -126,7 +141,7 @@ export function createStyledPrintSticker(design: StickerDesign, subject: string,
   const field = (id: "name" | "grade" | "school") => original.texts.find(text => text.field === id)?.text ?? "";
   const card = createDesign(design.name, {
     name: field("name"), grade: field("grade"), school: field("school"), subject
-  }, template, design.independentSubjectText && isEnglishCardSubject(subject) ? "English" : design.language);
+  }, template, usesEnglishDetails(design, subject) ? "English" : design.language);
   card.texts = card.texts.map(text => original.texts.find(item => item.field === text.field)?.visible === false
     ? { ...text, visible: false } : text);
   const matchingStyles = design.printSubjectStyles?.filter(item => item.templateId === template.id);

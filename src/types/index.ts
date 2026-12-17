@@ -47,6 +47,7 @@ export interface TextElement {
   wrap?: boolean;
   color: string;
   gradientEnd?: string;
+  rainbowTitle?: boolean;
   outlineColor?: string;
   shadowColor?: string;
   bold: boolean;
@@ -66,7 +67,7 @@ export interface DesignImage {
   y: number;
   width: number;
   rotation: number;
-  shape?: "circle";
+  shape?: "circle" | "full";
   role?: "reference-character";
 }
 
@@ -75,7 +76,7 @@ export interface PrintSubjectCopy {
   copies: number;
 }
 
-export type SubjectPhotoLayout = Pick<DesignImage, "x" | "y" | "width">;
+export type SubjectPhotoLayout = Pick<DesignImage, "x" | "y" | "width" | "shape">;
 
 export interface StickerDesign {
   id: string;
@@ -101,6 +102,9 @@ export interface StickerDesign {
   showCutline: boolean;
   texts: TextElement[];
   printSubjects?: string[];
+  englishSubjects?: string[];
+  sheetSettings?: { autoFill?: boolean; copies: number; margin: number; gapX: number; gapY: number; orientation: "portrait" | "landscape" };
+  includeSubjectless?: boolean;
   subjectPrintSetId?: string;
   fillableMode?: "blank" | "filled";
   independentSubjectText?: boolean;

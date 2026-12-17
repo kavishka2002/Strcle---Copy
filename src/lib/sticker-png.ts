@@ -1,4 +1,5 @@
 import type { StickerDesign } from "@/types";
+import { titleStops } from "./sticker-paint";
 import { resolvedFontWeight, textFontStack } from "./font-catalog";
 import { getDisplayText, getStickerTextFit } from "./text-layout";
 
@@ -46,10 +47,11 @@ function wrapLines(ctx: CanvasRenderingContext2D, value: string, width: number):
   return lines;
 }
 
-function fill(ctx: CanvasRenderingContext2D, start: string, end: string | undefined, width: number, height: number) {
+function fill(ctx: CanvasRenderingContext2D, start: string, end: string | undefined, width: number, height: number, rainbow = false) {
   if (!end || !/^#[0-9a-f]{6}$/i.test(start) || !/^#[0-9a-f]{6}$/i.test(end)) return start;
-  const gradient = ctx.createLinearGradient(-width / 2, -height / 4, width / 2, height / 4);
+  const gradient = ctx.createLinearGradient(-width / 2, rainbow ? 0 : -height / 4, width / 2, rainbow ? 0 : height / 4);
   gradient.addColorStop(0, start);
+  if (rainbow) titleStops.forEach((color, index) => gradient.addColorStop((index + 1) / (titleStops.length + 1), color));
   gradient.addColorStop(1, end);
   return gradient;
 }
@@ -106,7 +108,8 @@ export async function renderStickerPng(design: StickerDesign, urls: Record<strin
 
   design.images.forEach((layer, index) => {
     const image = images[index];
-    const imageWidth = width * layer.width / 100;
+    const imageWidth = Math.min(width * layer.width / 100, layer.shape === "full"
+      ? height * image.naturalWidth / image.naturalHeight : Infinity);
     const imageHeight = imageWidth * image.naturalHeight / image.naturalWidth;
     ctx.save();
     ctx.translate(width * layer.x / 100, height * layer.y / 100);
@@ -138,7 +141,7 @@ export async function renderStickerPng(design: StickerDesign, urls: Record<strin
     ctx.textAlign = text.align;
     ctx.textBaseline = "middle";
     ctx.letterSpacing = `${text.letterSpacing}px`;
-    ctx.fillStyle = fill(ctx, text.color, text.gradientEnd, boxWidth, boxHeight);
+    ctx.fillStyle = fill(ctx, text.color, text.gradientEnd, boxWidth, boxHeight, text.rainbowTitle);
     const lines = text.wrap === false ? [value] : wrapLines(ctx, value, boxWidth);
     const x = text.align === "left" ? -boxWidth / 2 : text.align === "right" ? boxWidth / 2 : 0;
     lines.forEach((line, index) => {

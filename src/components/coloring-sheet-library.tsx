@@ -48,6 +48,24 @@ export function ColoringSheetLibrary() {
     setLimit(PAGE_SIZE);
   };
 
+  const original = (sheet: EnvironmentSheet) => "/api/picture-sheet?file=" + encodeURIComponent(sheet.image.slice(1));
+  const saveSheet = async (sheet: EnvironmentSheet) => {
+    if (printLock.current) return;
+    printLock.current = true;
+    setError("");
+    try {
+      const response = await fetch(original(sheet));
+      if (!response.ok) throw new Error("Sheet unavailable");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = sheet.sinhala + ".webp";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    } catch {
+      setError(tr("Could not save. Check your connection and retry.", "අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න."));
+    } finally { printLock.current = false; }
+  };
+
   const printSheet = async (sheet: EnvironmentSheet) => {
     if (printLock.current) return;
     printLock.current = true;
@@ -57,7 +75,7 @@ export function ColoringSheetLibrary() {
     const paper = document.createElement("div");
     paper.className = sheet.landscape ? "coloring-sheet-print-root landscape" : "coloring-sheet-print-root";
     try {
-      image.src = sheet.image;
+      image.src = original(sheet);
       await image.decode();
       paper.append(image);
       document.body.append(paper);
@@ -170,14 +188,14 @@ export function ColoringSheetLibrary() {
           </button>
         </header>
         <div className="env-dialog-image env-preview-stage">
-          <Image src={selected.image} alt={sheetName(selected)} width={800} height={1132} unoptimized/>
+          <Image src={selected.thumbnail} alt={sheetName(selected)} width={800} height={1132} unoptimized/>
         </div>
         {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
         {!trial && <div className="env-dialog-actions">
           {printButton(selected)}
-          <a className="env-action" href={selected.image} download={`${selected.sinhala}.webp`}>
+          <button type="button" className="env-action" onClick={() => void saveSheet(selected)}>
             <Download size={16} aria-hidden="true"/>{tr("Save sheet", "පත්‍රය සුරකින්න")}
-          </a>
+          </button>
         </div>}
       </>}
     </dialog>

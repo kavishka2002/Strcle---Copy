@@ -1,12 +1,18 @@
 node_modules/
 .next/
 .next-desktop/
+.next-drive/
 out/
 coverage/
 release/
 *.tsbuildinfo
 .env*
 .git-backup/
+/r2-upload/
+/Google-Drive-Upload/
+/Google-Drive-Documents/
+/.r2-verified.json
+/sheet-drive.json
 
 # Generated desktop build files
 .audit-release/
@@ -14,3 +20,4 @@ release/
 dist/
 
 .audit-release/
+/public/portrait-model/
