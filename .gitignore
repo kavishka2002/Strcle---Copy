@@ -21,3 +21,8 @@ dist/
 
 .audit-release/
 /public/portrait-model/
+
+# Temporary release builds and diagnostics
+/.next-v*/
+/*-1019.log
+/builder-1019.json
