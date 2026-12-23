@@ -29,7 +29,7 @@ describe("offline vector printable label templates", () => {
   });
 
   it("creates editable black-and-white labels and keeps the blank writing lines on print cards", () => {
-    expect(blackAndWhiteLabelTemplates).toHaveLength(5);
+    expect(blackAndWhiteLabelTemplates).toHaveLength(7);
     const details = { name: "අමායා පෙරේරා", grade: "4 ශ්‍රේණිය", school: "ආදර්ශ විද්‍යාලය", subject: "ගණිතය" };
     for (const template of blackAndWhiteLabelTemplates) {
       expect(printableLabelGroupById.get(template.id)).toBe("Black & White");

@@ -4,15 +4,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LabelInput } from "./label-input";
 import { getSubjectCardCatalog, subjectCardLabel } from "@/data/subject-card-templates";
 import type { SubjectOption } from "@/lib/subject-presets";
-import { schoolCards, schoolMedium, switchSchoolMedium } from "@/lib/school-subjects";
+import { reorderSchoolFields, schoolCardLanguage, schoolCards, schoolMedium, switchSchoolMedium } from "@/lib/school-subjects";
 import { portraitText } from "@/lib/sinhala";
 import { Download, Printer, Save, Upload } from "lucide-react";
 import { db } from "@/lib/database";
-import { decorations, drawSchoolLabel, schoolLabel, schoolSheet, styles, type Ornament, type SchoolLabel, type SchoolTemplate } from "@/lib/school-label";
+import { schoolFrame, decorations, drawSchoolLabel, schoolLabel, schoolSheet, styles, type SchoolPart, type Ornament, type SchoolLabel, type SchoolTemplate } from "@/lib/school-label";
 import { readPortrait } from "@/lib/portrait-cutout";
 import { printCurrentPage, saveCurrentPagePdf } from "@/lib/print-page";
 
 type Language = "si" | "ta" | "en";
+function framePreset(style:typeof styles[number]) {
+  return {...resetFrame,...style,ink:["academy","heritage"].includes(style.frame)?"#ffffff":"#17212a"};
+}
+const resetFrame = {
+  outer:undefined,inner:undefined,corners:undefined,stripes:undefined,divider:undefined,
+  innerStyle:undefined,innerColor:undefined,innerWidth:undefined,innerGap:undefined,innerRadius:undefined,
+  borderWidth:undefined,borderStyle:undefined,borderColor:undefined,radius:undefined
+};
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, Math.round(n)));
 
 export function SchoolTemplateGallery({language,onOpen}: {language:Language; onOpen:(item?:SchoolTemplate)=>void}) {
@@ -57,8 +65,9 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
   const [message, notify] = useState("");
   const [logo, setLogo] = useState<HTMLImageElement>();
   const [copies, setCopies] = useState(initial?.copies ?? 10);
-  const cards = useMemo(()=>schoolCards({...d,medium,typing:mode,subjectRow},catalog,copies),[d,medium,mode,subjectRow,catalog,copies]);
-  const preview = cards[batch.slice(0,active).reduce((n,row)=>n+row.copies,0)] ?? cards[0];
+  const cards = useMemo(()=>schoolCards({...d,medium,typing:mode,subjectRow},catalog,copies,singlishReady),[d,medium,mode,subjectRow,catalog,copies,singlishReady]);
+  const previewIndex = batch.length ? batch.slice(0,active).reduce((n,row)=>n+row.copies,0) : d.mixed && medium==="en" ? 1 : 0;
+  const preview = cards[previewIndex] ?? cards[0];
   const [sheet, setSheet] = useState(false);
   const [selected, select] = useState(-1);
   const [busy, setBusy] = useState(false);
@@ -66,10 +75,31 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
   const canvas = useRef<HTMLCanvasElement>(null);
   const paper = useRef<HTMLCanvasElement>(null);
   const gallery = useRef<HTMLDivElement>(null);
-  const drag = useRef<{index:number; x:number; y:number; pointer:number} | null>(null);
+  const targets = useRef<SchoolPart[]>([]);
+  const [moving,setMoving]=useState("");
+  const drag = useRef<{part?:string;index:number; x:number; y:number; pointer:number} | null>(null);
+  const parts = schoolFrame(d);
+  const toggle = (label:string, checked:boolean, action:(value:boolean)=>void) =>
+    <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={checked} onChange={e=>action(e.target.checked)}/>{label}</label>;
+  function moveField(i:number, step:number) {
+    const j = i + step;
+    const order=d.captions.map((_,index)=>index);
+    [order[i],order[j]]=[order[j],order[i]];
+    change(reorderSchoolFields({...d,subjectRow},order));
+  }
+  function switchLanguage(next:Language) {
+    change({...switchSchoolMedium({...d,medium},next,singlishReady),
+      ...(d.mixed && batch.length ? {batch:batch.map((row,i)=>i===active?{...row,medium:next}:row)} : {})});
+    setSheet(false);
+  }
+  function resetPart() {
+    const positions={...d.positions};
+    delete positions[moving];
+    change({positions});
+  }
   const shape = d.shapes[selected];
   const labels = t("Circle|Square|Diamond|Star|Stripe|Dots|Triangle","රවුම|කොටුව|දියමන්තිය|තරුව|තීරුව|තිත්|ත්‍රිකෝණය","வட்டம்|சதுரம்|வைரம்|நட்சத்திரம்|பட்டை|புள்ளிகள்|முக்கோணம்").split("|");
-  const frameNames = t("Classic|Stripes|Dots|Rounded|Minimal|No frame","සාම්ප්‍රදායික|තීරු|තිත්|වටකුරු|සරල|රාමු නැතිව","மரபு|பட்டைகள்|புள்ளிகள்|வளைவு|எளிமை|விளிம்பின்றி").split("|");
+  const frameNames = t("Classic|Stripes|Dots|Rounded|Minimal|Academy Gold|Heritage Gold|No frame","සාම්ප්‍රදායික|තීරු|තිත්|වටකුරු|සරල|නිල් රන්|දම් රන්|රාමු නැතිව","மரபு|பட்டைகள்|புள்ளிகள்|வளைவு|எளிமை|நீலத் தங்கம்|ஊதா தங்கம்|விளிம்பின்றி").split("|");
   const failure = t("Could not complete this action.", "මෙම ක්‍රියාව සම්පූර්ණ කළ නොහැකි විය.", "செயலை முடிக்க முடியவில்லை.");
   const change = (patch: Partial<SchoolLabel>) => { set(prev => ({...prev, ...patch})); notify(""); };
   const edit = (index: number, patch: Partial<Ornament>) =>
@@ -78,14 +108,18 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
   function addSubject(key:string, text?:string) {
     if (total >= 10) return;
     const entries = [...batch,{id:key,custom:text,copies:1}];
+    const next=schoolCardLanguage({...d,medium},entries[entries.length-1],catalog.find(item=>item.id===key));
+    const langPatch=switchSchoolMedium({...d,medium},next,singlishReady);
     if (subjectRow < 0 && key !== "none" && key !== "empty") {
-      if (d.captions.length >= 4) {notify(t("Choose a subject row first.","පළමුව විෂය පේළිය තෝරන්න.","முதலில் பாட வரியைத் தேர்ந்தெடுக்கவும்."));return;}
-      change({batch:entries, subjectRow:d.captions.length, captions:[...d.captions,schoolLabel(medium).captions[2]],values:[...d.values,""]});
-    } else change({batch:entries});
+      change({...langPatch,batch:entries, subjectRow:d.captions.length, captions:[...langPatch.captions,schoolLabel(next).captions[2]],values:[...langPatch.values,""]});
+    } else change({...langPatch,batch:entries});
     setActive(batch.length); setSheet(false);
   }
   function removeSubject(index:number) {
-    change({batch:batch.filter((_,i)=>i!==index)});
+    const remaining=batch.filter((_,i)=>i!==index);
+    const first=remaining[0];
+    const next=first?schoolCardLanguage({...d,medium},first,catalog.find(item=>item.id===first.id)):medium;
+    change({...switchSchoolMedium({...d,medium},next,singlishReady),batch:remaining});
     setActive(0);
   }
 
@@ -109,14 +143,22 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
   useEffect(() => {
     if (!canvas.current || !paper.current || !ready || !logoReady) return;
     const image = d.logo ? logo : undefined;
-    drawSchoolLabel(canvas.current, preview, image);
+    targets.current=drawSchoolLabel(canvas.current, preview, image);
+    const focus=targets.current.find(target=>target.key===moving);
+    if (focus) {
+      const ctx=canvas.current.getContext("2d")!;
+      ctx.save();ctx.setTransform(1.5,0,0,1.5,0,0);
+      ctx.strokeStyle="#169c88";ctx.lineWidth=2;ctx.setLineDash([6,4]);
+      ctx.strokeRect(focus.x-focus.width/2,focus.y-focus.height/2,focus.width,focus.height);
+      ctx.restore();
+    }
     if (sheet) {
       const page = schoolSheet(cards, image);
       paper.current.width = page.width; paper.current.height = page.height;
       paper.current.getContext("2d")!.drawImage(page, 0, 0);
     }
-    gallery.current?.querySelectorAll("canvas").forEach((item,i) => drawSchoolLabel(item, {...preview,...styles[i]}, image, 360));
-  }, [d, logo, ready, sheet, cards, preview, logoReady]);
+    gallery.current?.querySelectorAll("canvas").forEach((item,i) => drawSchoolLabel(item, {...preview,...framePreset(styles[i])}, image, 360));
+  }, [d, logo, ready, sheet, cards, preview, logoReady, moving]);
 
   async function upload(file: File) {
     setBusy(true);
@@ -169,7 +211,7 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
       <h1 className="page-title">{t("School logo labels","පාසල් ලාංඡන ස්ටිකර්","பாடசாலை இலச்சினை ஸ்டிக்கர்கள்")}</h1>
       <select className="text-input !w-auto max-w-64" aria-label={t("Saved templates","සුරැකි සැකිලි","சேமித்த மாதிரிகள்")} value={id} onChange={e => {
         const item = saved.find(entry => entry.id === e.target.value);
-        setActive(0); onTemplate(item); setCopies(item?.copies ?? 10);
+        setMoving(""); setActive(0); onTemplate(item); setCopies(item?.copies ?? 10);
         set(item?.design ?? schoolLabel(language)); setId(item?.id ?? ""); setName(item?.name ?? ""); select(-1); setSheet(false); notify("");
       }}><option value="">{t("New template","නව සැකිල්ල","புதிய மாதிரி")}</option>
         {saved.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -181,7 +223,7 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
           <div className="flex flex-wrap items-center gap-2">
             <button className="secondary-button" onClick={() => setSheet(!sheet)}>{sheet ? t("Edit label","ස්ටිකරය සකසන්න","திருத்து") : t("Preview A4","A4 පෙරදසුන","A4 முன்னோட்டம்")}</button>
             <label className="field-label flex items-center gap-2">{t("Copies","පිටපත්","பிரதிகள்")}
-              {total ? <b>{total} / 10</b> : <select className="text-input !w-auto" value={copies} onChange={e => setCopies(+e.target.value)}>{Array.from({length:10},(_,i)=><option key={i}>{i+1}</option>)}</select>}
+              {total ? <b>{total} / 10</b> : <select className="text-input !w-auto" value={copies} onChange={e => setCopies(+e.target.value)}>{Array.from({length:10},(_,i)=><option key={i} disabled={d.mixed && i===0}>{i+1}</option>)}</select>}
             </label>
             <button data-paid-feature className="secondary-button ml-auto" disabled={busy || !ready || !logoReady} onClick={() => void output(true)}><Download size={15}/>PDF</button>
             <button data-paid-feature className="primary-button" disabled={busy || !ready || !logoReady} onClick={() => void output(false)}><Printer size={15}/>{t("Print","මුද්‍රණය","அச்சிடு")}</button>
@@ -194,6 +236,14 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
                 const s=d.shapes[index], a=s.angle*Math.PI/180, dx=p.x-s.x, dy=p.y-s.y;
                 if (Math.abs(dx*Math.cos(a)+dy*Math.sin(a))<=s.width/2+8 && Math.abs(dy*Math.cos(a)-dx*Math.sin(a))<=s.height/2+8) break;
               }
+              const part=index<0 && [...targets.current].reverse().find(item=>Math.abs(p.x-item.x)<=item.width/2 && Math.abs(p.y-item.y)<=item.height/2);
+              if (part) {
+                select(-1); setMoving(part.key);
+                e.currentTarget.setPointerCapture(e.pointerId);
+                drag.current={part:part.key,index:-1,pointer:e.pointerId,x:p.x-part.x,y:p.y-part.y};
+                return;
+              }
+              setMoving("");
               if (index<0 && (!d.showLogo || Math.abs(p.x-d.logoX)>d.logoWidth/2 || Math.abs(p.y-d.logoY)>245)) return;
               select(index); e.currentTarget.setPointerCapture(e.pointerId);
               drag.current={index, pointer:e.pointerId, x:p.x-(d.shapes[index]?.x ?? d.logoX), y:p.y-(d.shapes[index]?.y ?? d.logoY)};
@@ -202,10 +252,17 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
               const start=drag.current;
               if (!start || start.pointer!==e.pointerId) return;
               const p=point(e), x=clamp(p.x-start.x,1000), y=clamp(p.y-start.y,580);
-              if (start.index<0) change({logoX:x,logoY:y}); else edit(start.index,{x,y});
+              if (start.part) change({positions:{...d.positions,[start.part]:{x,y}}});
+              else if (start.index<0) change({logoX:x,logoY:y}); else edit(start.index,{x,y});
             }} onLostPointerCapture={()=>{drag.current=null;}}/>
           <canvas ref={paper} className={sheet ? "mx-auto block w-full max-w-sm bg-white p-3" : "hidden"}/>
-          <p className="text-xs">{t("Drag the logo or shapes to position them.","ලාංඡනය හෝ හැඩතල අල්ලා කැමති තැනට අදින්න.","இலச்சினை அல்லது வடிவங்களை இழுத்து நகர்த்தவும்.")}</p>
+          {!sheet && <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span>{t("Drag text, lines, logo or shapes on the label.","පෙළ, ඉරි, ලාංඡනය හෝ හැඩතල අල්ලා කැමති තැනට අදින්න.","எழுத்து, கோடு, இலச்சினை அல்லது வடிவத்தை இழுக்கவும்.")}</span>
+            {moving && <button className="small-action" onClick={resetPart}>{t("Reset selected","තෝරාගත් කොටස යළි තබන්න","தேர்வை மீட்டமை")}</button>}
+            <button className="small-action" onClick={()=>{change({positions:{},logoX:d.logoRight?769:231,logoY:292});setMoving("");}}>
+              {t("Reset text and logo positions","පෙළ හා ලාංඡනය මුල් තැනට","எழுத்தையும் இலச்சினையையும் மீட்டமை")}
+            </button>
+          </div>}
         </section>
         <section className="soft-card space-y-3 p-4">
           <div className="flex items-center justify-between gap-2">
@@ -215,10 +272,16 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
           {batch.length>0 && <div className="flex max-h-44 flex-wrap gap-2 overflow-auto">
             {batch.map((row,i)=>{
               const subject=catalog.find(item=>item.id===row.id);
-              const label=subject ? subjectCardLabel(subject,schoolMedium[medium]) : row.id==="empty" ? t("Blank details","සියල්ල හිස්","வெற்று விவரங்கள்")
+              const lang=schoolCardLanguage({...d,medium},row,subject);
+              const label=subject ? subjectCardLabel(subject,schoolMedium[lang]) : row.id==="empty" ? t("Blank details","සියල්ල හිස්","வெற்று விவரங்கள்")
                 : row.id==="none" ? t("No subject","විෂය නැතිව","பாடமின்றி") : row.id==="blank" ? t("Blank subject","හිස් විෂය","வெற்றுப் பாடம்") : portraitText(row.custom ?? "",mode);
-              return <div key={row.id} className="flex items-center gap-1">
-                <button className={`subject-pill ${active===i?"chosen":""}`} onClick={()=>{setActive(i);setSheet(false);}}>{label}</button>
+              return <div key={row.id} className="flex max-w-full flex-wrap items-center gap-1">
+                <button className={`subject-pill ${active===i?"chosen":""}`} onClick={()=>{setActive(i);if(d.mixed) change(switchSchoolMedium({...d,medium},lang,singlishReady));setSheet(false);}}>{label}</button>
+                {d.mixed && <select className="text-input !w-auto !p-1" aria-label={label+" · Language"} value={lang}
+                  onChange={e=>{const next=e.target.value as Language;setActive(i);setSheet(false);
+                    change({...switchSchoolMedium({...d,medium},next,singlishReady),batch:batch.map((r,j)=>j===i?{...r,medium:next}:r)});}}>
+                  <option value="si">සිංහල</option><option value="en">English</option>
+                </select>}
                 <select aria-label={label} className="text-input !w-auto !p-1" value={row.copies} onChange={e=>change({batch:batch.map((r,j)=>j===i?{...r,copies:+e.target.value}:r)})}>
                   {Array.from({length:10-total+row.copies},(_,n)=><option key={n}>{n+1}</option>)}
                 </select>
@@ -247,7 +310,7 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
         </section>
         <div ref={gallery} className="grid grid-cols-3 gap-2">
           {styles.map((style,i)=><button key={style.frame} className="rounded-xl border-2 p-1 text-xs" style={{borderColor:d.frame===style.frame?"#47af96":"transparent"}}
-            aria-pressed={d.frame===style.frame} onClick={()=>{change(style);setSheet(false);}}><canvas className="mb-1 block w-full"/>{frameNames[i]}</button>)}
+            aria-pressed={d.frame===style.frame} onClick={()=>{change(framePreset(style));setSheet(false);}}><canvas className="mb-1 block w-full"/>{frameNames[i]}</button>)}
         </div>
         <section className="soft-card space-y-2 p-3">
           <input className="text-input" placeholder={t("Template name","සැකිල්ලේ නම","மாதிரியின் பெயர்")} value={name} onChange={e=>setName(e.target.value)}/>
@@ -258,10 +321,22 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
           </div>
         </section>
       </div>
-      <section className="soft-card space-y-4 p-4">
+      <section className="soft-card space-y-4 p-4 lg:sticky lg:top-3 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
+        <div className="flex flex-wrap gap-2">
+          {(["si","en"] as const).map(lang=><button key={lang} className={medium===lang?"primary-button":"secondary-button"} aria-pressed={medium===lang}
+            onClick={()=>switchLanguage(lang)}>{lang==="si"?"සිංහල":"English"}</button>)}
+        </div>
+        {toggle("සිංහල + English · A4",!!d.mixed,mixed=>{
+          const row=batch[active];
+          const next=mixed && row ? schoolCardLanguage({...d,mixed},row,catalog.find(item=>item.id===row.id)) : mixed && medium==="ta"?"si":medium;
+          change({...switchSchoolMedium({...d,medium},next,singlishReady),mixed}); if(mixed && copies<2)setCopies(2); setSheet(false);
+        })}
+        {d.mixed && <p className="text-xs">{batch.length
+          ? t("Choose a language beside each subject.","එක් එක් විෂය ළඟින් භාෂාව තෝරන්න.","ஒவ்வொரு பாடத்திற்கும் மொழியைத் தேர்ந்தெடுக்கவும்.")
+          : t("Copies alternate between Sinhala and English.","සිංහල සහ English පිටපත් මාරුවෙන් මාරුවට ලැබේ.","சிங்களமும் ஆங்கிலமும் மாறி வரும்.")}</p>}
         <label className="field-label block">{t("Label language","ස්ටිකරයේ භාෂාව","ஸ்டிக்கர் மொழி")}
-          <select className="text-input mt-1" value={medium} onChange={e=>change(switchSchoolMedium({...d,medium},e.target.value as Language))}>
-            <option value="si">සිංහල</option><option value="en">English</option><option value="ta">தமிழ்</option>
+          <select className="text-input mt-1" value={medium} onChange={e=>switchLanguage(e.target.value as Language)}>
+            <option value="si">සිංහල</option><option value="en">English</option><option value="ta" disabled={d.mixed}>தமிழ்</option>
           </select>
         </label>
         <label className="field-label block">{t("Typing","අකුරු ඇතුළත් කිරීම","தட்டச்சு")}
@@ -271,12 +346,24 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
             <option value="english" disabled={!singlishReady}>සිංහල → English</option>
           </select>
         </label>
-        <details className="space-y-3">
+        <details open className="space-y-3">
           <summary className="cursor-pointer text-sm font-bold">{t("Custom border","රාමුව වෙනස් කරන්න","விளிம்பை மாற்று")}</summary>
-          <select className="text-input" value={d.frame} onChange={e=>change({frame:e.target.value})}>
+          <select className="text-input" value={d.frame} onChange={e=>change(framePreset(styles[e.target.selectedIndex]))}>
             {styles.map((style,i)=><option key={style.frame} value={style.frame}>{frameNames[i]}</option>)}
           </select>
-          {d.frame!=="none" && <>
+          <div className="grid gap-2 rounded-xl border border-current/20 p-3">
+            {toggle(t("Outer border","පිටත රාමුව","வெளி விளிம்பு"),parts.outer,outer=>change({outer}))}
+            {toggle(t("Inner border","ඇතුළත රාමුව","உள் விளிம்பு"),parts.inner,inner=>change({inner}))}
+            {toggle(t("Corner decorations","කෙළවරේ සැරසිලි","மூலை அலங்காரம்"),parts.corners,corners=>change({corners}))}
+            {toggle(t("Top and bottom stripes","ඉහළ සහ පහළ පටි","மேல் கீழ் பட்டைகள்"),parts.stripes,stripes=>change({stripes}))}
+            {toggle(t("Title divider","මාතෘකාව යට සැරසිල්ල","தலைப்புப் பிரிப்பான்"),parts.divider,divider=>change({divider}))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button className="small-action" onClick={()=>change({outer:false,inner:false,corners:false,stripes:false,divider:false})}>{t("Clear frame","රාමු ඉවත් කරන්න","விளிம்புகளை நீக்கு")}</button>
+            <button className="small-action" onClick={()=>change(resetFrame)}>{t("Reset frame","මුල් රාමුව","மீட்டமை")}</button>
+          </div>
+          {parts.outer && <details className="space-y-2">
+            <summary className="cursor-pointer font-bold">{t("Outer border settings","පිටත රාමුව සකසන්න","வெளி விளிம்பு அமைப்புகள்")}</summary>
             <label className="flex justify-between text-sm">{t("Border colour","රාමුවේ පාට","விளிம்பு நிறம்")}
               <input type="color" value={d.borderColor||d.primary} onChange={e=>change({borderColor:e.target.value,subjectColors:false})}/>
             </label>
@@ -285,7 +372,19 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
             </select>
             {range(t("Thickness","ඝනකම","தடிமன்"),d.borderWidth??(d.frame==="rounded"?8:3),1,16,borderWidth=>change({borderWidth}))}
             {range(t("Corner radius","කොන් වටකුරු කිරීම","மூலை வளைவு"),d.radius??(d.frame==="rounded"?54:0),0,100,radius=>change({radius}))}
-          </>}
+          </details>}
+          {parts.inner && <details className="space-y-2">
+            <summary className="cursor-pointer font-bold">{t("Inner border settings","ඇතුළත රාමුව සකසන්න","உள் விளிம்பு அமைப்புகள்")}</summary>
+            <label className="flex justify-between text-sm">{t("Colour","පාට","நிறம்")}
+              <input type="color" value={parts.innerColor} onChange={e=>change({innerColor:e.target.value})}/>
+            </label>
+            <select className="text-input" value={parts.innerStyle} onChange={e=>change({innerStyle:e.target.value as SchoolLabel["innerStyle"]})}>
+              {["solid","dash","dots"].map((key,i)=><option key={key} value={key}>{t("Solid|Dashed|Dotted","තනි ඉර|කඩ ඉරි|තිත්","கோடு|கீறல்|புள்ளி").split("|")[i]}</option>)}
+            </select>
+            {range(t("Thickness","ඝනකම","தடிமன்"),parts.innerWidth,1,16,innerWidth=>change({innerWidth}))}
+            {range(t("Border gap","රාමු අතර ඉඩ","இடைவெளி"),parts.innerGap,4,40,innerGap=>change({innerGap}))}
+            {range(t("Corner radius","කෙළවරේ වක්‍රය","மூலை வளைவு"),parts.innerRadius,0,100,innerRadius=>change({innerRadius}))}
+          </details>}
         </details>
         <label className="primary-button w-full cursor-pointer justify-center"><Upload size={16}/>{t("Upload school logo","පාසල් ලාංඡනය දාන්න","இலச்சினையைப் பதிவேற்று")}
           <input className="sr-only" type="file" disabled={busy} accept="image/png,image/jpeg,image/webp" onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void upload(file);}}/>
@@ -296,23 +395,34 @@ export function SchoolLabels({language, initial, onTemplate, singlishReady, subj
           {d.logo && <button className="small-action" onClick={()=>change({logo:""})}>{t("Reset logo","මුල් ලාංඡනය","மீட்டமை")}</button>}
         </div>
         {range(t("Logo size","ලාංඡනයේ ප්‍රමාණය","இலச்சினை அளவு"),d.logoWidth,60,430,logoWidth=>change({logoWidth}))}
+        {toggle(t("Show school name","පාසලේ නම පෙන්වන්න","பள்ளிப் பெயர்"),d.showSchool!==false,showSchool=>change({showSchool}))}
+        {toggle(t("Show second line","දෙවැනි පේළිය පෙන්වන්න","இரண்டாம் வரி"),d.showSubtitle!==false,showSubtitle=>change({showSubtitle}))}
         <label className="field-label block">{t("School name","පාසලේ නම","பாடசாலைப் பெயர்")}<LabelInput className="text-input mt-1" lang={medium} mode={d.school===schoolLabel(medium).school?"direct":mode} raw={d.school} onValue={school=>change({school})}/></label>
         <label className="field-label block">{t("Second line","දෙවන පේළිය","இரண்டாம் வரி")}<LabelInput className="text-input mt-1" lang={medium} mode={d.subtitle===schoolLabel(medium).subtitle?"direct":mode} raw={d.subtitle} onValue={subtitle=>change({subtitle})}/></label>
         {range(t("Title size","මාතෘකාවේ ප්‍රමාණය","தலைப்பு அளவு"),d.titleSize,22,50,titleSize=>change({titleSize}))}
+        {d.showSubtitle!==false && range(t("Second line size","දෙවැනි පේළියේ අකුරු","இரண்டாம் வரி அளவு"),d.subtitleSize??d.titleSize,12,50,subtitleSize=>change({subtitleSize}))}
         <div className="space-y-2">
+          {toggle(t("Show captions","පේළි නාම පෙන්වන්න","தலைப்புகளைக் காட்டு"),!d.hideCaptions,v=>change({hideCaptions:!v}))}
+          {subjectRow>=0 && toggle(t("Show subject row","විෂය පේළිය පෙන්වන්න","பாட வரி"),!d.hideSubject,v=>change({hideSubject:!v}))}
           <b className="text-sm">{t("Fields and optional values","විස්තර සහ අගයන්","புலங்களும் மதிப்புகளும்")}</b>
           <button className="small-action" onClick={()=>{change({values:d.values.map(()=>""),batch:[]});setActive(0);setSheet(false);}}>
             {t("Clear details and subjects","විස්තර සහ විෂයන් හිස් කරන්න","விவரங்களையும் பாடங்களையும் அழி")}
           </button>
-          {d.captions.map((caption,i)=><div className="flex gap-1" key={i}>
+          {d.captions.map((caption,i)=><div className="space-y-2 rounded-xl border border-current/20 p-2" key={i}>
+            <div className="flex items-center gap-1">
+              <b className="mr-auto text-xs">{i+1} · {i===subjectRow?t("Subject","විෂය","பாடம்"):caption}</b>
+              <button className="small-action" disabled={!i} aria-label={t("Move up","ඉහළට","மேலே")} onClick={()=>moveField(i,-1)}>↑</button>
+              <button className="small-action" disabled={i===d.captions.length-1} aria-label={t("Move down","පහළට","கீழே")} onClick={()=>moveField(i,1)}>↓</button>
+            </div>
+            <div className="flex gap-1">
             <input aria-label={String(i+1)} className="text-input min-w-0 flex-1" value={caption} onChange={e=>change({captions:d.captions.map((v,j)=>j===i?e.target.value:v)})}/>
             {i===subjectRow && total>0
               ? <input className="text-input min-w-0 flex-1" readOnly value={batch[active]?.id==="none"?"":preview.values[i]??""} placeholder="—"/>
               : <LabelInput className="text-input min-w-0 flex-1" lang={medium} mode={mode} placeholder={t("Write-in line","හිස් ඉර","வெற்றுக் கோடு")} raw={d.values[i]} onValue={value=>change({values:d.values.map((v,j)=>j===i?value:v)})}/>}
-            <button className="small-action" disabled={i===subjectRow&&total>0} aria-label={t("Remove","ඉවත් කරන්න","நீக்கு")} onClick={()=>change({captions:d.captions.filter((_,j)=>j!==i),values:d.values.filter((_,j)=>j!==i),
-              subjectRow:subjectRow===i?-1:subjectRow>i?subjectRow-1:subjectRow})}>×</button>
+            <button className="small-action" disabled={i===subjectRow&&total>0} aria-label={t("Remove","ඉවත් කරන්න","நீக்கு")} onClick={()=>change(reorderSchoolFields({...d,subjectRow},d.captions.map((_,j)=>j).filter(j=>j!==i)))}>×</button>
+            </div>
           </div>)}
-          {d.captions.length<4 && <button className="small-action" onClick={()=>change({captions:[...d.captions,t("Field","විස්තරය","புலம்")],values:[...d.values,""]})}>+ {t("Add field","පේළියක් එක් කරන්න","வரி சேர்")}</button>}
+          {<button className="small-action" onClick={()=>change({captions:[...d.captions,t("Field","විස්තරය","புலம்")],values:[...d.values,""]})}>+ {t("Add field","පේළියක් එක් කරන්න","வரி சேர்")}</button>}
           <label className="field-label block">{t("Subject row","විෂය පේළිය","பாட வரி")}
             <select className="text-input mt-1" value={subjectRow} onChange={e=>change({subjectRow:+e.target.value})}>
               <option value={-1} disabled={batch.some(row=>!["empty","none"].includes(row.id))}>—</option>

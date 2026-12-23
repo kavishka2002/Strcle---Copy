@@ -22,12 +22,26 @@ export const subjectCardSubjects = [
 ] as const;
 type ArtworkId = typeof subjectCardSubjects[number]["id"];
 export type SubjectCardOption = SubjectOption & { id: string; artworkId: ArtworkId };
+export const lessonSubjects = ["buddhism","sinhala","mathematics","science","history","english"];
+export const illustratedLayouts = [
+  {id:"lesson",label:"Little Scholars",color:"#205087",file:"/stickers/characters/original-02.webp"},
+  {id:"classic-lesson",label:"Book Club",color:"#795118",file:"/stickers/characters/original-01.webp"},
+  {id:"bloom",label:"Orchid Fairy",color:"#7541a7",file:"/custom-art/fairy-crown-wings.png"},
+  {id:"sunny",label:"Daisy Days",color:"#b54163",file:"/stickers/write-in/sunny-schoolgirl-mascot.webp"},
+  {id:"quest",label:"Blue Quest",color:"#0b6578",file:"/stickers/characters/original-01.webp"},
+  {id:"lab",label:"Golden Lab",color:"#8d4219",file:"/stickers/characters/original-02.webp"},
+  {id:"petal",label:"Petal Fairy",color:"#9b3473",file:"/stickers/characters/original-08.webp"},
+  {id:"pixie",label:"Mint Pixie",color:"#00766c",file:"/custom-art/vecteezy-pixie-butterfly.png"},
+  {id:"explorer",label:"School Explorer",color:"#235d9e",file:"/stickers/characters/original-01.webp"},
+  {id:"reader",label:"Lavender Reader",color:"#673690",file:"/stickers/characters/original-02.webp"}
+] as const;
 export const subjectCardLayouts = [
   { id: "colourful", label: "Colourful" },
   { id: "island", label: "Island Adventures" },
   { id: "sunset", label: "Sunset Readers" },
   { id: "subject-first", label: "Subject at the top" },
-  { id: "classic", label: "Classic" }
+  { id: "classic", label: "Classic" },
+  ...illustratedLayouts
 ] as const;
 export type SubjectCardLayout = typeof subjectCardLayouts[number]["id"];
 export const featuredSubjectCardIds = subjectCardSubjects.filter(subject => subject.id !== "civics").map(subject => subject.id);
@@ -112,6 +126,20 @@ export const subjectCardAssetUrls: Record<string, string> = Object.fromEntries(
   }))
 );
 
+for (const layout of illustratedLayouts) {
+  subjectCardAssetUrls["buddy-"+layout.id] = layout.file;
+  if (layout.id==="lesson" || layout.id==="classic-lesson") {
+    subjectCardAssetUrls["frame-lesson"]="/stickers/subject-cards/lesson.svg";
+    lessonSubjects.forEach((id,i)=>{
+      subjectCardAssetUrls[layout.id+"-"+id]="/stickers/backgrounds/"+(layout.id==="lesson"?"illustrated-":"")+"subjects-0"+(i+1)+".webp";
+    });
+    continue;
+  }
+  for (const suffix of ["","-only"]) {
+    subjectCardAssetUrls["frame-"+layout.id+suffix] = "/stickers/subject-cards/"+layout.id+suffix+".svg";
+  }
+}
+
 const fieldLayouts = {
   name: { x: 50, y: 15, width: 92, height: 24, fontSize: 34 },
   grade: { x: 50, y: 36, width: 88, height: 16, fontSize: 22 },
@@ -133,38 +161,88 @@ const storyFields = {
   school: { x: 50, y: 92, width: 78, height: 7, fontSize: 18 }
 };
 
-export const subjectCardTemplates: StickerTemplate[] = subjectCardSubjects.flatMap(({ id, en, color }) => subjectCardLayouts.map(({ id: layout, label }) => {
+const illustratedFields = {
+  subject:{x:65.8,y:19.5,width:55,height:22,fontSize:32},
+  name:{x:65.8,y:44,width:61,height:18,fontSize:25},
+  grade:{x:65.8,y:64,width:60,height:17,fontSize:22},
+  school:{x:65.8,y:83,width:61,height:17,fontSize:21}
+};
+
+export const subjectCardTemplates: StickerTemplate[] = subjectCardSubjects.flatMap(({ id, en, color }) => subjectCardLayouts.map<StickerTemplate>(({ id: layout, label }) => {
   const assetId = `subject-card-${id}`;
   const templateId = layout === "classic" ? assetId : `${assetId}-${layout}`;
   const story = layout === "island" || layout === "sunset";
-  const layoutFields = story ? storyFields : layout === "subject-first" ? upperSubjectLayouts : fieldLayouts;
+  const buddy = illustratedLayouts.find(item=>item.id===layout);
+  const lesson = layout==="lesson" || layout==="classic-lesson";
+  const scene = lesson && lessonSubjects.includes(id);
+  const frame = lesson ? layout==="lesson"?"lab":"quest" : layout;
+  const layoutFields = buddy ? illustratedFields : story ? storyFields : layout === "subject-first" ? upperSubjectLayouts : fieldLayouts;
   const texts: TextElement[] = (Object.keys(layoutFields) as Array<keyof typeof fieldLayouts>).map(field => ({
     id: `${templateId}-${field}`, field, ...layoutFields[field], text: "", visible: true,
     fontFamily: "Nunito", sinhalaFontFamily: "Noto Sans Sinhala", bold: true,
     fontWeight: field === "name" || field === "subject" ? 700 : 600,
-    color: field === "subject" ? "#ffffff" : "#15243f", align: "center",
+    color: buddy && (field==="subject" || field==="grade") ? buddy.color : field === "subject" ? "#ffffff" : "#15243f", align: "center",
     wrap: field === "subject", rotation: 0, lineHeight: 1.15, letterSpacing: 0,
     ...(story && field === "subject" ? {
       color: layout === "island" ? "#0064dc" : "#ec305d", gradientEnd: layout === "island" ? "#bb19ae" : "#6425bb",
       outlineColor: "#ffffff", shadowColor: "#403076", fillTextBox: true, rainbowTitle: true
     } : {})
   }));
+  if (scene) {
+    const placement={
+      subject:{y:52,width:52,height:8,fontSize:20},
+      name:{y:69,width:80,height:10,fontSize:22},
+      grade:{y:79,width:80,height:8,fontSize:18},
+      school:{y:88,width:80,height:8,fontSize:18}
+    };
+    return {
+      id:templateId,name:en+" · "+label,kind:"sticker",labelMode:"full",layout:"centered",widthMm:64,heightMm:80,
+      background:"#ffffff",backgroundAssetId:"frame-lesson",borderColor:color,accent:color,borderStyle:"solid",
+      borderWidth:0,radius:0,decoration:"",favourite:false,createdAt:0,updatedAt:0,
+      texts:texts.map(text=>({...text,x:50,...placement[text.field as keyof typeof placement],wrap:false})),
+      images:[{id:templateId+"-scene",assetId:layout+"-"+id,x:50,y:32,width:72,rotation:0}]
+    };
+  }
   return {
     id: templateId, name: layout === "classic" ? en : `${en} · ${label}`, kind: "sticker", labelMode: "full", layout: "centered",
-    widthMm: story ? 64 : 90, heightMm: story ? 80 : 55, background: "#fffefa", backgroundAssetId: layout === "classic" ? `${assetId}-card` : templateId,
-    borderColor: color, accent: color, borderStyle: "solid", borderWidth: 0.9, radius: 12,
+    widthMm: story ? 64 : 90, heightMm: buddy ? 45 : story ? 80 : 55, background: "#fffefa", backgroundAssetId: buddy ? "frame-"+frame : layout === "classic" ? `${assetId}-card` : templateId,
+    borderColor: color, accent: color, borderStyle: "solid", borderWidth: buddy ? 0 : 0.9, radius: 12,
     decoration: "", favourite: false, createdAt: 0, updatedAt: 0, texts,
-    images: story
+    images: buddy ? [
+      {id:templateId+"-character",assetId:"buddy-"+layout,x:17,y:48,width:29,rotation:0},
+      {id:templateId+"-emblem",assetId:assetId+"-emblem",x:27,y:70,width:11,rotation:6}
+    ] : story
       ? [{ id: `${templateId}-image`, assetId: `${assetId}-emblem`, x: layout === "island" ? 76 : 24, y: 52, width: 36, rotation: layout === "island" ? 7 : -7 }]
       : [{ id: `${templateId}-image`, assetId: `${assetId}-emblem`, x: 15.5, y: layout === "subject-first" ? 61 : 76, width: layout === "classic" ? 25 : 27, rotation: 0 }]
   };
 }));
 
+export const illustratedOnlyTemplates = subjectCardTemplates.filter(template=>template.backgroundAssetId?.startsWith("frame-")).map<StickerTemplate>(template=>{
+  const scene=template.backgroundAssetId==="frame-lesson";
+  const side=["frame-bloom","frame-sunny","frame-lab","frame-quest"].includes(template.backgroundAssetId!);
+  const box=scene ? {x:50,y:82,width:66,height:13,fontSize:27}
+    : side ? {x:66,y:72,width:54,height:34,fontSize:40} : {x:50,y:77,width:78,height:30,fontSize:49};
+  return {
+  ...template,id:template.id+"-only",labelMode:"subject",name:template.name+" · Subject only",
+  heightMm:scene?64:45,backgroundAssetId:scene?undefined:template.backgroundAssetId+"-only",background:"transparent",radius:0,
+  images:template.images!.map((image,i)=>({...image,id:image.id+"-only",
+    ...(scene?{x:50,y:50,width:91}:side?{x:i?61:21,y:i?30:52,width:i?20:32}:{x:i?65:35,y:33,width:i?25:21})})),
+  texts:template.texts!.map(text=>({...text,id:text.id+"-only",visible:text.field==="subject",
+    ...(text.field==="subject"?{...box,color:"#162035"}:{})}))
+  };
+});
+subjectCardTemplates.push(...illustratedOnlyTemplates);
+
 const templatesById = new Map(subjectCardTemplates.map(template => [template.id, template]));
 
-export function subjectCardTemplate(subject: SubjectCardOption, layout: SubjectCardLayout) {
+export function subjectCardTemplate(subject: SubjectCardOption, layout: SubjectCardLayout, only=false) {
   const base = `subject-card-${subject.artworkId}`;
+  if (only) return templatesById.get(base+"-"+layout+"-only") ?? templatesById.get(base+"-petal-only")!;
   return templatesById.get(layout === "classic" ? base : `${base}-${layout}`)!;
+}
+
+export function writeInSubject(medium: CardMedium) {
+  return (medium==="Sinhala"?"විෂය":medium==="Tamil"?"பாடம்":"Subject")+" ................";
 }
 
 export function createSubjectCardCollection(
@@ -175,30 +253,34 @@ export function createSubjectCardCollection(
   layout: SubjectCardLayout = "classic",
   medium: CardMedium = "Sinhala",
   layouts: Readonly<Record<string, SubjectCardLayout>> = {},
-  englishIds?: ReadonlySet<string>
+  englishIds?: ReadonlySet<string>,
+  only=false,
+  writeIn=false
 ): StickerDesign {
   const ids = new Set(selected);
   const entries = catalog.filter(subject => ids.has(subject.id))
     .map(subject => ({
       subject: englishIds?.has(subject.id) ? subject.en
         : englishIds && medium === "Sinhala" ? subject.si.trim() || subject.en : subjectCardLabel(subject, medium),
-      english: englishIds?.has(subject.id), template: subjectCardTemplate(subject, layouts[subject.id] ?? layout)
+      english: englishIds?.has(subject.id), template: subjectCardTemplate(subject, layouts[subject.id] ?? layout, only)
     }));
   const first = entries[0];
   if (!first) throw new RangeError("Select at least one subject.");
   const base = { ...first.template, id: "subject-card-collection" };
-  const details = medium === "English" ? english : localDetails;
+  const details = only ? {name:"",grade:"",school:""} : medium === "English" ? english : localDetails;
   const design = createSubjectDesign(
-    details.name || english.name, details, entries.map(item => item.subject), base, medium,
-    medium === "Sinhala" || englishIds?.size ? english : undefined,
+    only ? first.subject : details.name || english.name, details, entries.map(item => item.subject), base, medium,
+    !only && (medium === "Sinhala" || englishIds?.size) ? english : undefined,
     englishIds ? entries.filter(entry => entry.english).map(entry => entry.subject) : undefined
   );
   return {
     ...design,
     independentSubjectText: true,
     texts: design.texts.map(text => text.field === "school"
-      ? { ...text, visible: Boolean(details.school.trim() || (design.englishCardSchool ?? "").trim()) } : text),
-    printSubjectStyles: entries.map(({ subject, template }) => ({ subject, templateId: template.id })),
+      ? { ...text, visible: !only && Boolean(details.school.trim() || (design.englishCardSchool ?? "").trim()) } : text),
+    printSubjectStyles: entries.map(({ subject, template, english }) => ({ subject, templateId: template.id,
+      ...(writeIn ? {textStyles:{subject:{text:writeInSubject(english?"English":medium)}}} : {})
+    })),
     printSubjectCopies: entries.map(({ subject }) => ({ subject, copies: 1 }))
   };
 }

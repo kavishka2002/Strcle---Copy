@@ -1,6 +1,6 @@
 {
   "name": "lanka-sticker-studio",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "private": true,
   "main": "electron/main.cjs",
   "scripts": {
@@ -13,6 +13,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "desktop": "npm run desktop:dev",
     "desktop:prepare": "node scripts/prepare-desktop.mjs",
     "desktop:build": "node scripts/build-desktop.mjs",
     "desktop:start": "electron .",

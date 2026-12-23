@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450">
+  <defs>
+    <linearGradient id="paper" x2="0.9" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#f2e3ff"/></linearGradient>
+    <path id="star" d="M0 -21 Q3 -3 19 0 Q3 3 0 21 Q-3 3 -19 0 Q-3 -3 0 -21" fill="#7541a7"/>
+  </defs>
+  <rect x="5" y="5" width="890" height="440" rx="44" fill="white" stroke="#7541a7" stroke-width="3"/>
+  <path d="M48 14H240Q361 226 242 436H48Q14 436 14 402V48Q14 14 48 14Z" fill="url(#paper)"/>
+  <rect x="322" y="32" width="541" height="110" rx="55" fill="#f2e3ff"/>
+  <use href="#star" x="55" y="56"/><use href="#star" x="253" y="71"/><use href="#star" x="58" y="391"/>
+  <path d="M338 247H842M338 331H842" stroke="#7541a7" stroke-opacity=".24" stroke-width="2" stroke-dasharray="5 10"/>
+</svg>

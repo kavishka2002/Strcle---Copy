@@ -78,7 +78,24 @@ export interface PrintSubjectCopy {
 
 export type SubjectPhotoLayout = Pick<DesignImage, "x" | "y" | "width" | "shape">;
 
+export interface WritingArea { width: number; height: number; left: number; top: number }
+
+export type CardRow = Omit<TextElement, "id" | "field" | "placeholder">;
+export interface CardAdjustment {
+  templateDefault?: boolean;
+  subject: string;
+  templateId: string;
+  rows: Record<string, Partial<CardRow>>;
+}
+
 export interface StickerDesign {
+  cardAdjustments?: CardAdjustment[];
+  previewedSubject?: string;
+  hideCaptions?: boolean;
+  phoneNumber?: string;
+  extraDetails?: { label: string; value: string }[];
+  omitSchoolWithoutSubject?: boolean;
+  writingAreas?: Record<string, WritingArea | undefined>;
   id: string;
   name: string;
   kind: DesignKind;
@@ -119,6 +136,7 @@ export interface StickerDesign {
   defaultCardSchool?: string;
   englishCardName?: string;
   englishCardGrade?: string;
+  englishGradeOverride?: string;
   englishCardSchool?: string;
   images: DesignImage[];
   favourite: boolean;

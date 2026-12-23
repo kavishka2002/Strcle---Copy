@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450">
+  <defs>
+    <linearGradient id="wash" x2="1" y2="1"><stop stop-color="#fff1fa"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff1fa"/></linearGradient>
+    <linearGradient id="ribbon" x2="0" y2="1"><stop stop-color="#fff1fa"/><stop offset="1" stop-color="#ffc3e1"/></linearGradient>
+    <path id="star" d="M0 -22Q3 -4 20 0Q3 4 0 22Q-3 4 -20 0Q-3 -4 0 -22" fill="#9b3473"/>
+  </defs>
+  <rect x="6" y="6" width="888" height="438" rx="43" fill="url(#wash)" stroke="#9b3473" stroke-opacity=".55" stroke-width="3"/>
+  <circle cx="164" cy="225" r="130" fill="#ffc3e1" opacity=".24"/>
+  <rect x="320" y="34" width="545" height="107" rx="54" fill="url(#ribbon)" opacity=".74"/>
+  <use href="#star" x="57" y="62"/><use href="#star" x="265" y="380"/><use href="#star" x="63" y="395"/>
+  <path d="M270 54l10 14-10 14-10-14Z" fill="none" stroke="#9b3473" stroke-width="3"/>
+</svg>

@@ -2,12 +2,43 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createStyledPrintSticker, getPrintSubjects } from "../lib/printing";
+import { illustratedLayouts, lessonSubjects, writeInSubject } from "./subject-card-templates";
 import { resolveSubjectEntries, createSubjectCardCollection, featuredSubjectCardIds, getPrimarySubjectCardIds, getSubjectCardCatalog, subjectCardAssetUrls, subjectCardSubjects, subjectCardTemplates } from "./subject-card-templates";
 
 const sinhala = { name: "අමායා පෙරේරා", school: "මධ්‍ය මහා විද්‍යාලය", grade: "11 ශ්‍රේණිය" };
 const english = { name: "Amaya Perera", school: "Central College", grade: "Grade 11" };
 
 describe("subject card designer", () => {
+  it.each(illustratedLayouts)("supports both print modes and write-in lines in $label",({id})=>{
+    const catalog=getSubjectCardCatalog();
+    const chosen=[...lessonSubjects,"geography","ict"];
+    for(const only of [true,false]){
+      const job=createSubjectCardCollection(chosen,sinhala,english,catalog,id,"Sinhala",{},new Set(["english"]),only,true);
+      expect(getPrintSubjects(job)).toHaveLength(chosen.length);
+      for(const assignment of job.printSubjectStyles!){
+        const template=subjectCardTemplates.find(item=>item.id===assignment.templateId)!;
+        const card=createStyledPrintSticker(job,assignment.subject,template);
+        const rows=Object.fromEntries(card.texts.filter(row=>row.visible).map(row=>[row.field,row.text]));
+        const en=assignment.subject==="English";
+        expect(rows).toEqual({...(only?{}:en?english:sinhala),subject:writeInSubject(en?"English":"Sinhala")});
+        for(const image of card.images) expect(subjectCardAssetUrls[image.assetId]).toBeTruthy();
+        if(card.backgroundAssetId) expect(subjectCardAssetUrls[card.backgroundAssetId]).toBeTruthy();
+      }
+    }
+  });
+  it.each(["petal","pixie","explorer","reader"] as const)("prints %s with or without student details",layout=>{
+    for(const only of [true,false]){
+      const design=createSubjectCardCollection(["mathematics","science"],sinhala,english,getSubjectCardCatalog(),layout,"Sinhala",{},undefined,only);
+      expect(design.labelMode).toBe(only?"subject":"full");
+      for(const {subject,templateId} of design.printSubjectStyles!){
+        const template=subjectCardTemplates.find(item=>item.id===templateId)!;
+        const card=createStyledPrintSticker(design,subject,template);
+        expect(card.backgroundAssetId).toBe("frame-"+layout+(only?"-only":""));
+        expect(card.images).toHaveLength(2);
+        expect(card.texts.filter(text=>text.visible).map(text=>text.text)).toEqual(only?[subject]:[sinhala.name,sinhala.school,sinhala.grade,subject]);
+      }
+    }
+  });
   it("shares new subject IDs across pickers and reuses localized and saved names", () => {
     const result = resolveSubjectEntries(["  My Book ", "my book", "පිටපත් ලිවීම", "Copy Writing", ""], []);
     expect(result.additions).toEqual([{ en: "My Book", si: "My Book" }]);

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatGradeAndClass, formatGradeForCard, formatGradeForLanguage } from "./grade";
+import { englishGradeLine, formatGradeAndClass, formatGradeForCard, formatGradeForLanguage } from "./grade";
+
+it("accepts a separate English grade and division and flags unconverted custom labels", () => {
+  expect(englishGradeLine("2", "A", "", "grade-class").value).toBe("Grade 02 - A");
+  expect(englishGradeLine("පෙර පාසල", "A", "", "grade-class").invalid).toBe(true);
+  expect(englishGradeLine("2", "රෝස", "", "grade-class").invalid).toBe(true);
+  expect(englishGradeLine("2", "රෝස", "Grade 2 - Rose", "grade-class").value).toBe("Grade 2 - Rose");
+  expect(englishGradeLine("පෙර පාසල", "", "Nursery", "compact").value).toBe("Nursery");
+  expect(englishGradeLine("", "", "", "compact").invalid).toBe(false);
+});
 
 describe("localized grade labels", () => {
   it("shows the Sinhala grade name when Sinhala is selected", () => {

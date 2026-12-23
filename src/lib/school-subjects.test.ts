@@ -1,10 +1,47 @@
 import { describe, expect, it } from "vitest";
+import { readFile } from "node:fs/promises";
+import { initializeSinglish } from "./sinhala";
 import { getSubjectCardCatalog } from "../data/subject-card-templates";
-import { schoolLabel } from "./school-label";
-import { schoolCards, switchSchoolMedium } from "./school-subjects";
+import { drawSchoolLabel, schoolFrame, schoolLabel } from "./school-label";
+import { reorderSchoolFields, schoolCards, switchSchoolMedium } from "./school-subjects";
 
 const catalog = getSubjectCardCatalog();
+await initializeSinglish(await readFile("node_modules/singlish-sinhala/singlish_core_bg.wasm"));
 describe("school logo labels", () => {
+  it("keeps bilingual details, subject choices and moved rows together", () => {
+    const si = {...schoolLabel("si"), mixed:true,school:"අරුණ",values:["අමා","2 A",""],positions:{0:{x:400,y:260}}};
+    expect(schoolCards(si,catalog,2,false)[1].school).toBe("අරුණ");
+    const en = {...si,...switchSchoolMedium(si,"en"),school:"Aruna",values:["Ama","2 A",""]};
+    expect(schoolCards(en,catalog,3).map(c=>c.school)).toEqual(["අරුණ","Aruna","අරුණ"]);
+    const moved = {...en,...reorderSchoolFields(en,[2,0,1])};
+    expect(moved.positions["1"]).toEqual({x:400,y:260});
+    const cards=schoolCards({...moved,batch:[{id:"mathematics",copies:1},{id:"english",copies:1},
+      {id:"science",medium:"en",copies:1},{id:"none",copies:1}]},catalog,4);
+    expect(cards.map(c=>c.medium)).toEqual(["si","en","en","si"]);
+    expect(cards.map(c=>c.values[c.captions.length-2])).toEqual(["අමා","Ama","Ama","අමා"]);
+    expect(cards[3].rowKeys).toEqual([1,2]);
+  });
+  it("renders independent borders and keeps extra fields inside the label", () => {
+    const frames:number[] = [], lines:number[] = [];
+    const ctx = new Proxy({
+      roundRect:(x:number)=>frames.push(x),
+      fillText:(_text:string,_x:number,y:number)=>lines.push(y),
+      measureText:()=>({width:50})
+    }, {get:(target,key)=>Reflect.get(target,key) ?? (()=>{})});
+    const canvas = {getContext:()=>ctx} as unknown as HTMLCanvasElement;
+    const design = {...schoolLabel("en"),showLogo:false,corners:false,divider:false,
+      captions:Array.from({length:9},(_,i)=>String(i)),values:Array(9).fill("")};
+    expect(schoolFrame(design)).toMatchObject({inner:true,outer:true});
+    const targets=drawSchoolLabel(canvas,{...design,inner:false,positions:{school:{x:380,y:60},0:{x:480,y:230}}});
+    expect(targets.find(part=>part.key==="school")).toMatchObject({x:380,y:60});
+    expect(targets.find(part=>part.key==="0")).toMatchObject({x:480,y:230});
+    expect(frames.splice(0)).toEqual([9]);
+    drawSchoolLabel(canvas,{...design,outer:false,innerGap:22});
+    expect(frames.splice(0)).toEqual([31]);
+    drawSchoolLabel(canvas,{...design,outer:false,inner:false});
+    expect(frames).toEqual([]);
+    expect(Math.max(...lines)).toBeLessThan(550);
+  });
   it("mixes subject, blank and write-in copies in order without changing the template", () => {
     const design = {...schoolLabel("en"), values:["Nethmi","2-B","Old"], subjectColors:true,
       batch:[{id:"mathematics",copies:2},{id:"science",copies:1},{id:"none",copies:1},

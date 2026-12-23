@@ -19,7 +19,7 @@ import {
 
 const templateCategories = ["All Templates", "Students & Graduates", "IT & Technology", "Healthcare", "Corporate", "Academic & Research", "Creative", "ATS-Friendly"] as const;
 type TemplateCategory = typeof templateCategories[number];
-const templates: Array<{ id: string; name: string; detail: string; category: Exclude<TemplateCategory, "All Templates">; career: string; layout: string; photo: boolean; ats: boolean }> = [
+const templates: Array<{ base?: string; accent?: string; variant?: string; id: string; name: string; detail: string; category: Exclude<TemplateCategory, "All Templates">; career: string; layout: string; photo: boolean; ats: boolean }> = [
   { id: "modern-navy", name: "Modern Navy Professional", detail: "Premium navy sidebar, timeline details and a clear career profile.", category: "IT & Technology", career: "IT & professional roles", layout: "Navy two-column", photo: true, ats: false },
   { id: "minimal-professional", name: "Minimal Professional", detail: "Clean single-column structure with restrained navy accents.", category: "ATS-Friendly", career: "Online applications", layout: "Single column", photo: false, ats: true },
   { id: "modern-developer", name: "Modern Developer", detail: "Technical profile, compact skill tags and project links.", category: "IT & Technology", career: "Software & engineering", layout: "Developer sidebar", photo: true, ats: true },
@@ -81,6 +81,53 @@ const templateSectionPriority: Partial<Record<string, CvSectionId[]>> = {
   executive: ["experience", "awards", "summary", "education", "skills"],
   researcher: ["summary", "education", "publications", "projects", "training", "awards", "experience"]
 };
+const careerStyles = [
+  ["Banking", "executive", "#25456b", "experience"],
+  ["Operations", "elegant-corporate", "#14635a", "awards"],
+  ["Marketing", "portfolio", "#a53752", "projects"],
+  ["Human Resources", "two-column", "#613c81", "summary"],
+  ["Hospitality", "elegant-sidebar", "#96562b", "skills"],
+  ["Logistics", "modern-sidebar", "#265788", "experience"],
+  ["Teaching", "academic", "#03685d", "education"],
+  ["Research Fellow", "researcher", "#873248", "publications"],
+  ["Laboratory", "data-analyst", "#275670", "training"],
+  ["Nursing", "healthcare", "#087276", "certifications"],
+  ["Pharmacy", "minimal-professional", "#356749", "education"],
+  ["Cybersecurity", "modern-developer", "#3c4592", "certifications"],
+  ["Cloud Engineer", "developer", "#08658b", "projects"],
+  ["Product Design", "creative", "#9a3f53", "projects"],
+  ["Architecture", "premium-minimalist", "#735739", "experience"],
+  ["Photography", "portfolio", "#7c3d79", "awards"],
+  ["Engineering Graduate", "graduate", "#27628b", "education"],
+  ["School Leaver", "internship", "#396944", "skills"],
+  ["Trainee", "modern", "#6553a0", "training"],
+  ["Accounting", "monochrome", "#2b485f", "certifications"],
+  ["Administration", "classic", "#604c45", "experience"],
+  ["Retail", "minimal", "#18584a", "skills"],
+  ["Sales", "modern-navy", "#8e3242", "awards"],
+  ["Consulting", "elegant-sidebar", "#305069", "experience"],
+  ["Project Manager", "executive", "#30564f", "projects"],
+  ["Legal", "elegant-corporate", "#68442c", "education"]
+] as const;
+
+for (const [index, [career, base, accent, first]] of careerStyles.entries()) {
+  const source = templates.find(item => item.id === base)!;
+  const id = "career-" + career.toLowerCase().replaceAll(" ", "-");
+  const variant = ["rail", "band", "folio", "rule", "panel"][index % 5];
+  const category = index < 6 ? "Corporate" : index < 8 ? "Academic & Research" : index < 11 ? "Healthcare"
+    : index < 13 ? "IT & Technology" : index < 16 ? "Creative" : index < 19 ? "Students & Graduates" : "Corporate";
+  templates.push({...source, id, base, accent, variant, name: career, category, career,
+    detail: source.layout + " · " + first[0].toUpperCase() + first.slice(1) + " first"});
+  if (gridTemplateIds.has(base)) gridTemplateIds.add(id);
+  templateSectionPriority[id] = [first, ...(templateSectionPriority[base] ?? []).filter(section => section !== first)];
+}
+
+
+const onlineCvId="online-learning";
+templates.push({id:onlineCvId,base:"minimal-professional",variant:"rail",accent:"#164871",
+  name:"Online Learning",detail:"Course certificates, providers and project work",career:"Online courses & continuing education",
+  category:"Students & Graduates",layout:"Single column",photo:false,ats:true});
+templateSectionPriority[onlineCvId]=["certifications","training","projects","education","skills"];
 
 const defaultOrder = Object.keys(cvSectionLabels) as CvSectionId[];
 const palettes = ["#397b68", "#24466e", "#6b5b95", "#bb6a54", "#326f8e", "#242b36"];
@@ -405,7 +452,7 @@ function CvDocument({ draft, photoUrl, signatureUrl, selectedTextId, onSelectTex
       : { whiteSpace: nameStyle?.wrap === false ? "nowrap" as const : "normal" as const })
   };
 
-  return <article className={`cv-page cv-template-${draft.templateId}`} style={{ "--cv-accent": draft.accentColor, "--cv-font": `"${draft.fontFamily}", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif`, "--cv-font-size": `${draft.fontSize}pt` } as React.CSSProperties}>
+  return <article className={`cv-page cv-template-${template.base ?? draft.templateId} ${template.variant ? "cv-career-"+template.variant : ""}`} style={{ "--cv-accent": draft.accentColor, "--cv-font": `"${draft.fontFamily}", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif`, "--cv-font-size": `${draft.fontSize}pt` } as React.CSSProperties}>
     {gridTemplateIds.has(draft.templateId) ? <div className="cv-document-grid">
       <aside className="cv-document-sidebar">
         {draft.headerLayout.photoSide === "left" && photo}
@@ -550,6 +597,13 @@ export function CvBuilder() {
   const fontKey = fontFamilies.join("|");
   const [loadedFontKey, setLoadedFontKey] = useState("");
   const fontReady = loadedFontKey === fontKey;
+  function chooseCvTemplate(template:typeof templates[number]) {
+    setDraft(previous=>({
+      ...previous,templateId:template.id,accentColor:template.accent??previous.accentColor,
+      enabledSections:template.id===onlineCvId && !previous.enabledSections.includes("certifications")
+        ? [...previous.enabledSections,"certifications"] : previous.enabledSections
+    }));
+  }
   const filteredTemplates = useMemo(() => {
     const query = templateSearch.trim().replace(/\s+/g, " ").toLocaleLowerCase();
     return templates.filter(template =>
@@ -1048,7 +1102,7 @@ export function CvBuilder() {
   });
 
   const entries: Array<{ id: "certifications" | "training" | "publications" | "volunteer" | "awards" | "references"; title: string }> = [
-    { id: "certifications", title: "Certifications" }, { id: "training", title: "Professional Training" },
+    { id: "certifications", title: "Certifications & online courses" }, { id: "training", title: "Professional Training" },
     { id: "publications", title: "Research & Publications" }, { id: "volunteer", title: "Volunteer Experience" },
     { id: "awards", title: "Awards & Achievements" }, { id: "references", title: "References" }
   ];
@@ -1101,11 +1155,11 @@ export function CvBuilder() {
       <button type="button" className={mobileTab === "preview" ? "selected" : ""} onClick={() => setMobileTab("preview")}>Preview</button>
     </div>
     <section className={`cv-template-panel ${mobileTab === "preview" ? "mobile-hide" : ""}`}>
-      <div className="cv-section-heading"><div><h2>Choose a template</h2><p>Compare 24 distinct layouts. Your information and compatible text styling stay with you when switching.</p></div><span>{templates.find(template => template.id === draft.templateId)?.name} · {templates.length}</span></div>
+      <div className="cv-section-heading"><div><h2>Choose a template</h2><p>Compare 51 templates. Your information and compatible text styling stay with you when switching.</p></div><span>{templates.find(template => template.id === draft.templateId)?.name} · {templates.length}</span></div>
       <label className="cv-template-search"><Search size={16}/><input value={templateSearch} onChange={event => setTemplateSearch(event.target.value)} placeholder="Search templates or career types" aria-label="Search templates or career types"/>{templateSearch && <button type="button" aria-label="Clear template search" onClick={() => setTemplateSearch("")}><X size={14}/></button>}</label>
       <div className="cv-template-filters" role="group" aria-label="Template categories">{templateCategories.map(category => <button type="button" key={category} className={templateCategory === category ? "selected" : ""} onClick={() => setTemplateCategory(category)}>{category}</button>)}</div>
       {filteredTemplates.length ? <div className="cv-template-grid">{filteredTemplates.map(template => <article key={template.id} className={`cv-template-card ${draft.templateId === template.id ? "selected" : ""}`}>
-        <div className={`cv-template-thumb cv-thumb-${template.id}`} aria-hidden="true">
+        <div className={`cv-template-thumb cv-thumb-${template.base ?? template.id} ${template.variant ? "cv-career-"+template.variant : ""}`} style={template.accent ? {"--thumb-accent":template.accent,"--cv-accent":template.accent} as React.CSSProperties : undefined} aria-hidden="true">
           <span className="cv-thumb-header"><b/><i/></span>
           <span className="cv-thumb-columns"><span><i/><i/><i/></span>{gridTemplateIds.has(template.id) && <span><i/><i/><i/></span>}</span>
         </div>
@@ -1113,7 +1167,7 @@ export function CvBuilder() {
         <small className="cv-template-description">{template.detail}</small>
         <div className="cv-template-meta"><span>{template.career}</span><span>{template.layout}</span></div>
         <div className="cv-template-badges"><span>{template.photo ? "Photo supported" : "No photo needed"}</span>{template.ats && <span>ATS-friendly</span>}</div>
-        <div className="cv-template-actions"><button type="button" className="secondary-button" onClick={() => { setDraft(previous => ({ ...previous, templateId: template.id })); setMobileTab("preview"); }}><Eye size={13}/> Preview</button><button type="button" className="primary-button" aria-pressed={draft.templateId === template.id} onClick={() => setDraft(previous => ({ ...previous, templateId: template.id }))}>{draft.templateId === template.id ? "Selected" : "Select Template"}</button></div>
+        <div className="cv-template-actions"><button type="button" className="secondary-button" onClick={() => { chooseCvTemplate(template); setMobileTab("preview"); }}><Eye size={13}/> Preview</button><button type="button" className="primary-button" aria-pressed={draft.templateId === template.id} onClick={() => chooseCvTemplate(template)}>{draft.templateId === template.id ? "Selected" : "Select Template"}</button></div>
       </article>)}</div> : <p className="cv-template-empty">No templates match this category and search.</p>}
     </section>
     <div className={`cv-workspace ${mobileTab === "preview" ? "show-preview" : ""}`}>
@@ -1198,7 +1252,7 @@ export function CvBuilder() {
         <SectionPanel title="Additional Sections" description="Enable optional sections only when you have information to include." icon={<Plus size={17}/>}>
           <div className="cv-section-toggles">{entries.map(({ id, title }) => <label key={id}><input type="checkbox" checked={draft.enabledSections.includes(id)} onChange={() => toggleSection(id)}/>{title}</label>)}</div>
           {entries.map(({ id, title }) => draft.enabledSections.includes(id) && <div className="cv-optional-records" key={id}><h3>{title}</h3>
-            {draft[id].map((item, index) => <div className="cv-record-card" key={item.id}><div className="cv-record-head"><b>{title} {index + 1}</b><button type="button" className="cv-icon-button" aria-label={`Remove ${title} ${index + 1}`} onClick={() => removeRecord(id, item.id)}><Trash2 size={15}/></button></div><div className="cv-form-grid"><Field label="Name / title" value={item.title} onChange={value => updateRecord<CvEntry, "title">(id, item.id, "title", value)} placeholder="Title"/><Field label="Organization" value={item.organization} onChange={value => updateRecord<CvEntry, "organization">(id, item.id, "organization", value)} placeholder="Organization or institution"/><Field label="Date" value={item.date} onChange={value => updateRecord<CvEntry, "date">(id, item.id, "date", value)} placeholder="Year or period"/><Field label="Details (optional)" value={item.description} onChange={value => updateRecord<CvEntry, "description">(id, item.id, "description", value)} multiline placeholder="Short details"/></div></div>)}
+            {draft[id].map((item, index) => <div className="cv-record-card" key={item.id}><div className="cv-record-head"><b>{title} {index + 1}</b><button type="button" className="cv-icon-button" aria-label={`Remove ${title} ${index + 1}`} onClick={() => removeRecord(id, item.id)}><Trash2 size={15}/></button></div><div className="cv-form-grid"><Field label={id==="certifications"?"Course or certificate":"Name / title"} value={item.title} onChange={value => updateRecord<CvEntry, "title">(id, item.id, "title", value)} placeholder="Title"/><Field label={id==="certifications"?"Course provider":"Organization"} value={item.organization} onChange={value => updateRecord<CvEntry, "organization">(id, item.id, "organization", value)} placeholder="Organization or institution"/><Field label="Date" value={item.date} onChange={value => updateRecord<CvEntry, "date">(id, item.id, "date", value)} placeholder="Year or period"/><Field label={id==="certifications"?"Certificate ID, link or details":"Details (optional)"} value={item.description} onChange={value => updateRecord<CvEntry, "description">(id, item.id, "description", value)} multiline placeholder="Short details"/></div></div>)}
             <button type="button" className="cv-add-button" onClick={() => setDraft(previous => ({ ...previous, [id]: [...previous[id], { id: uid(), title: "", organization: "", date: "", description: "" }] }))}><Plus size={15}/> Add {title}</button>
           </div>)}
         </SectionPanel>

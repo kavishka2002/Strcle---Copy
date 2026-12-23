@@ -1,3 +1,5 @@
+import { scholarSubjects } from "./scholar-subjects";
+import { princessTemplates } from "./princess-templates";
 import type { AssetCategory, DesignImage, ImageAsset, StickerTemplate, TextElement } from "@/types";
 import { schoolSubjectGroups } from "./school-subjects";
 import { addMissingStarterSubjects, type SubjectOption } from "../lib/subject-presets";
@@ -165,6 +167,21 @@ function notebookCoverTemplate(
 }
 
 const notebookCoverTemplates: StickerTemplate[] = [
+  ...starterArtwork.map((art,i) => {
+    const cover = notebookCoverTemplate(art, {
+      id:"cover-club-"+art.id, name:art.templateName+" · A4", background:art.background,
+      border:art.border, accent:art.accent,
+      decoration:["collection-storybook","collection-premium-pastel","collection-galaxy",
+        "collection-nature","collection-ocean","collection-floral"][i%6]
+    });
+    cover.images = cover.images?.map(image=>({...image,y:32,width:41}));
+    const rows:Record<string,number> = {subject:58,name:67,grade:75,school:82,
+      "Book title":10,Teacher:88,Year:92,"Index number":96};
+    cover.texts = cover.texts?.map(t=>({...t,y:rows[t.customLabel??t.field]??t.y,
+      height:t.field==="custom"?3.5:7,fontSize:t.field==="subject"?40:t.field==="name"?34:t.field==="custom"?17:25,
+      bold:t.field==="subject"||t.bold}));
+    return cover;
+  }),
   notebookCoverTemplate(starterArtwork[1], { id: "cover-rose-garden", name: "Floral Study Garden", background: "#fff8fb", border: "#e84d91", accent: "#8f315f", decoration: "collection-floral" }),
   notebookCoverTemplate(starterArtwork[0], { id: "cover-forest-science", name: "Forest Explorer", background: "#f5f8ee", border: "#66844a", accent: "#405d38", decoration: "collection-nature" }),
   notebookCoverTemplate(starterArtwork[4], { id: "cover-ocean-learning", name: "Ocean Learning", background: "#eff9fb", border: "#418fa8", accent: "#276479", decoration: "collection-ocean" }),
@@ -172,6 +189,31 @@ const notebookCoverTemplates: StickerTemplate[] = [
   notebookCoverTemplate(starterArtwork[3], { id: "cover-pastel-dreams", name: "Pastel Imagination", background: "#f8f5ff", border: "#9b82c5", accent: "#514879", decoration: "collection-premium-pastel" }),
   notebookCoverTemplate(starterArtwork[6], { id: "cover-starry-knowledge", name: "Starry Knowledge", background: "#eff5fc", border: "#5c79a5", accent: "#344c75", decoration: "collection-galaxy" })
 ];
+
+export const scholarAssets: Record<string,string> = {};
+export const scholarTemplates = [
+  "Royal Blue", "Rose Crown", "Writing Cloud", "Reading Cloud",
+  ...scholarSubjects.map(([name])=>name)
+].map((name,i): StickerTemplate => {
+  const id = "scholars-"+i;
+  scholarAssets[id] = "/stickers/"+id+".png";
+  const accent = ["#082c92","#981853","#176231","#064c90"][i] ?? "#1d1124";
+  function line(field: TextElement["field"], x:number, y:number, width:number, height:number, fontSize:number):TextElement {
+    return {id:id+"-"+field,field,visible:true,text:"",x,y,width,height,fontSize,color:accent,
+      fontFamily:"Nunito",sinhalaFontFamily:"Noto Sans Sinhala",bold:true,align:"center",
+      wrap:height>25,rotation:0,lineHeight:1.15,letterSpacing:0};
+  }
+  const hidden = (field:TextElement["field"])=>({...line(field,50,50,80,15,16),visible:false});
+  return {id,name,kind:"sticker",labelMode:i<2?"name":i<4?"full":"subject",
+    widthMm:90,heightMm:i<4?54.6:i<7?58.5:i<10?59.5:62.5,
+    background:"#ffffff",backgroundAssetId:id,accent,borderWidth:0,borderColor:accent,
+    borderStyle:"solid",radius:0,decoration:"",layout:"centered",images:[],
+    favourite:false,createdAt:0,updatedAt:0,
+    texts:i<2?[line("name",68,46,50,34,31),hidden("subject"),hidden("grade"),hidden("school")]:
+      i<4?[line("subject",68,34,42,26,24),line("name",68,55,42,14,19),
+        line("grade",68,68,42,11,15),line("school",68,79,39,10,14)]:
+      [line("subject",49.5,84.6,83,20,30),hidden("name"),hidden("grade"),hidden("school")]};
+});
 
 export const starterTemplates: StickerTemplate[] = [
   ...starterArtwork.map(artworkTemplate),
@@ -181,6 +223,8 @@ export const starterTemplates: StickerTemplate[] = [
     borderColor: "#000000", borderWidth: 1, borderStyle: "solid",
     radius: 0, decoration: "", layout: "centered", favourite: false, createdAt: now, updatedAt: now
   },
+  ...scholarTemplates,
+  ...princessTemplates,
   ...notebookCoverTemplates
 ];
 

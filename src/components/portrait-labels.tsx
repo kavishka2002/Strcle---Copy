@@ -3,28 +3,46 @@
 import { useCallback, useMemo, useEffect, useRef, useState } from "react";
 import { ImagePlus, Printer, RotateCcw } from "lucide-react";
 import { cutout, readPortrait } from "@/lib/portrait-cutout";
-import { mascot, paintLabel, paintSheet, themes } from "@/lib/portrait-art";
+import { labelsPerPage, portraitPage, paintLabel, paintSheet, themes } from "@/lib/portrait-art";
 import { printCurrentPage } from "@/lib/print-page";
+import { SinhalaInsert } from "./sinhala-keys";
 import { LabelInput } from "./label-input";
 import { portraitText, type PortraitTyping } from "@/lib/sinhala";
-import { portraitGrade, portraitSubject } from "@/lib/portrait-subject";
+import { isEnglishCardSubject } from "@/lib/subject-labels";
+import { classNames, portraitGradeLines, portraitSubject, type PortraitGradeFormat } from "@/lib/portrait-subject";
 import type { SubjectOption } from "@/lib/subject-presets";
 import { getSubjectCardCatalog, subjectCardSubjects, subjectCardLabel } from "@/data/subject-card-templates";
 
 const artworkUrls = [
-  ...themes.map((_, i) => mascot(i)),
   ...subjectCardSubjects.map(item => "/stickers/subject-cards/" + item.id + "-emblem.webp")
 ];
 const mediums = { si: "Sinhala", en: "English", ta: "Tamil" } as const;
 const fonts = ["Nunito", "Noto Sans Sinhala", "Abhaya Libre", "Gemunu Libre", "Yaldevi", "Noto Sans Tamil", "Arial"];
-const newGroup = { auto: true, placement: "auto", subject: "blank", custom: "", copies: 1, theme: 0, color: "",
-  plain: false, background: "#ffffff", ink: "#152047", font: "Nunito", size: 32, bold: true, title: "", border: true };
+const newGroup = {
+  medium: "auto" as "auto" | keyof typeof mediums,
+  edits: {} as Record<number,string>, captions: {} as Record<number,string>,
+  showCaptions: true, auto: true, placement: "auto", subject: "blank", custom: "", copies: 1, theme: 0, color: "",
+  plain: false, background: "#ffffff", ink: "#152047", font: "Nunito", size: 32, sizes: [32,32,32,32], captionSize: 35, headingSize: 65, emblem: true, bold: true, title: "", border: true };
 const initial = { zoom: 1, x: 0, y: 0 };
 const fields = {
   si: ["නම", "විෂය", "පාසල", "ශ්‍රේණිය"],
   en: ["Name", "Subject", "School", "Grade"],
   ta: ["பெயர்", "பாடம்", "பாடசாலை", "தரம்"]
 };
+
+function FontSize({value, max, onChange}: {value:number; max:number; onChange:(size:number)=>void}) {
+  return <span className="flex items-center gap-2">
+    <input type="range" className="min-w-0 flex-1" min={6} max={max} step={0.5} value={value}
+      onChange={e=>onChange(e.target.valueAsNumber)}/>
+    <input type="number" key={value} className="text-input max-w-24" min={6} max={max} step="any" defaultValue={value}
+      onKeyDown={e=>{if(e.key==="Enter") e.currentTarget.blur();}}
+      onBlur={e=> {
+        const next = e.target.value ? Math.min(max,Math.max(6,e.target.valueAsNumber)) : value;
+        e.target.value=String(next);
+        if (next !== value) onChange(next);
+      }}/>
+  </span>;
+}
 
 export function PortraitLabels({ language: appLanguage, singlishReady, options, onAddSubject }: { options: SubjectOption[]; onAddSubject: (text: string) => string; language: keyof typeof fields; singlishReady: boolean }) {
   const [override, setOverride] = useState<keyof typeof fields>();
@@ -44,15 +62,21 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
   const current = groups[active];
   const { theme } = current;
   const total = starter ? 0 : groups.reduce((sum, group) => sum + group.copies, 0);
+  const pageCount = Math.max(1, Math.ceil(total / labelsPerPage));
+  const [requestedPage, setPage] = useState(0);
+  const page = Math.min(requestedPage, pageCount - 1);
   const catalog = useMemo(() => getSubjectCardCatalog(options), [options]);
-  const subjects = useMemo(() => new Map(catalog.map(item => [item.id, subjectCardLabel(item, mediums[language])])), [language, catalog]);
+  const subjects = useMemo(() => new Map(catalog.map(item => [item.id, subjectCardLabel(item, mediums[language])] as const).sort((a,b) => a[1].localeCompare(b[1], language))), [language, catalog]);
+  const matches = catalog.filter(item =>
+    [item.en, item.si, subjects.get(item.id)!].some(label => queries.some(term => label.toLowerCase().includes(term)))
+  ).sort((a,b) => subjects.get(a.id)!.localeCompare(subjects.get(b.id)!, language));
   const update = (patch: Partial<typeof newGroup>) => {
     if (patch.subject !== undefined || patch.copies !== undefined) setStarter(false);
     setGroups(previous => previous.map((group, i) => i === active ? { ...group, ...patch } : group));
   };
   const add = (subject: string, text = "") => {
-    if (total >= 10) return;
-    const next = { ...current, subject, custom: text, copies: 1, title: "" };
+
+    const next = { ...current, medium: "auto" as const, edits: {}, captions: {}, subject, custom: text, copies: 1, title: "" };
     setGroups(starter ? [next] : [...groups, next]);
     setActive(starter ? 0 : groups.length);
     setStarter(false);
@@ -60,7 +84,7 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
   };
   const discard = (index: number) => {
     if (groups.length === 1) {
-      setGroups([{ ...current, subject: "blank", custom: "", copies: 1 }]);
+      setGroups([{ ...current, medium:"auto", edits:{}, captions:{}, subject: "blank", custom: "", copies: 1 }]);
       setStarter(true);
     } else {
       setGroups(groups.filter((_, i) => i !== index));
@@ -70,8 +94,14 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
   const drag = useRef<{ id: number; left: number; top: number; x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [grade, setGrade] = useState("2");
-  const [division, setDivision] = useState("");
-  const [customGrade, setCustomGrade] = useState("");
+  const [division, setDivision] = useState("A");
+  const [customGrade, setCustomGrade] = useState({si:"",en:"",ta:""});
+  const [gradeFormat, setGradeFormat] = useState<PortraitGradeFormat>("full");
+  const [manualGrade, setManualGrade] = useState({si:"",en:"",ta:""});
+  const gradeLines = useMemo(() => portraitGradeLines(grade,division,gradeFormat,customGrade,manualGrade),
+    [grade,division,gradeFormat,customGrade,manualGrade]);
+  const manual = gradeFormat === "manual";
+  const languages: (keyof typeof mediums)[] = language === "ta" || current.medium === "ta" ? ["ta","si","en"] : ["si","en"];
   const [values, setValues] = useState(["", "", ""]);
   const [position, setPosition] = useState(initial);
   const [mirror, setMirror] = useState(false);
@@ -89,7 +119,8 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
   const gallery = useRef<HTMLDivElement>(null);
   const photo = remove && portrait ? portrait : original;
   const needsPhoto = !photo && groups.some(group => !group.plain);
-  const heading = portraitGrade(grade, division, customGrade, t("Grade " + grade, grade + " වසර", "தரம் " + grade));
+  const [english, setEnglish] = useState(["","","",""]);
+  const byId = useMemo(() => new Map(catalog.map(item => [item.id,item])), [catalog]);
   useEffect(() => {
     let live = true;
     const images = artworkUrls.map(url => {
@@ -103,19 +134,29 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
     return () => { live = false; };
   }, []);
   const settingsFor = useCallback((group: typeof newGroup) => {
-    const name = group.subject === "custom" ? typed(group.custom) : subjects.get(group.subject) ?? "";
+    const item = byId.get(group.subject);
+    const lang = group.medium === "auto"
+      ? isEnglishCardSubject(item?.en ?? group.edits[1] ?? group.custom) ? "en" : language
+      : group.medium;
+    const labelMode: PortraitTyping = lang === "en" ? "english" : lang === language ? mode : "direct";
+    const localize = (text:string) => portraitText(text, labelMode);
+    const fallback = (i:number, text:string) => lang === "en" && english[i].trim() ? english[i] : localize(text);
+    const name = group.edits[1] ?? (item ? subjectCardLabel(item, mediums[lang]) : group.subject === "custom" ? localize(group.custom) : "");
+    const heading = group.edits[3] ?? gradeLines[lang];
     const match = portraitSubject(group.subject, name, group.auto && !group.plain,
-      group.placement !== "top", typed(group.title), heading, group.placement === "bottom");
+      group.placement !== "top", localize(group.title), heading, group.placement === "bottom");
     return {
-      ...group, title: match.heading, grade: heading, labels: fields[language],
+      ...group, labelMode, title: match.heading, grade: heading, lang, labels: fields[lang].map((label,i)=>group.captions[i] ?? label),
+      fullGradeRow: group.captions[3] === undefined && group.edits[3] === undefined && gradeFormat !== "compact",
       theme: match.theme ?? group.theme, color: group.color || match.color || "",
-      artwork: match.index < 0 ? group.theme : themes.length + match.index,
-      values: [typed(values[0]), name, typed(values[2])],
+      artwork: group.emblem ? match.index : -1,
+      values: [group.edits[0] ?? fallback(0,values[0]), name, group.edits[2] ?? fallback(2,values[2])],
       omitSubject: match.omitSubject, gradeOnTop: match.gradeOnTop, photo, mirror, ...position
     };
-  }, [heading, language, values, subjects, photo, mirror, position, typed]);
-  const renderSheet = useCallback((paper: HTMLCanvasElement) => {
-    paintSheet(paper, starter ? [] : groups.map(group => {
+  }, [gradeLines, gradeFormat, english, language, values, byId, photo, mirror, position, mode]);
+  const selected = settingsFor(current);
+  const renderSheet = useCallback((paper: HTMLCanvasElement, index: number) => {
+    paintSheet(paper, starter ? [] : portraitPage(groups,index).map(group => {
       const label = document.createElement("canvas");
       const settings = settingsFor(group);
       paintLabel(label, settings, art[settings.artwork], 1128);
@@ -127,11 +168,11 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
     const settings = settingsFor(current);
     paintLabel(preview.current, settings, art[settings.artwork]);
     if (dragging) return;
-    if (sheetView) renderSheet(sheet.current);
+    if (sheetView) renderSheet(sheet.current, page);
     gallery.current?.querySelectorAll("canvas").forEach((canvas, index) => {
-      paintLabel(canvas, { ...settings, plain: false, theme: index, color: "" }, art[index], 400);
+      paintLabel(canvas, { ...settings, plain: false, theme: index, color: "" }, undefined, 400);
     });
-  }, [art, current, dragging, renderSheet, settingsFor, sheetView, theme]);
+  }, [art, current, dragging, renderSheet, page, settingsFor, sheetView, theme]);
 
   async function upload(file: File) {
     setBusy(true); setError(""); setSheetView(false);
@@ -146,26 +187,41 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
   async function print() {
     if (!sheet.current || starter || needsPhoto || busy || printing || dragging) return;
     setPrinting(true);
-    const paper = document.createElement("div");
-    paper.className = "coloring-sheet-print-root";
+    const pages: HTMLDivElement[] = [];
     try {
-      renderSheet(sheet.current);
-      const image = new Image();
-      image.src = sheet.current.toDataURL();
-      await image.decode();
-      paper.append(image); document.body.append(paper);
+      const canvas = document.createElement("canvas");
+      for (let index = 0; index < pageCount; index++) {
+        renderSheet(canvas, index);
+        const paper = document.createElement("div");
+        paper.className = "coloring-sheet-print-root";
+        if (index) paper.style.breakBefore = "page";
+        const image = new Image();
+        image.src = canvas.toDataURL();
+        await image.decode();
+        paper.append(image);
+        pages.push(paper);
+      }
+      document.body.append(...pages);
       document.documentElement.classList.add("coloring-sheet-print-mode");
       await printCurrentPage({ paperSize: "A4", orientation: "portrait" });
     } catch { setError(t("Printing failed.", "මුද්‍රණය අසාර්ථකයි.", "அச்சிட முடியவில்லை.")); }
     finally {
       document.documentElement.classList.remove("coloring-sheet-print-mode");
-      paper.remove(); setPrinting(false);
+      pages.forEach(paper => paper.remove()); setPrinting(false);
     }
   }
   return <div translate="no" className="mx-auto max-w-6xl space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
     <h1 className="page-title">{t("Photo labels", "ඡායාරූප ස්ටිකර්", "புகைப்பட ஸ்டிக்கர்கள்")}</h1>
+      <div className="flex flex-wrap gap-2">
+        {(["si","en","ta"] as const).map((lang,i) => <button key={lang} type="button" aria-pressed={language === lang}
+          className={`subject-pill ${language === lang ? "chosen" : ""}`} onClick={() => { setOverride(lang); setQuery(""); }}>
+          {["සිංහල", "English", "தமிழ்"][i]}
+        </button>)}
+      </div>
+    </div>
     <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
-      <section className="soft-card space-y-4 p-4">
+      <section className="soft-card space-y-4 p-4 lg:sticky lg:top-3 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
         <label className="primary-button w-full cursor-pointer justify-center">
           <ImagePlus size={17}/>{busy ? t("Removing background…", "පසුබිම ඉවත් කරමින්…", "பின்னணி நீக்கப்படுகிறது…") : t("Choose photo", "ඡායාරූපය තෝරන්න", "படத்தைத் தேர்வு செய்")}
           <input className="sr-only" disabled={busy} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => {
@@ -175,11 +231,6 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
         <p className="text-xs leading-5">{t("Background removal runs on this device. Leave fields empty for dotted lines.", "පසුබිම මෙම උපාංගයේම ඉවත් වේ. තිත් ඉරි සඳහා විස්තර හිස්ව තබන්න.", "இந்தச் சாதனத்திலேயே பின்னணி நீக்கப்படும். புள்ளிக் கோடுகளுக்கு விவரங்களை வெறுமையாக விடவும்.")}</p>
         {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
         {portrait && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={remove} onChange={e => setRemove(e.target.checked)}/>{t("Remove background", "පසුබිම ඉවත් කරන්න", "பின்னணியை நீக்கு")}</label>}
-        <label className="field-label block">{t("Medium", "මාධ්‍යය", "மொழிமூலம்")}
-          <select className="text-input mt-1" value={language} onChange={e => setOverride(e.target.value as keyof typeof fields)}>
-            <option value="si">සිංහල</option><option value="en">English</option><option value="ta">தமிழ்</option>
-          </select>
-        </label>
         <label className="field-label block">{t("Typing mode", "අකුරු ඇතුළත් කිරීම", "தட்டச்சு முறை")}
           <select className="text-input mt-1" value={mode} onChange={e => setTyping({...typing, [language]: e.target.value as PortraitTyping})}>
             <option value="sinhala" disabled={!singlishReady}>Singlish → සිංහල</option>
@@ -192,17 +243,49 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
             {Array.from({length: 13}, (_, i) => <option key={i}>{i + 1}</option>)}
           </select>
         </label>
-        <label className="field-label block">{t("Class / Division", "පන්ති අංශය", "வகுப்புப் பிரிவு")}
-          <select className="text-input mt-1" value={division} onChange={e => setDivision(e.target.value)}>
-            <option value="">{t("Grade only", "ශ්‍රේණිය පමණයි", "தரம் மட்டும்")}</option>
-            {Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", letter => <option key={letter} value={letter}>{grade}-{letter}</option>)}
-            <option value="custom">{t("Custom class", "කැමති පන්තියක් ලියන්න", "வகுப்பை உள்ளிடு")}</option>
+        <label className="field-label block">{t("Grade format","ශ්‍රේණිය ලියන ආකාරය","தர வடிவம்")}
+          <select className="text-input mt-1" value={gradeFormat} onChange={e=>setGradeFormat(e.target.value as PortraitGradeFormat)}>
+            {(["full","dash","compact","grade"] as const).map(format =>
+              <option key={format} value={format}>{portraitGradeLines(grade,division || "A",format,customGrade,manualGrade)[language]}</option>)}
+            <option value="manual">{t("Write the full line","සම්පූර්ණ පේළිය ලියන්න","முழு வரியை எழுதவும்")}</option>
           </select>
-          {division === "custom" && <input className="text-input mt-1" placeholder={grade + " - Rose"} value={customGrade} onChange={e => setCustomGrade(e.target.value)}/>}
         </label>
+        {!manual && gradeFormat !== "grade" && <label className="field-label block">{t("Class / Division", "පන්ති අංශය", "வகுப்புப் பிரிவு")}
+          <select className="text-input mt-1" value={division} onChange={e=>setDivision(e.target.value)}>
+            <option value="custom">{t("Class name","පන්තියේ නම","வகுப்புப் பெயர்")}</option>
+            {Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", letter => <option key={letter} value={letter}>{letter}</option>)}
+          </select>
+        </label>}
+        {(manual || (division==="custom" && gradeFormat!=="grade")) && <div className="space-y-2">
+          {!manual && <div className="flex flex-wrap gap-1">{Object.values(classNames).map(name =>
+            <button type="button" className="small-action" key={name.en} onClick={()=>setCustomGrade(name)}>{name[language]}</button>)}</div>}
+          {languages.map(lang=><label key={lang} className="field-label block">
+            {manual ? fields[lang][3] : {si:"පන්තියේ නම",en:"Class name",ta:"வகுப்புப் பெயர்"}[lang]}
+            <SinhalaInsert disabled={lang!=="si"}>
+              <input className="text-input mt-1" lang={lang} placeholder={manual ? gradeLines[lang] : classNames.rose[lang]}
+                value={(manual?manualGrade:customGrade)[lang]}
+                onChange={e=>{const value=e.target.value; (manual?setManualGrade:setCustomGrade)(prev=>({...prev,[lang]:value}));}}/>
+            </SinhalaInsert>
+          </label>)}
+        </div>}
+        <div className="space-y-1 rounded-lg bg-teal-500/10 p-3" aria-live="polite">
+          {languages.map(lang=><output key={lang} className="flex flex-wrap items-center justify-between gap-2" lang={lang}>
+            <small>{mediums[lang]}</small><b>{gradeLines[lang]}</b>
+          </output>)}
+          {current.edits[3] !== undefined && <button className="small-action" onClick={()=>{const edits={...current.edits};delete edits[3];update({edits});}}>
+            {t("Use shared grade","පොදු ශ්‍රේණිය යොදන්න","பொதுத் தரத்தைப் பயன்படுத்து")} · {selected.grade}
+          </button>}
+        </div>
         {values.map((value, i) => i === 1 ? null : <label key={i} className="field-label block">{fields[language][i]}
-          <LabelInput className="text-input mt-1" lang={language} mode={mode} raw={value} onValue={text => setValues(values.map((v, j) => i === j ? text : v))}/>
+          <SinhalaInsert disabled={language !== "si"}><LabelInput className="text-input mt-1" lang={language} mode={mode} raw={value} onValue={text => setValues(values.map((v, j) => i === j ? text : v))}/></SinhalaInsert>
         </label>)}
+        <details className="space-y-2" open={selected.lang === "en" && language !== "en"}>
+          <summary className="cursor-pointer font-bold">English · {t("Shared details","පොදු විස්තර","பொது விவரங்கள்")}</summary>
+          {[0,2].map(i=><label key={i} className="field-label block">{fields.en[i]}
+            <input lang="en" className="text-input mt-1" value={english[i]} placeholder={portraitText(values[i],"english")}
+              onChange={e=>setEnglish(english.map((text,j)=>i===j?e.target.value:text))}/>
+          </label>)}
+        </details>
         <label className="field-label block">{t("Grade position", "ශ්‍රේණිය පෙන්වන තැන", "தரத்தின் இடம்")}
           <select className="text-input mt-1" value={current.title.trim() ? "custom" : current.placement}
             onChange={e => update({placement:e.target.value, title:""})}>
@@ -213,9 +296,9 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
           </select>
         </label>
         <label className="field-label block">{t("Custom heading", "කැමති මාතෘකාවක්", "விருப்பத் தலைப்பு")}
-          <LabelInput mode={mode} className="text-input mt-1" lang={language} placeholder={settingsFor({...current, title: ""}).title} raw={current.title} onValue={title => update({title})}/>
+          <SinhalaInsert disabled={selected.lang !== "si"}><LabelInput mode={selected.labelMode} className="text-input mt-1" lang={selected.lang} placeholder={settingsFor({...current, title: ""}).title} raw={current.title} onValue={title => update({title})}/></SinhalaInsert>
         </label>
-        <details className="space-y-3">
+        <details open className="space-y-3">
           <summary className="cursor-pointer text-sm font-bold">{t("Text and colours", "අකුරු සහ පාට", "எழுத்தும் நிறங்களும்")}</summary>
           <label className="field-label block">{t("Font", "අකුරු රටාව", "எழுத்துரு")}
             <select className="text-input mt-1" value={current.font} onChange={e => update({font: e.target.value})}>
@@ -223,8 +306,19 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
             </select>
           </label>
           <label className="field-label block">{t("Text size", "අකුරු ප්‍රමාණය", "எழுத்தளவு")} · {current.size}
-            <input className="block w-full" type="range" min={20} max={48} value={current.size} onChange={e => update({size: Number(e.target.value)})}/>
+            <FontSize max={48} value={current.size} onChange={size=>update({size, sizes:current.sizes.map(()=>size),headingSize:Math.min(70,size*2),captionSize:Math.min(42,size)})}/>
           </label>
+          {fields[selected.lang].map((field,index) => (index === 1 && selected.omitSubject) || (index === 3 && selected.gradeOnTop) ? null : <label className="field-label block" key={field}>
+            {field} · {current.sizes[index]}
+            <FontSize max={48} value={current.sizes[index]} onChange={n=>update({sizes:current.sizes.map((size,i)=>i===index?n:size)})}/>
+          </label>)}
+          <label className="field-label block">{selected.gradeOnTop ? fields[selected.lang][3] : selected.title && selected.title === selected.values[1] ? fields[selected.lang][1] : t("Top heading", "ඉහළ මාතෘකාව", "தலைப்பு")} · {current.headingSize}
+            <FontSize max={70} value={current.headingSize} onChange={headingSize=>update({headingSize})}/>
+          </label>
+          <label className="field-label block">{t("Field labels", "පේළි නාම", "புலப் பெயர்கள்")} · {current.captionSize}
+            <FontSize max={42} value={current.captionSize} onChange={captionSize=>update({captionSize})}/>
+          </label>
+          <button className="small-action" onClick={()=>update({size:32,sizes:newGroup.sizes,headingSize:65,captionSize:35})}>{t("Reset sizes","මුල් ප්‍රමාණ","அளவுகளை மீட்டமை")}</button>
           <label className="flex gap-2 text-sm"><input type="checkbox" checked={current.bold} onChange={e => update({bold:e.target.checked})}/>{t("Bold", "තද අකුරු", "தடித்த எழுத்து")}</label>
           <label className="flex gap-2 text-sm"><input type="checkbox" checked={current.border} onChange={e => update({border:e.target.checked})}/>{t("Border", "රාමුව", "விளிம்பு")}</label>
           <label className="flex justify-between text-sm">{t("Text colour", "අකුරුවල පාට", "எழுத்து நிறம்")}<input type="color" value={current.ink} onChange={e => update({ink:e.target.value})}/></label>
@@ -232,6 +326,10 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
         <label className="flex items-center justify-between gap-2 text-sm">{t("Label colour", "ස්ටිකරයේ පාට", "ஸ்டிக்கர் நிறம்")}
           <input type="color" value={settingsFor(current).color || (current.plain ? "#111111" : themes[theme][0])} onChange={e => update({ color: e.target.value })}/>
         </label>
+          {groups.length > 1 && <button className="secondary-button" onClick={() => {
+            const {font,size,sizes,headingSize,captionSize,bold,ink} = current;
+            setGroups(groups.map(group => ({...group,font,size,sizes,headingSize,captionSize,bold,ink})));
+          }}>{t("Apply text style to all","අකුරු සැකසුම් සියල්ලට යොදන්න","எல்லாவற்றுக்கும் எழுத்து வடிவத்தைப் பயன்படுத்து")}</button>}
         </details>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mirror} onChange={e => setMirror(e.target.checked)}/>{t("Photo on right", "ඡායාරූපය දකුණට", "படம் வலப்புறம்")}</label>
         {photo && <>
@@ -248,22 +346,22 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
       <section className="min-w-0 space-y-4">
         <div className="soft-card space-y-3 p-4">
           <div className="flex items-center justify-between gap-2">
-            <strong>{t("Labels on this sheet", "මේ කොළයේ ස්ටිකර්", "இந்தத் தாளிலுள்ள ஸ்டிக்கர்கள்")}</strong>
-            <b>{total} / 10</b>
+            <strong>{t("Selected labels", "තෝරාගත් ස්ටිකර්", "இந்தத் தாளிலுள்ள ஸ்டிக்கர்கள்")}</strong>
+            <b>{total} · A4 × {starter ? 0 : pageCount}</b>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto">
             {starter && <p className="text-xs">{t("Choose subjects below, or add a label without a subject.", "පහතින් විෂයන් තෝරන්න හෝ විෂය නැති ස්ටිකරයක් එක් කරන්න.", "பாடங்களைத் தேர்வு செய்யவும் அல்லது பாடமின்றி ஒரு ஸ்டிக்கரைச் சேர்க்கவும்.")}</p>}
             {!starter && groups.map((group, i) => <button key={i} type="button" aria-pressed={i === active}
               className={`subject-pill ${active === i ? "chosen" : ""}`} onClick={() => { setActive(i); setSheetView(false); }}>
               <span className="inline-block h-3 w-3 rounded-full" style={{background: settingsFor(group).color || (group.plain ? "#111111" : themes[group.theme][0])}}/> {i + 1}. {
                 group.subject === "none" ? t("No subject", "විෂය නැතිව", "பாடம் இல்லாமல்")
                 : group.subject === "blank" ? t("Blank line", "හිස් ඉර", "வெற்றுக் கோடு")
-                : subjects.get(group.subject) || typed(group.custom) || fields[language][1]} × {group.copies}
+                : settingsFor(group).values[1] || fields[language][1]} × {group.copies}
             </button>)}
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <label className="field-label min-w-36 flex-1">{fields[language][1]}
-              <select className="text-input mt-1" value={starter ? "" : current.subject} onChange={e => update({ subject: e.target.value })}>
+              <select className="text-input mt-1" value={starter ? "" : current.subject} onChange={e => { const edits = {...current.edits}; delete edits[1]; update({subject:e.target.value, edits}); }}>
                 {starter && <option value="" disabled>{t("Choose a subject", "විෂය තෝරන්න", "பாடத்தைத் தேர்வு செய்")}</option>}
                 <option value="blank">{t("Blank subject line", "විෂයට හිස් ඉරක්", "பாடத்திற்கான வெற்றுக் கோடு")}</option>
                 <option value="none">{t("No subject row", "විෂය පේළිය නැතිව", "பாட வரி இல்லாமல்")}</option>
@@ -272,48 +370,74 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
               </select>
             </label>
             <label className="field-label">{t("Copies", "පිටපත්", "பிரதிகள்")}
-              <select className="text-input mt-1" disabled={starter} value={current.copies} onChange={e => update({copies: Number(e.target.value)})}>
-                {Array.from({length: starter ? 1 : 10 - total + current.copies}, (_, i) => <option key={i}>{i + 1}</option>)}
-              </select>
+              <input key={active + "-" + current.copies + "-" + current.subject} type="number" min={1} step={1} disabled={starter}
+                className="text-input mt-1 max-w-24" defaultValue={current.copies}
+                onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                onBlur={e => {
+                  const copies = e.currentTarget.valueAsNumber;
+                  if (Number.isSafeInteger(copies) && copies > 0) update({copies});
+                  else e.currentTarget.value = String(current.copies);
+                }}/>
             </label>
             {!starter && <button className="secondary-button" onClick={() => discard(active)}>{t("Remove", "ඉවත් කරන්න", "நீக்கு")}</button>}
           </div>
-          {current.subject === "custom" && <LabelInput mode={mode} className="text-input" lang={language} placeholder={fields[language][1]}
-            raw={current.custom} onValue={custom => update({custom})}/>}
+          {!starter && <div className="space-y-3 rounded-xl border border-current/20 p-3">
+            <label className="field-label block">{t("Language for this label","මේ ස්ටිකරයේ භාෂාව","இந்த ஸ்டிக்கரின் மொழி")}
+              <select className="text-input mt-1" value={current.medium} onChange={e=>update({medium:e.target.value as typeof current.medium})}>
+                <option value="auto">Auto · {mediums[settingsFor({...current,medium:"auto"}).lang]}</option>
+                <option value="si">සිංහල</option><option value="en">English</option><option value="ta">தமிழ்</option>
+              </select>
+            </label>
+            <details className="space-y-3" open={current.subject==="custom"}>
+              <summary className="cursor-pointer font-bold">{t("Edit this label only","මේ ස්ටිකරයේ විස්තර වෙනස් කරන්න","இந்த ஸ்டிக்கரை மட்டும் திருத்து")}</summary>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={current.showCaptions} onChange={e=>update({showCaptions:e.target.checked})}/>{t("Show field labels","පේළි නාම පෙන්වන්න","புலப் பெயர்களைக் காட்டு")}</label>
+              {fields[selected.lang].map((label,i)=>i===1 && current.subject==="none" ? null :
+                <div key={i} className="grid gap-2 sm:grid-cols-[1fr_2fr]">
+                  {current.showCaptions && <input aria-label={label+" caption"} className="text-input" value={selected.labels[i]} onChange={e=>update({captions:{...current.captions,[i]:e.target.value}})}/>}
+                  <SinhalaInsert disabled={selected.lang!=="si"}><input lang={selected.lang} className="text-input" aria-label={label} placeholder={label}
+                    value={i===3?selected.grade:selected.values[i]} onChange={e=>update({edits:{...current.edits,[i]:e.target.value}})}/></SinhalaInsert>
+                </div>)}
+              <button className="small-action" onClick={()=>update({edits:{},captions:{},showCaptions:true})}>{t("Restore shared details","පොදු විස්තර නැවත යොදන්න","பொது விவரங்களை மீட்டமை")}</button>
+            </details>
+          </div>}
           <div className="flex flex-wrap gap-2">
-            <button className="small-action" disabled={total >= 10} onClick={() => add("none")}>+ {t("Without subject", "විෂය නැතිව", "பாடமின்றி")}</button>
-            <button className="small-action" disabled={total >= 10} onClick={() => add("blank")}>+ {t("Blank subject line", "විෂයට හිස් ඉරක්", "பாடத்திற்கான வெற்றுக் கோடு")}</button>
+            <button className="small-action" onClick={() => add("none")}>+ {t("Without subject", "විෂය නැතිව", "பாடமின்றி")}</button>
+            <button className="small-action" onClick={() => add("blank")}>+ {t("Blank subject line", "විෂයට හිස් ඉරක්", "பாடத்திற்கான வெற்றுக் கோடு")}</button>
           </div>
           <details className="space-y-3" open>
             <summary className="cursor-pointer text-sm font-bold">{t("Select multiple subjects", "විෂයන් කිහිපයක් තෝරන්න", "பல பாடங்களைத் தேர்வு செய்")}</summary>
             <input type="search" className="text-input" value={query} onChange={e => setQuery(e.target.value)} placeholder={t("Search subjects", "විෂය සොයන්න", "பாடங்களைத் தேடு")}/>
             <div className="flex max-h-32 flex-wrap gap-2 overflow-y-auto">
-              {catalog.filter(item => [item.en, item.si, subjects.get(item.id)!].some(label => queries.some(term => label.toLowerCase().includes(term)))).map(item => {
+              {matches.map(item => {
                 const selected = groups.findIndex(group => group.subject === item.id);
-                return <button type="button" key={item.id} aria-pressed={selected >= 0} disabled={selected < 0 && total >= 10}
+                return <button type="button" key={item.id} aria-pressed={selected >= 0}
                   className={`subject-pill ${selected >= 0 ? "chosen" : ""}`}
                   onClick={() => selected >= 0 ? discard(selected) : add(item.id)}>{selected >= 0 ? "✓ " : ""}{subjects.get(item.id)}</button>;
               })}
             </div>
-            <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (custom.trim() && total < 10) { add(onAddSubject(typed(custom.trim()))); setCustom(""); } }}>
-              <LabelInput mode={mode} lang={language} className="text-input min-w-0 flex-1" raw={custom} onValue={setCustom}
-                placeholder={t("Type a missing subject", "ලැයිස්තුවේ නැති විෂයක්", "புதிய பாடத்தை உள்ளிடு")}/>
-              <button type="submit" disabled={!custom.trim() || total >= 10} className="secondary-button">+ {t("Add", "එක් කරන්න", "சேர்")}</button>
+            {!matches.length && <p className="text-sm">{t("No matches. Add your own subject below.", "විෂය හමු නොවීය. පහතින් අලුත් විෂයක් එක් කරන්න.", "கீழே புதிய பாடத்தைச் சேர்க்கவும்.")}</p>}
+            <form className="flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); if (custom.trim()) { const text = typed(custom.trim()); onAddSubject(text); add("custom", custom.trim()); setCustom(""); } }}>
+              <SinhalaInsert disabled={language !== "si"}><LabelInput mode={mode} lang={language} className="text-input min-w-0 flex-1" raw={custom} onValue={setCustom}
+                placeholder={t("Type a missing subject", "ලැයිස්තුවේ නැති විෂයක්", "புதிய பாடத்தை உள்ளிடு")}/></SinhalaInsert>
+              <button type="submit" disabled={!custom.trim()} className="secondary-button">+ {t("Add", "එක් කරන්න", "சேர்")}</button>
             </form>
           </details>
-          {total === 10 && <p className="text-xs">{t("Sheet full. Reduce copies to add more.", "කොළය පිරී ඇත. තවත් එක් කිරීමට පිටපත් අඩු කරන්න.", "தாள் நிரம்பியது. பிரதிகளைக் குறைக்கவும்.")}</p>}
           <div className="flex flex-wrap gap-2">
             <button className={`subject-pill ${current.auto && !current.plain ? "chosen" : ""}`} onClick={() => update({auto:true, plain:false, color:"", ink:"#152047"})}>{t("Match subject", "විෂයට ගැළපෙන මෝස්තරය", "பாடத்திற்கேற்ற வடிவம்")}</button>
             <button className={`subject-pill ${!current.auto && !current.plain ? "chosen" : ""}`} onClick={() => update({auto:false, plain:false, color:"", ink:"#152047"})}>{t("Illustrated", "චිත්‍ර සහිත", "படங்களுடன்")}</button>
             <button className={`subject-pill ${current.plain ? "chosen" : ""}`} onClick={() => update({plain:true, background:"#ffffff", color:"#111111", ink:"#111111"})}>{t("Plain white", "සරල සුදු", "வெள்ளை மாதிரி")}</button>
-            {groups.length > 1 && <button className="small-action" onClick={() => setGroups(groups.map(group => ({
-              ...current, subject: group.subject, custom: group.custom, copies: group.copies
+            {current.auto && !current.plain && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={current.emblem} onChange={e=>update({emblem:e.target.checked})}/>{t("Subject icon","විෂය සලකුණ","பாடச் சின்னம்")}</label>}
+            {groups.length > 1 && <button type="button" className="small-action" onClick={() => setGroups(groups.map(group => ({
+              ...current, medium:group.medium, edits:group.edits, captions:group.captions, title: group.title, subject: group.subject, custom: group.custom, copies: group.copies
             })))}>{t("Apply design to all", "මෝස්තරය සියල්ලට යොදන්න", "அனைத்திற்கும் வடிவத்தைப் பயன்படுத்து")}</button>}
           </div>
         </div>
         <div className="soft-card space-y-4 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button className="secondary-button" onClick={() => setSheetView(!sheetView)}>{sheetView ? t("Single label", "තනි ස්ටිකරය", "ஒரு ஸ்டிக்கர்") : t("Preview A4", "A4 පෙරදසුන", "A4 முன்னோட்டம்")}</button>
+            <button className="secondary-button" onClick={() => {
+              if (!sheetView) setPage(Math.floor(groups.slice(0,active).reduce((n,g)=>n+g.copies,0)/labelsPerPage));
+              setSheetView(!sheetView);
+            }}>{sheetView ? t("Single label", "තනි ස්ටිකරය", "ஒரு ஸ்டிக்கர்") : t("Preview A4", "A4 පෙරදසුන", "A4 முன்னோட்டம்")}</button>
 
             <button className="primary-button" data-paid-feature disabled={starter || needsPhoto || !art.length || busy || printing || dragging} onClick={() => void print()}><Printer size={16}/>{t("Print A4", "A4 මුද්‍රණය", "A4 அச்சிடு")}</button>
           </div>
@@ -338,6 +462,11 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
                 y: clamp(start.y + (e.clientY - start.top) * scale) });
             }}
             onLostPointerCapture={() => { drag.current = null; setDragging(false); }}/>
+          {sheetView && pageCount > 1 && <div className="flex items-center justify-center gap-3">
+            <button className="small-action" disabled={!page} onClick={()=>setPage(page-1)}>← {t("Previous","පෙර","முந்தைய")}</button>
+            <b aria-live="polite">A4 · {page+1} / {pageCount}</b>
+            <button className="small-action" disabled={page+1>=pageCount} onClick={()=>setPage(page+1)}>{t("Next","ඊළඟ","அடுத்து")} →</button>
+          </div>}
           <canvas ref={sheet} className={sheetView ? "mx-auto block w-full max-w-md border bg-white p-3" : "hidden"}/>
         </div>
         <h2 className="font-bold">{t("Designs", "මෝස්තර", "வடிவங்கள்")} · {themes.length}</h2>

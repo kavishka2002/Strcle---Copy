@@ -29,19 +29,16 @@ export const themes = [
   ["#bd7423", "#fff5cd", "#ffe087", "chick-sunshine", "✦"]
 ] as const;
 
-export function mascot(index: number) {
-  return (index === 0 ? "/starter-art/" : "/custom-art/") + themes[index][3] + ".png";
-}
-
 export type LabelSettings = {
   plain: boolean; background: string; ink: string; font: string; size: number;
+  sizes?: number[]; captionSize?: number; headingSize?: number; showCaptions?: boolean;
   bold: boolean; title: string; border: boolean;
   gradeOnTop: boolean; omitSubject?: boolean; color?: string;
-  theme: number; grade: string; labels: string[]; values: string[];
+  theme: number; grade: string; fullGradeRow?: boolean; labels: string[]; values: string[];
   photo?: HTMLCanvasElement; zoom: number; x: number; y: number; mirror: boolean;
 };
 
-export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, art: HTMLImageElement, widthPx = 1500) {
+export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, art?: HTMLImageElement, widthPx = 1500) {
   const { theme, grade, labels, values, photo, zoom, x, y, mirror } = settings;
   const [base, pastel, ribbon, , symbol] = themes[theme];
   const { plain, ink } = settings;
@@ -123,9 +120,11 @@ export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, a
       c.lineWidth = 2; c.setLineDash([7, 6]); c.strokeStyle = "#fff";
       c.beginPath(); c.roundRect(411, 38, 422, 96, theme % 2 ? 48 : 16); c.stroke(); c.setLineDash([]);
     }
-    const k = Math.min(177 / art.naturalWidth, 195 / art.naturalHeight);
-    const aw = art.naturalWidth * k, ah = art.naturalHeight * k;
-    c.drawImage(art, 907 - aw / 2, 531 - ah, aw, ah);
+    if (art) {
+      const k = Math.min(177 / art.naturalWidth, 195 / art.naturalHeight);
+      const aw = art.naturalWidth * k, ah = art.naturalHeight * k;
+      c.drawImage(art, 907 - aw / 2, 531 - ah, aw, ah);
+    }
     c.save(); c.translate(910, 91); c.rotate(0.31);
     c.fillStyle = "#ffcc36"; c.strokeStyle = "#583624"; c.lineWidth = 3;
     c.beginPath(); c.roundRect(-22, -66, 44, 108, 7); c.fill(); c.stroke();
@@ -136,13 +135,14 @@ export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, a
     c.beginPath(); c.arc(0, 1, 12, 0, Math.PI); c.stroke(); c.restore();
   }
   if (mirror) { c.translate(1000, 0); c.scale(-1, 1); }
-  const start = plain ? (photo && !mirror ? 426 : 52) : mirror ? 176 : 411;
-  const span = plain ? (photo ? 524 : 896) : 412;
+  const start = plain ? (photo && !mirror ? 426 : 52) : mirror ? (art ? 176 : 56) : 411;
+  const span = plain ? (photo ? 524 : 896) : art ? 412 : 532;
   const font = (size: number) => (settings.bold ? "700 " : "400 ") + size + 'px "' + settings.font + '", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif';
   const title = settings.title.trim();
   const center = plain ? start + span / 2 : mirror ? 378 : 622;
   const maxWidth = plain ? span : 386;
-  c.font = font(70);
+  const headingSize = settings.headingSize ?? 65;
+  c.font = font(headingSize);
   const words = title.split(/\s+/);
   let lines = title ? [title] : [];
   if (words.length > 1 && c.measureText(title).width > maxWidth * 1.75) {
@@ -153,7 +153,7 @@ export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, a
       if (width < best) { best = width; lines = pair; }
     }
   }
-  c.font = font(lines.length === 2 ? 34 : 65);
+  c.font = font(lines.length === 2 ? Math.min(34, headingSize) : headingSize);
   c.lineWidth = lines.length === 2 ? 5 : 9; c.strokeStyle = "white"; c.lineJoin = "round";
   c.fillStyle = ink;
   lines.forEach((line, i) => {
@@ -161,25 +161,32 @@ export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, a
     if (!plain) c.strokeText(line, center, y, maxWidth);
     c.fillText(line, center, y, maxWidth);
   });
-  c.font = font(35); c.textAlign = "left";
+  c.font = font(settings.captionSize ?? 35); c.textAlign = "left";
   const labelWidth = Math.min(153, Math.max(...labels.map(label => c.measureText(label).width)) + 6);
-  const valueX = start + labelWidth + 23;
-  const width = start + span - valueX;
   const rows = settings.gradeOnTop ? (settings.omitSubject ? [0, 2] : [0, 2, 1])
     : settings.omitSubject ? [0, 2, 3] : [0, 1, 2, 3];
   rows.forEach((i, index) => {
-    const label = labels[i];
+    const label = i === 3 && settings.fullGradeRow ? "" : labels[i];
+    const valueX = settings.showCaptions === false || !label.trim() ? start : start + labelWidth + 23;
+    const width = start + span - valueX;
     const top = title ? (rows.length === 2 ? 264 : rows.length === 3 ? 227 : 211) : 102;
     const row = top + index * ((rows.length === 2 ? 392 : 454) - top) / (rows.length - 1);
     const badge = i === 3 || (i === 1 && settings.gradeOnTop && values[1].trim());
     const value = i === 3 ? grade : values[i];
-    c.fillStyle = ink; c.font = font(35); c.textAlign = "left";
-    c.fillText(label, start, row, labelWidth); c.fillText(":", start + labelWidth, row);
+    c.fillStyle = ink; c.font = font(settings.captionSize ?? 35); c.textAlign = "left";
+    if (settings.showCaptions !== false && label.trim()) {
+      c.fillText(label, start, row, labelWidth); c.fillText(":", start + labelWidth, row);
+    }
+    const available = badge && !plain ? width - 26 : width;
+    const size = settings.sizes?.[i] ?? settings.size;
+    c.font = font(size);
+    const measured = c.measureText(value).width;
+    if (measured > available) c.font = font(Math.max(Math.min(14, size), size * available / measured));
     if (badge && !plain) {
       c.fillStyle = accent; c.beginPath(); c.roundRect(valueX, row - 32, width, 67, 32); c.fill();
       c.fillStyle = "white"; c.textAlign = "center"; c.fillText(value, valueX + width / 2, row, width - 26);
     } else if (value.trim()) {
-      c.font = font(settings.size); c.fillText(value, valueX, row, width);
+      c.fillText(value, valueX, row, width);
     } else {
       c.strokeStyle = ink; c.lineWidth = 4; c.lineCap = "round"; c.setLineDash([1, 10]);
       c.beginPath(); c.moveTo(valueX, row + 14); c.lineTo(valueX + width, row + 14); c.stroke(); c.setLineDash([]);
@@ -190,6 +197,23 @@ export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, a
   c.strokeStyle = accent; c.lineWidth = plain ? 4 : 8; c.beginPath(); c.roundRect(5, 5, 990, 530, 48); c.stroke();
 }
 
+export const labelsPerPage = 10;
+
+export function portraitPage<T extends { copies: number }>(groups: readonly T[], page: number) {
+  let skip = page * labelsPerPage;
+  let remaining = labelsPerPage;
+  const result: T[] = [];
+  for (const group of groups) {
+    if (skip >= group.copies) { skip -= group.copies; continue; }
+    const copies = Math.min(remaining, group.copies - skip);
+    result.push({ ...group, copies });
+    skip = 0;
+    remaining -= copies;
+    if (!remaining) break;
+  }
+  return result;
+}
+
 export function paintSheet(paper: HTMLCanvasElement, groups: { label: HTMLCanvasElement; copies: number }[]) {
   // The printable area is 190 × 277 mm at 12 pixels per millimetre.
   paper.width = 2280; paper.height = 3324;
@@ -197,7 +221,7 @@ export function paintSheet(paper: HTMLCanvasElement, groups: { label: HTMLCanvas
   ctx.fillStyle = "white"; ctx.fillRect(0, 0, paper.width, paper.height);
   let i = 0;
   for (const { label, copies } of groups) {
-    for (let copy = 0; copy < copies && i < 10; copy++, i++) {
+    for (let copy = 0; copy < copies && i < labelsPerPage; copy++, i++) {
       ctx.drawImage(label, (i % 2) * 1152, Math.floor(i / 2) * 660, 1128, 609);
     }
   }

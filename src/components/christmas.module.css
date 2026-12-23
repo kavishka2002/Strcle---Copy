@@ -1,0 +1,54 @@
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 90;
+}
+.scene i {
+  position: absolute;
+  top: -24px;
+  color: white;
+  font-style: normal;
+  text-shadow: 0 0 3px #4785ae;
+  animation: snowfall linear infinite;
+}
+@keyframes snowfall {
+  0% { transform: translate3d(-12px,0,0); opacity: .9 }
+  50% { transform: translate3d(23px,52vh,0) rotate(100deg); opacity: .65 }
+  100% { transform: translate3d(-12px,calc(100vh + 40px),0) rotate(180deg); opacity: .25 }
+}
+.greeting {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 5px 5px 14px;
+  border-radius: 30px;
+  background: linear-gradient(110deg,#064d40,#092f32);
+  color: #fff5d5;
+  border: 1px solid #eec276;
+  box-shadow: 0 4px 16px #001b2640;
+  font: bold 17px Georgia,serif;
+  white-space: nowrap;
+}
+.greeting button {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  background: #b22540;
+  color: white;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene i { display: none }
+}
+@media print {
+  .scene { display: none !important }
+}

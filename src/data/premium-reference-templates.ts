@@ -1,3 +1,4 @@
+import { scholarSubjects } from "./scholar-subjects";
 import type { DesignImage, LanguageMode, StickerDesign, StickerTemplate, TextElement } from "@/types";
 import { createSubjectDesign } from "../lib/design";
 import { subjectNameForLanguage } from "../lib/subject-labels";
@@ -133,7 +134,11 @@ export const cartoonFullTemplates = premiumReferenceTemplates.filter(template =>
 export const premiumReferenceTemplateIds = new Set(premiumReferenceTemplates.map(template => template.id));
 export const premiumReferenceCategoryByBackground = new Map(premiumReferenceBackgrounds.map(item => [item.id, item.category]));
 
+
+
 export function premiumDefaultSubject(templateId: string, english: boolean): string {
+  const scholar = /^scholars-(\d+)$/.exec(templateId);
+  if (scholar) return scholarSubjects[Number(scholar[1])-4]?.[english ? 0 : 1] ?? "";
   const match = /^premium-reference-(?:illustrated-)?subjects-(0[1-6])$/.exec(templateId);
   return match ? (english ? englishSubjectNames : subjectNames)[Number(match[1]) - 1] : "";
 }

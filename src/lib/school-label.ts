@@ -9,12 +9,25 @@ export const styles = [
   { frame: "dots", primary: "#6b3987", accent: "#bd4676", gold: "#b187ba", paper: "#fffaff" },
   { frame: "rounded", primary: "#096454", accent: "#21798f", gold: "#65aba0", paper: "#f7fffc" },
   { frame: "minimal", primary: "#171717", accent: "#171717", gold: "#555555", paper: "#ffffff" },
+  { frame: "academy", primary: "#ffcf48", accent: "#ffeab1", gold: "#ffcf48", paper: "#131e43" },
+  { frame: "heritage", primary: "#ffda68", accent: "#fff3ce", gold: "#ffda68", paper: "#34234e" },
   { frame: "none", primary: "#213b65", accent: "#843948", gold: "#b69b65", paper: "#ffffff" }
 ];
+export type SchoolLanguage = "si" | "en" | "ta";
+export type SchoolText = {school:string; subtitle:string; captions:string[]; values:string[]; typing?: "direct" | "sinhala" | "english"};
+export type SchoolPart = {key:string; x:number; y:number; width:number; height:number};
 export type SchoolLabel = typeof styles[number] & {
   medium?: "si" | "en" | "ta"; typing?: "direct" | "sinhala" | "english";
   borderWidth?: number; radius?: number; borderStyle?: "solid" | "dash" | "dots"; borderColor?: string;
-  subjectRow?: number; batch?: { id: string; copies: number; custom?: string }[];
+  outer?: boolean; inner?: boolean; innerColor?: string; innerWidth?: number; innerGap?: number;
+  innerStyle?: "solid" | "dash" | "dots"; innerRadius?: number;
+  corners?: boolean; stripes?: boolean; divider?: boolean; showSchool?: boolean; showSubtitle?: boolean;
+  subtitleSize?: number; hideSubject?: boolean; hideCaptions?: boolean;
+  translations?: Partial<Record<SchoolLanguage,SchoolText>>;
+  positions?: Record<string,{x:number;y:number}>;
+  rowKeys?: number[];
+  mixed?: boolean;
+  subjectRow?: number; batch?: { medium?: SchoolLanguage; id: string; copies: number; custom?: string }[];
   subjectColors?: boolean;
   school: string; subtitle: string; logo: string; showLogo: boolean; logoX: number; logoY: number;
   logoWidth: number; logoRight: boolean; ink: string; captions: string[]; values: string[];
@@ -74,6 +87,22 @@ function crest(c: CanvasRenderingContext2D, d: SchoolLabel) {
   c.restore();
 }
 
+export function schoolFrame(d: SchoolLabel) {
+  const dotted = d.frame === "dots", rounded = d.frame === "rounded";
+  return {
+    outer: d.outer ?? d.frame !== "none",
+    inner: d.inner ?? (d.frame === "academy" || d.frame === "heritage" || d.frame === "classic" || dotted || rounded),
+    corners: d.corners ?? d.frame === "classic",
+    stripes: d.stripes ?? d.frame === "stripes",
+    divider: d.divider ?? !["minimal","none"].includes(d.frame),
+    innerColor: d.innerColor || d.accent,
+    innerWidth: d.innerWidth ?? (dotted ? 6 : rounded ? 3 : 2),
+    innerGap: d.innerGap ?? (dotted || rounded ? 17 : 14),
+    innerRadius: d.innerRadius ?? (dotted || rounded ? 36 : 0),
+    innerStyle: d.innerStyle ?? (dotted ? "dots" : rounded ? "dash" : "solid")
+  };
+}
+
 export function drawSchoolLabel(canvas: HTMLCanvasElement, d: SchoolLabel, logo?: HTMLImageElement, width = 1500) {
   canvas.width = width; canvas.height = Math.round(width * 0.58);
   const c = canvas.getContext("2d")!;
@@ -86,7 +115,8 @@ export function drawSchoolLabel(canvas: HTMLCanvasElement, d: SchoolLabel, logo?
     c.strokeStyle = color; c.lineWidth = weight;
     c.beginPath(); c.roundRect(inset, inset, 1000 - inset * 2, 580 - inset * 2, radius); c.stroke();
   };
-  if (d.frame !== "none") {
+  const parts = schoolFrame(d);
+  if (parts.outer) {
     c.save();
     const weight = d.borderWidth ?? (d.frame === "rounded" ? 8 : 3);
     if (d.borderStyle === "dots") { c.lineCap = "round"; c.setLineDash([1, weight + 10]); }
@@ -94,8 +124,14 @@ export function drawSchoolLabel(canvas: HTMLCanvasElement, d: SchoolLabel, logo?
     frame(9, d.radius ?? (d.frame === "rounded" ? 54 : 0), d.borderColor || d.primary, weight);
     c.restore();
   }
-  if (d.frame === "classic") {
-    frame(23, d.radius ?? 0, d.accent, 2);
+  if (parts.inner) {
+    c.save();
+    if (parts.innerStyle === "dots") { c.lineCap = "round"; c.setLineDash([1, parts.innerWidth + 12]); }
+    if (parts.innerStyle === "dash") c.setLineDash([12, 9]);
+    frame(9 + parts.innerGap, parts.innerRadius, parts.innerColor, parts.innerWidth);
+    c.restore();
+  }
+  if (parts.corners) {
     for (const x of [0, 1000]) for (const y of [0, 580]) {
       c.save(); c.translate(x, y); c.scale(x ? -1 : 1, y ? -1 : 1);
       c.fillStyle = d.primary; c.fillRect(4, 4, 26, 26);
@@ -104,11 +140,17 @@ export function drawSchoolLabel(canvas: HTMLCanvasElement, d: SchoolLabel, logo?
       c.strokeStyle = d.gold; c.lineWidth = 2; c.stroke(new Path2D("M23 89 L89 23 H175 M38 89 L89 38"));
       c.restore();
     }
-  } else if (d.frame === "stripes") {
+  }
+  if (parts.stripes) {
     for (const y of [24, 556]) { line(10, y, 990, d.primary, 20); line(10, y < 50 ? 41 : 539, 990, d.accent, 6); }
-  } else if (d.frame === "dots" || d.frame === "rounded") {
-    c.setLineDash(d.frame === "dots" ? [1, 18] : [12, 9]); c.lineCap = "round";
-    frame(26, d.radius ?? 36, d.accent, d.frame === "dots" ? 6 : 3); c.setLineDash([]); c.lineCap = "butt";
+  }
+  const formal = d.frame==="academy" || d.frame==="heritage";
+  if (formal && d.showLogo) {
+    const w = Math.min(d.logoWidth+34,950);
+    c.fillStyle="#ffffff";
+    c.beginPath();
+    c.roundRect(d.logoX-w/2,d.logoY-250,w,500,22);
+    c.fill();
   }
   if (d.showLogo) {
     if (logo) {
@@ -120,29 +162,70 @@ export function drawSchoolLabel(canvas: HTMLCanvasElement, d: SchoolLabel, logo?
   const left = d.showLogo && !d.logoRight ? 444 : 68;
   const span = d.showLogo ? 488 : 864;
   const mid = left + span / 2;
+  const targets:SchoolPart[] = [];
+  function place(key:string, x:number, y:number, width:number, height:number) {
+    const pos=d.positions?.[key];
+    const cx=Math.max(width/2+12,Math.min(988-width/2,pos?.x??x));
+    const cy=Math.max(height/2+12,Math.min(568-height/2,pos?.y??y));
+    targets.push({key,x:cx,y:cy,width,height});
+    c.save();
+    c.translate(cx-x,cy-y);
+  }
   c.textBaseline = "middle"; c.textAlign = "center";
   c.font = 'bold ' + d.titleSize + 'px Georgia, "Noto Sans Sinhala", "Noto Sans Tamil", serif';
-  c.fillStyle = d.primary; c.fillText(d.school, mid, d.subtitle ? 112 : 139, span);
-  c.fillStyle = d.accent; c.fillText(d.subtitle, mid, 163, span);
-  if (d.frame !== "minimal" && d.frame !== "none") {
+  const school = d.showSchool !== false && d.school.trim();
+  const subtitle = d.showSubtitle !== false && d.subtitle.trim();
+  if (school) {
+    const y=subtitle ? 112 : 139;
+    place("school",mid,y,Math.min(span,c.measureText(d.school).width+16),d.titleSize+8);
+    c.fillStyle = d.primary; c.fillText(d.school, mid, y, span); c.restore();
+  }
+  if (subtitle) {
+    c.font = 'bold ' + (d.subtitleSize ?? d.titleSize) + 'px Georgia, "Noto Sans Sinhala", "Noto Sans Tamil", serif';
+    const y=school ? 163 : 139;
+    place("subtitle",mid,y,Math.min(span,c.measureText(d.subtitle).width+16),(d.subtitleSize??d.titleSize)+8);
+    c.fillStyle = d.accent; c.fillText(d.subtitle, mid, y, span); c.restore();
+  }
+  if (parts.divider) {
+    place("divider",mid,213,354,34);
     line(mid - 175, 213, mid - 32, d.gold); line(mid + 32, 213, mid + 175, d.gold);
     for (const offset of [-18, 0, 18]) ornament(c, {kind:"diamond", x:mid+offset, y:213, width:14, height:offset ? 11 : 22, angle:0, color:d.gold});
+    c.restore();
   }
   c.textAlign = "left"; c.fillStyle = d.ink;
-  c.font = '500 ' + d.fontSize + 'px "Nunito", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif';
-  const rows = d.captions.map((caption, i) => ({caption, value:d.values[i]})).filter(row => row.caption.trim() || row.value.trim());
-  rows.forEach(({caption, value}, i) => {
-    const y = 390 + (i - (rows.length - 1) / 2) * (rows.length === 4 ? 65 : 86);
-    const text = caption ? caption + ":" : "";
+  const rows = d.captions.map((caption, i) => ({key:String(d.rowKeys?.[i]??i),caption, value:d.values[i] ?? ""})).filter((row,i) =>
+    !(d.hideSubject && i === (d.subjectRow ?? 2)) && (row.caption.trim() || row.value.trim() || d.ruling !== "none"));
+  const hasHeader = school || subtitle || parts.divider;
+  const spacing = Math.min(86, (hasHeader ? 260 : 416) / Math.max(1, rows.length - 1));
+  const size = Math.min(d.fontSize, spacing * .68);
+  c.font = '500 ' + size + 'px "Nunito", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif';
+  rows.forEach(({key,caption, value}, i) => {
+    const badge = formal && key===String(d.rowKeys?.[d.subjectRow??2]??(d.subjectRow??2));
+    const y = (hasHeader ? 390 : 290) + (i - (rows.length - 1) / 2) * spacing;
+    place(key,mid,y,span,Math.min(spacing,size+16));
+    if (badge) {
+      c.fillStyle=d.gold;
+      c.beginPath();
+      c.roundRect(left,y-spacing*.42,span,spacing*.84,12);
+      c.fill();
+      c.fillStyle="#142041";
+      c.textAlign="center";
+      c.fillText(value || caption,mid,y,span-20);
+      c.restore();
+      return;
+    }
+    const text = caption && !d.hideCaptions ? caption + ":" : "";
     const offset = text ? Math.min(span * .48, c.measureText(text).width) + 14 : 0;
     c.fillText(text, left, y, span * .48);
     if (value) c.fillText(value, left + offset, y, span - offset);
     else if (d.ruling !== "none") {
       c.setLineDash(d.ruling === "dots" ? [3, 6] : d.ruling === "dash" ? [13, 7] : []);
-      line(left + offset, y + 13, left + span, d.ink, 1.8); c.setLineDash([]);
+      line(left + offset, y + Math.min(13,size*.45), left + span, d.ink, 1.8); c.setLineDash([]);
     }
+    c.restore();
   });
   for (const shape of d.shapes) ornament(c, shape);
+  return targets;
 }
 
 export function schoolSheet(labels: SchoolLabel[], logo?: HTMLImageElement) {

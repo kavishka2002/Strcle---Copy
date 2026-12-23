@@ -31,6 +31,7 @@ import "@fontsource/yaldevi/500.css";
 import "@fontsource/yaldevi/600.css";
 import "@fontsource/yaldevi/700.css";
 import "./globals.css";
+import { Christmas } from "@/components/christmas";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 
 export const metadata: Metadata = {
@@ -44,7 +45,7 @@ export const viewport: Viewport = { themeColor: "#081427" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <body><ServiceWorkerRegistration/>{children}</body>
+      <body><ServiceWorkerRegistration/>{children}<Christmas/></body>
     </html>
   );
 }

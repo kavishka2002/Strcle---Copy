@@ -20,6 +20,16 @@ export function formatGradeForCard(value: string, language: LanguageMode, englis
 
 export type GradeClassFormat = "grade-class" | "compact" | "class-label";
 
+// The override is the entire printed line, including a custom division if needed.
+export function englishGradeLine(grade: string, division: string, override: string, format: GradeClassFormat) {
+  const automatic = formatGradeAndClass(grade, division, "English", true, format);
+  const custom = override.trim();
+  const value = custom || automatic;
+  const missingGrade = grade.trim() && !formatGradeForCard(grade, "English", true).trim();
+  const invalid = /[\u0B80-\u0BFF\u0D80-\u0DFF]/u.test(value) || (!custom && Boolean(missingGrade));
+  return { value: invalid ? "" : value, invalid };
+}
+
 export function formatGradeAndClass(
   grade: string,
   classDivision: string,

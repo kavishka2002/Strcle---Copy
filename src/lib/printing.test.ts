@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { studentLabelTemplates } from "../data/black-and-white-label-templates";
+import { getDisplayText, getStickerTextFit, visibleStickerTexts } from "./text-layout";
 import { createSubjectDesign } from "./design";
-import { sheetSelection } from "./printing";
+import { adjustStickerRows, stickerEditTargets, sheetSelection } from "./printing";
 import { calculateSheetLayout } from "./layout";
-import { createPrintSticker, createStyledPrintSticker, expandPrintSubjectCopies, getPrintStickerCount, getPrintSubjectCopies, getPrintSubjectIndex, getPrintSubjects, resizeSticker, resizeTemplateStickers } from "./printing";
+import { createPrintSticker, createStyledPrintSticker, expandPrintSubjectCopies, getPrintStickerCount, getPrintSubjectCopies, getPrintSubjectIndex, getPrintSubjects, resizeSticker, resizeStickerSet, resizeTemplateStickers } from "./printing";
 import type { StickerTemplate } from "@/types";
 
 const template: StickerTemplate = {
@@ -12,6 +14,124 @@ const template: StickerTemplate = {
 };
 
 describe("subject-specific A4 printing", () => {
+  it("groups edits by the current template and preserves private edits across switches", () => {
+    const job = createSubjectDesign("Set", {name:"Ama", grade:"2", school:"West"}, ["Art","Math","Music"], template,"English");
+    const other = {...template, id:"alternate"};
+    const cards = new Map([["Math", other], ["Music", other]]);
+    const targets = (all: boolean) => stickerEditTargets(job, "Math", all,
+      new Map([...cards].map(([subject, style]) => [subject, createStyledPrintSticker(job, subject, style)])));
+    const name = (subject: string) => visibleStickerTexts(createStyledPrintSticker(job, subject, cards.get(subject)))
+      .find(t => t.field === "name");
+    job.cardAdjustments = adjustStickerRows(job, targets(true), "name", {fontSize:21, text:"Sam"});
+    expect(name("Art")?.text).toBe("Ama");
+    expect(name("Music")?.fontSize).toBe(21);
+    expect(name("Math")?.text).toBe("Sam");
+    job.cardAdjustments = adjustStickerRows(job, targets(false), "name", {visible:false});
+    expect(name("Math")).toBeUndefined();
+    expect(name("Music")?.text).toBe("Sam");
+    cards.delete("Math");
+    expect(name("Math")?.text).toBe("Ama");
+    expect(targets(true)).toContainEqual({subject:"Art",templateId:template.id});
+    cards.set("Art", other);
+    expect(name("Art")?.fontSize).toBe(21);
+    expect(name("Art")?.text).toBe("Sam");
+    cards.set("Math", other);
+    expect(name("Math")).toBeUndefined();
+  });
+
+  it("updates a selected row across mixed templates, then adjusts just one copy group", () => {
+    const job=createSubjectDesign("Set",{name:"Ama",grade:"2",school:"West"},["Art","Math"],template,"English");
+    const other={...template,id:"alternate"};
+    job.phoneNumber="0771234567";
+    const targets=[{subject:"Art",templateId:template.id},{subject:"Math",templateId:other.id}];
+    const sizes=()=>targets.map(({subject},i)=>{
+      const card=createStyledPrintSticker(job,subject,i?other:template);
+      const name=visibleStickerTexts(card).find(t=>t.field==="name")!;
+      return getStickerTextFit(name,card).fontSize;
+    });
+    job.cardAdjustments=adjustStickerRows(job,targets,"name",{fontSize:17});
+    expect(sizes()).toEqual([17,17]);
+    job.cardAdjustments=adjustStickerRows(job,[targets[1]],"name",{fontSize:28});
+    expect(sizes()).toEqual([17,28]);
+    job.cardAdjustments=adjustStickerRows(job,targets,"name",{x:44});
+    expect(sizes()).toEqual([17,28]);
+    job.cardAdjustments=adjustStickerRows(job,[targets[1]],"name",{fontSize:undefined});
+    expect(visibleStickerTexts(createStyledPrintSticker(job,"Math",other)).find(t=>t.field==="name"))
+      .toMatchObject({x:44,manualFontSize:false,fillTextBox:true});
+  });
+  it("balances blank rows and keeps the original sizes on the other cards", () => {
+    const job = createSubjectDesign("A", { name: "Amaya", grade: "3", school: "Central" }, ["Science"], studentLabelTemplates[1], "English");
+    const normal = visibleStickerTexts(createPrintSticker(job, "Science"));
+    const blank = visibleStickerTexts(createPrintSticker(job, "")).sort((a, b) => a.y - b.y);
+    expect(blank).toHaveLength(3);
+    expect(blank[1].y - blank[0].y).toBeCloseTo(blank[2].y - blank[1].y);
+    for (const field of blank) {
+      expect(field.fontSize).toBe(normal.find(t => t.field === field.field)?.fontSize);
+    }
+    job.cardAdjustments = [{ templateId: job.templateId, subject: "", rows: { grade: { fontSize: 14, y: 43 } } }];
+    expect(visibleStickerTexts(createPrintSticker(job, "")).find(t => t.field === "grade")).toMatchObject({ fontSize: 14, y: 43 });
+    expect(visibleStickerTexts(createPrintSticker(job, "Science"))).toEqual(normal);
+    job.cardAdjustments = [];
+    job.phoneNumber = "0771234567";
+    const row = (subject: string) => visibleStickerTexts(createPrintSticker(job, subject)).find(t => t.field === "name")!;
+    expect(row("").height).toBe(row("Science").height);
+  });
+
+  it("fits long subject names and keeps a manual size scoped to one subject", () => {
+    const name = "Information and Communication Technology";
+    const job = createSubjectDesign("A", { name: "Amaya", grade: "3", school: "" }, [name, "ICT"], studentLabelTemplates[1], "English");
+    const subjectFit = (subject: string) => getStickerTextFit(visibleStickerTexts(createPrintSticker(job, subject)).find(t => t.field === "subject")!, job);
+    const automatic = subjectFit(name);
+    expect(automatic.fits).toBe(true);
+    expect(automatic.fontSize).toBeLessThan(subjectFit("ICT").fontSize);
+    job.cardAdjustments = [{ templateId: job.templateId, subject: name, rows: { subject: { fontSize: 8 } } }];
+    expect(subjectFit(name).fontSize).toBe(8);
+    expect(subjectFit("ICT").fontSize).toBeGreaterThan(8);
+    job.cardAdjustments = [];
+    expect(subjectFit(name)).toEqual(automatic);
+  });
+
+  it("prints mixed quantities with optional school, phone and extra fields on student labels", () => {
+    const fillIn = studentLabelTemplates.find(t => t.id === "bw-school-fill-in")!;
+    const job = createSubjectDesign("Amaya", { name: "Amaya", grade: "5", school: "ABC" }, ["Maths"], fillIn, "English");
+    job.phoneNumber = "077 123 4567";
+    job.extraDetails = [{ label: "Class", value: "B" }, { label: "Bus", value: "" }];
+    job.omitSchoolWithoutSubject = true;
+    Object.assign(job, sheetSelection(job, [{ subject: "Maths", copies: 2 }, { subject: "", copies: 3 }]));
+    const reopened = JSON.parse(JSON.stringify(job));
+    expect(expandPrintSubjectCopies(getPrintSubjectCopies(reopened))).toEqual(["Maths", "Maths", "", "", ""]);
+    const regular = visibleStickerTexts(createPrintSticker(reopened, "Maths"));
+    expect(regular.map(getDisplayText)).toEqual(["Name: Amaya", "Grade: 5", "Subject: Maths", "School: ABC", "T.P. No.: 077 123 4567", "Class: B"]);
+    expect(visibleStickerTexts(createPrintSticker(reopened, "")).map(getDisplayText)).toEqual(["Name: Amaya", "Grade: 5", "T.P. No.: 077 123 4567", "Class: B"]);
+    const alternate = createStyledPrintSticker(reopened, "Maths", studentLabelTemplates[1]);
+    expect(visibleStickerTexts(alternate).map(getDisplayText)).toContain("T.P. No.: 077 123 4567");
+    alternate.hideCaptions = true;
+    expect(visibleStickerTexts(alternate).map(getDisplayText)).toContain("077 123 4567");
+    expect(visibleStickerTexts(alternate).map(getDisplayText)).toContain("B");
+  });
+
+  it("fits visible rows to the selected template and hides captions without losing them", () => {
+    const job = createSubjectDesign("Amaya", { name: "Amaya", grade: "5", school: "" }, ["Science"], template, "English");
+    job.texts = job.texts.map(t => ({ ...t, prefix: "Label" }));
+    job.hideCaptions = true;
+    job.writingAreas = { other: { top: 50, left: 10, width: 80, height: 40 } };
+    const original = createPrintSticker(job, "Science");
+    expect(visibleStickerTexts(original).find(t => t.field === "name")?.x).toBe(job.texts.find(t => t.field === "name")?.x);
+    expect(visibleStickerTexts(original).map(getDisplayText)).toContain("Amaya");
+    expect(job.texts[0].prefix).toBe("Label");
+    const card = createStyledPrintSticker(job, "Science", { ...template, id: "other" });
+    const rows = visibleStickerTexts(card);
+    expect(rows.length).toBeGreaterThan(1);
+    rows.forEach((row, i) => {
+      expect(row.x).toBe(50);
+      expect(row.y - row.height! / 2).toBeGreaterThanOrEqual(50);
+      expect(row.y + row.height! / 2).toBeLessThanOrEqual(90);
+      if (i) expect(row.y).toBeGreaterThan(rows[i - 1].y);
+      expect(row.fillTextBox).toBe(true);
+      expect(row.prefix).toBe("");
+    });
+  });
+
   it("keeps English names, local names and quantities after reopening a mixed job", () => {
     const subjects = ["සිංහල", "Science", "English Dictation", "Spoken English"];
     const job = createSubjectDesign("Amaya", { name: "අමායා", grade: "5 ශ්‍රේණිය", school: "පාසල" },
@@ -47,6 +167,26 @@ describe("subject-specific A4 printing", () => {
     const staged = resizeSticker(resizeSticker(design, { widthMm: 180, heightMm: 45 }), { widthMm: 180, heightMm: 90 });
     expect(staged.texts[0].fontSize).toBeCloseTo(resized.texts[0].fontSize);
     expect(resized.texts[0].fontSize).toBe(design.texts[0].fontSize * 2);
+  });
+
+  it("keeps a selected row edit local when resizing all assigned templates", () => {
+    const science = { ...template, id: "science", widthMm: 60, heightMm: 30 };
+    const job: typeof design = {
+      ...design, cardAdjustments: [
+        { subject: "Science", templateId: "science", rows: { grade: { text: "Class B", fontSize: 10 } } },
+        { subject: "English", templateId: template.id, rows: { name: { fontSize: 18 } } }
+      ]
+    };
+    const resized = resizeStickerSet(job, [science, science], { widthMm: 90, heightMm: 45 });
+    const restored = JSON.parse(JSON.stringify(resized));
+    const card = createStyledPrintSticker(restored, "Science", science);
+    expect(card).toMatchObject({ widthMm: 90, heightMm: 45 });
+    expect(visibleStickerTexts(card).find(t => t.field === "grade")).toMatchObject({ text: "Class B", fontSize: 15 });
+    expect(visibleStickerTexts(createStyledPrintSticker(restored, "History", science)).some(t => t.text === "Class B")).toBe(false);
+    const narrow = resizeStickerSet(restored, [science], { widthMm: 70 });
+    expect(narrow).toMatchObject({ widthMm: 70, heightMm: 45 });
+    expect(narrow.templateStickerSizes?.science).toEqual({ widthMm: 70, heightMm: 45 });
+    expect(job.cardAdjustments?.[0].rows.grade?.fontSize).toBe(10);
   });
 
   it("changes only the selected template and dimension for every subject using that template", () => {

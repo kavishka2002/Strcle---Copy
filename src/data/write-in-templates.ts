@@ -1,3 +1,4 @@
+import { storyAssets, storyWriteIns } from "./story-labels";
 import type { LanguageMode, StickerDesign, StickerTemplate, TextElement } from "@/types";
 import { createDesign } from "../lib/design";
 
@@ -16,6 +17,9 @@ const themes = [
 export const writeInAssetUrls = Object.fromEntries(themes.flatMap(({ id }) => ["frame", "mascot"].map(part =>
   [`write-in-${id}-${part}`, `/stickers/write-in/${id}-${part}.webp`]
 )));
+
+Object.assign(writeInAssetUrls,storyAssets);
+writeInAssetUrls["write-in-green-circle"] = "/stickers/write-in/green-circle.svg";
 
 const writeInFields = ["name", "grade", "school", "subject"] as const;
 type WriteInField = typeof writeInFields[number];
@@ -37,6 +41,21 @@ export const writeInTemplates: StickerTemplate[] = themes.map(({ id, name, ink }
   }))
 }));
 
+writeInTemplates.push(...storyWriteIns);
+
+const circleFields = ["name","grade","subject","school"] as const;
+export const circleWriteInTemplate:StickerTemplate = {
+  id:"write-in-green-circle", name:"Green circle", kind:"sticker", labelMode:"full",
+  widthMm:80,heightMm:80,radius:999,background:"#ffffff",backgroundAssetId:"write-in-green-circle",
+  borderColor:"#739954",borderWidth:0,borderStyle:"solid",accent:"#739954",layout:"centered",
+  decoration:"",favourite:false,createdAt:0,updatedAt:0,
+  texts:circleFields.map((field,i):TextElement=>({
+    id:"green-circle-"+field,field,text:"",visible:true,fontFamily:"Nunito",sinhalaFontFamily:"Noto Sans Sinhala",
+    bold:false,fontSize:13,color:"#182218",align:"left",wrap:false,x:50,y:37.25+i*8.5,
+    width:67,height:8.4,rotation:0,lineHeight:1.15,letterSpacing:0
+  }))
+};
+
 const captions: Record<LanguageMode, WriteInDetails> = {
   English: { name: "Name", grade: "Grade", school: "School", subject: "Subject" },
   Sinhala: { name: "නම", grade: "ශ්‍රේණිය", school: "පාසල", subject: "විෂය" },
@@ -50,8 +69,12 @@ export function createFillableSticker(
   mode: FillableMode,
   details: WriteInDetails,
   includeSubject: boolean,
-  customDetails: Record<string, string> = {}
+  customDetails: Record<string, string> = {},
+  options:{diameter?:number; fontSizes?:Partial<Record<WriteInField,number>>} = {}
 ): StickerDesign {
+  const circle=template.id===circleWriteInTemplate.id;
+  const subjects=mode==="filled" && (includeSubject || template.labelMode==="subject")
+    ? [...new Set(details.subject.split(/\r?\n/).map(value=>value.trim()).filter(Boolean))] : [];
   const source = template.texts?.length === 0 ? { ...template, texts: undefined } : template;
   const design = createDesign(mode === "filled" ? details.name.trim() || template.name : template.name, details, source, language);
   const isNewTemplate = writeInTemplates.some(item => item.id === template.id);
@@ -68,13 +91,19 @@ export function createFillableSticker(
     const visible = template.labelMode === "name" ? key === "name"
       : template.labelMode === "subject" ? key === "subject"
         : (key !== "subject" || includeSubject) && template.texts?.find(item => item.field === key)?.visible !== false;
-    const text = mode === "filled" ? details[key].trim() : "";
+    const text = mode === "filled" ? (key==="subject"?subjects[0]??"":details[key].trim()) : "";
     return {
-      ...field, text, visible: visible && (mode === "blank" || Boolean(text)), wrap: false,
+      ...field, text, visible: visible && (circle || mode === "blank" || Boolean(text)), wrap: false,
+      fontSize:options.fontSizes?.[key] ?? field.fontSize,
+      ...(circle && !includeSubject ? {y:38.8+["name","grade","school"].indexOf(key)*11.2,height:11} : {}),
       ...(isNewTemplate && !includeSubject ? { y: 28 + writeInFields.indexOf(key) * 21 } : {}),
       prefix: captions[language][key],
-      placeholder: mode === "blank" ? "........................" : undefined
+      placeholder: circle && !text ? ".".repeat(30) : mode === "blank" ? "........................" : undefined
     };
   });
-  return { ...design, texts, fillableMode: mode };
+  const diameter=options.diameter??80;
+  return { ...design, texts, fillableMode: mode,
+    ...(circle ? {widthMm:diameter,heightMm:diameter}:{}),
+    ...(subjects.length>1 && texts.some(t=>t.field==="subject" && t.visible)?{printSubjects:subjects}:{})
+  };
 }

@@ -1,7 +1,7 @@
 import type { StickerDesign } from "@/types";
 import { titleStops } from "./sticker-paint";
 import { resolvedFontWeight, textFontStack } from "./font-catalog";
-import { getDisplayText, getStickerTextFit } from "./text-layout";
+import { visibleStickerTexts, getDisplayText, getStickerTextFit } from "./text-layout";
 
 const CSS_PIXELS_PER_MM = 96 / 25.4;
 const EXPORT_PIXELS_PER_MM = 300 / 25.4;
@@ -123,7 +123,12 @@ export async function renderStickerPng(design: StickerDesign, urls: Record<strin
     ctx.restore();
   });
 
-  for (const text of design.texts.filter(field => field.visible && (field.text.trim() || field.placeholder))) {
+  const area = design.writingAreas?.[design.templateId];
+  if (area) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(width * area.left / 100, height * area.top / 100, width * area.width / 100, height * area.height / 100);
+  }
+  for (const text of visibleStickerTexts(design)) {
     const { fontSize } = getStickerTextFit(text, design);
     const boxWidth = width * text.width / 100;
     const boxHeight = height * (text.height ?? 20) / 100;

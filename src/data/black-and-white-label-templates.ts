@@ -66,6 +66,15 @@ export const blackAndWhiteLabelTemplates = [
     text("school", 55, 16, "Seela"),
     text("subject", 77, 22, "Seela")
   ], { borderWidth: 1.4 }),
+  label("bw-title-band","Bold Subject & Student",[
+    text("subject",19,26,"Saddha",{bold:true,height:26}),
+    text("name",43,19,"Abhaya Libre",{bold:true}),
+    text("grade",62,16,"Abhaya Libre"),
+    text("school",81,16,"Abhaya Libre")
+  ],{radius:6,borderWidth:1.2}),
+  label("bw-slim","Slim School Lines",(["name","school","grade","subject"] as const).map((key,i)=>
+    text(key,17+i*22,14,"Abhaya Libre",{align:"left",prefix:["Name","School","Grade","Subject"][i]})),
+    {heightMm:32,radius:5,innerBorder:false,borderWidth:0.4}),
   label("bw-rounded-student", "Black & White Rounded Student Label", [
     text("name", 21, 25, "Saddha", { bold: true }),
     text("grade", 42, 19, "Saddha", { bold: true }),
@@ -73,5 +82,15 @@ export const blackAndWhiteLabelTemplates = [
     text("subject", 82, 17, "Viriya")
   ], { radius: 9, innerBorder: false })
 ];
+
+// Keep the dotted write-in original available for blank sheets.
+export const studentLabelTemplates = blackAndWhiteLabelTemplates.map(template =>
+  template.id !== "bw-school-fill-in" ? template : {
+    ...template,
+    texts: (["name", "grade", "subject", "school"] as const).map((field, i) =>
+      text(field, 17 + i * 22, 18, "Abhaya Libre", {
+        prefix: ["Name", "Grade", "Subject", "School"][i], align: "left"
+      }))
+  });
 
 export const blackAndWhiteLabelTemplateIds = new Set(blackAndWhiteLabelTemplates.map(template => template.id));
