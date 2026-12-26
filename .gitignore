@@ -26,3 +26,6 @@ dist/
 /.next-v*/
 /*-1019.log
 /builder-1019.json
+
+# Local Codex backups are not release source or Git submodules
+/.codex-backups/
