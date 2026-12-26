@@ -973,6 +973,7 @@ export function StickerStudio() {
   const [openingSubjectSet, setOpeningSubjectSet] = useState(false);
   const [subjectCardIds, setSubjectCardIds] = useState<string[]>([]);
   const [cardLayouts, setCardLayouts] = useState<Record<string, SubjectCardLayout>>({});
+  const [cardTemplateSources, setCardTemplateSources] = useState<Record<string, string>>({});
   const [cardPreviewLimit, setCardPreviewLimit] = useState(12);
   const [stalePrintId, setStalePrintId] = useState<string>();
   const [subjectCardDetails, setSubjectCardDetails] = useState({ name: "", school: "", grade: "", classDivision: "", tamilName: "", tamilSchool: "", englishName: "", englishSchool: "" });
@@ -2527,7 +2528,7 @@ export function StickerStudio() {
     setCustomWidthInput(formatMeasurement(customSizeTemplate.widthMm, "in"));
     setCustomHeightInput(formatMeasurement(customSizeTemplate.heightMm, "in"));
     setSubjectCardDetails({ name: "", school: "", grade: "", classDivision: "", tamilName: "", tamilSchool: "", englishName: "", englishSchool: "" });
-    setWriteSubjectLater(false);setSubjectCardIds(initialSubjects); setCardLayouts({}); setSubjectCardSearch(""); setSubjectCardGroup("featured");
+    setWriteSubjectLater(false);setSubjectCardIds(initialSubjects); setCardLayouts({}); setCardTemplateSources({}); setSubjectCardSearch(""); setSubjectCardGroup("featured");
     setCardLanguage(section==="Subject-only stickers" ? language==="Sinhala + English"?"Sinhala":language : undefined);
     setCardsOnly(only); setSubjectCardLayout(layout); setCardPreviewLimit(12);
     setKind(cover ? "cover" : "sticker"); setSelectedTemplateId(cover ? "cover-rose-garden" : "art-tiger");
@@ -2908,13 +2909,14 @@ export function StickerStudio() {
     const englishGrade = details.grade ? formatGradeAndClass(details.grade, details.classDivision, "English", true, gradeClassFormat) : "";
     const previewCard=(id:string,layout:SubjectCardLayout)=>{
           const subject=catalog.find(item=>item.id===id)!;
+          const artworkSource = catalog.find(item => item.id === cardTemplateSources[id]) ?? subject;
           const english=englishIds.has(id);
           return createDesign(subject.en, {
             name: (english ? details.englishName : tamil ? details.tamilName : details.name) || (tamil ? "மாணவரின் பெயர்" : english ? "Student name" : "ශිෂ්‍ය නම"),
             school: (english ? details.englishSchool : tamil ? details.tamilSchool : details.school) || (tamil ? "பாடசாலையின் பெயர்" : english ? "School name" : "පාසලේ නම"),
             grade: (english ? englishGrade : localGrade) || (tamil ? "தரம் 11" : english ? "Grade 11" : "11 ශ්‍රේණිය"),
             subject: writeSubjectLater ? writeInSubject(english?"English":medium) : cardLabel(subject)
-          }, subjectCardTemplate(subject, layout, cardsOnly), english ? "English" : medium);
+          }, subjectCardTemplate(subject, layout, cardsOnly, artworkSource), english ? "English" : medium);
     };
     const createCards = async (print = false) => {
       if (!selectedSubjects.length) return;
@@ -2942,7 +2944,7 @@ export function StickerStudio() {
         if (current && !await persistDesign(current)) return;
         const design = createSubjectCardCollection(selectedSubjects.map(subject => subject.id),
           { name: tamil ? details.tamilName : details.name, grade: localGrade, school: tamil ? details.tamilSchool : details.school },
-          { name: details.englishName, grade: englishGrade, school: details.englishSchool }, catalog, subjectCardLayout, medium, cardLayouts, englishIds, cardsOnly, writeSubjectLater);
+          { name: details.englishName, grade: englishGrade, school: details.englishSchool }, catalog, subjectCardLayout, medium, cardLayouts, englishIds, cardsOnly, writeSubjectLater, cardTemplateSources);
         if (!await persistDesign(design)) return;
         setGeneratedBatch([]);
         setPreviewSubject("");
@@ -3109,6 +3111,24 @@ export function StickerStudio() {
             }}>
             {layouts.map(layout => <option key={layout.id} value={layout.id}>{layout.label}</option>)}
           </select>}
+          {selected && <label className="field-label mt-1 block">Use template from
+            <select aria-label={`${cardLabel(subject)} template source`} className="text-input mt-1"
+              value={cardTemplateSources[subject.id] ?? subject.id}
+              onChange={event => {
+                const sourceId = event.target.value;
+                setStalePrintId(design?.id);
+                setCardTemplateSources(previous => {
+                  const next = { ...previous };
+                  if (!sourceId || sourceId === subject.id) delete next[subject.id];
+                  else next[subject.id] = sourceId;
+                  return next;
+                });
+              }}>
+              <option value={subject.id}>Own {cardLabel(subject)} template</option>
+              {selectedSubjects.filter(source => source.id !== subject.id).map(source =>
+                <option key={source.id} value={source.id}>Use {cardLabel(source)} template</option>)}
+            </select>
+          </label>}
           </div>;
         })}
       </div>

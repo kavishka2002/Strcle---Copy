@@ -67,6 +67,15 @@ describe("subject card designer", () => {
       { subject: "Science", templateId: "subject-card-science-subject-first" }
     ]);
   });
+  it("reuses one subject artwork template for another subject", () => {
+    const design = createSubjectCardCollection(["mathematics", "science"], sinhala, english,
+      getSubjectCardCatalog(), "colourful", "Sinhala", {}, undefined, false, false, { science: "mathematics" });
+    const scienceStyle = design.printSubjectStyles?.[1]!;
+    expect(scienceStyle.templateId).toBe("subject-card-mathematics-colourful");
+    const template = subjectCardTemplates.find(item => item.id === scienceStyle.templateId)!;
+    const scienceCard = createStyledPrintSticker(design, scienceStyle.subject, template);
+    expect(scienceCard.images.some(image => image.assetId === "subject-card-mathematics-emblem")).toBe(true);
+  });
 
   it.each(["English", "Tamil"] as const)("prints the entire catalog in %s with matching artwork", medium => {
     const catalog = getSubjectCardCatalog();

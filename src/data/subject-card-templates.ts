@@ -235,8 +235,8 @@ subjectCardTemplates.push(...illustratedOnlyTemplates);
 
 const templatesById = new Map(subjectCardTemplates.map(template => [template.id, template]));
 
-export function subjectCardTemplate(subject: SubjectCardOption, layout: SubjectCardLayout, only=false) {
-  const base = `subject-card-${subject.artworkId}`;
+export function subjectCardTemplate(subject: SubjectCardOption, layout: SubjectCardLayout, only=false, artworkSource = subject) {
+  const base = `subject-card-${artworkSource.artworkId}`;
   if (only) return templatesById.get(base+"-"+layout+"-only") ?? templatesById.get(base+"-petal-only")!;
   return templatesById.get(layout === "classic" ? base : `${base}-${layout}`)!;
 }
@@ -255,15 +255,20 @@ export function createSubjectCardCollection(
   layouts: Readonly<Record<string, SubjectCardLayout>> = {},
   englishIds?: ReadonlySet<string>,
   only=false,
-  writeIn=false
+  writeIn=false,
+  templateSources: Readonly<Record<string, string>> = {}
 ): StickerDesign {
   const ids = new Set(selected);
+  const subjectById = new Map(catalog.map(subject => [subject.id, subject]));
   const entries = catalog.filter(subject => ids.has(subject.id))
-    .map(subject => ({
+    .map(subject => {
+      const artworkSource = subjectById.get(templateSources[subject.id] ?? subject.id) ?? subject;
+      return {
       subject: englishIds?.has(subject.id) ? subject.en
         : englishIds && medium === "Sinhala" ? subject.si.trim() || subject.en : subjectCardLabel(subject, medium),
-      english: englishIds?.has(subject.id), template: subjectCardTemplate(subject, layouts[subject.id] ?? layout, only)
-    }));
+      english: englishIds?.has(subject.id), template: subjectCardTemplate(subject, layouts[subject.id] ?? layout, only, artworkSource)
+      };
+    });
   const first = entries[0];
   if (!first) throw new RangeError("Select at least one subject.");
   const base = { ...first.template, id: "subject-card-collection" };
