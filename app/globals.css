@@ -3875,3 +3875,64 @@ html[data-theme="dark"] .sheet-workspace .sheet-summary :is(small, .eyebrow) { c
   .alphabet-pictures small { font-size: 6mm !important; }
   .alphabet-round { width: 34mm !important; height: 34mm !important; font-size: 21mm !important; }
 }
+
+/* Keep the studio controls readable on Sinhala/Tamil screens. These are UI
+   sizes only; sticker text sizes remain controlled by the design itself. */
+@media screen {
+  html .studio-shell .nav-item { min-height: 44px; font-size: .875rem; line-height: 1.4; }
+  html .studio-shell .sidebar-label { font-size: .75rem; letter-spacing: .08em; }
+  html .studio-shell .breadcrumb { font-size: .9375rem; }
+  html .studio-shell .text-input { min-height: 44px; font-size: .9375rem; }
+  html .studio-shell .field-label { font-size: .9375rem; line-height: 1.5; }
+  html .studio-shell .subject-pill,
+  html .studio-shell .filter-chip { padding: 8px 12px; font-size: .875rem; }
+  html .studio-shell .small-action,
+  html .studio-shell .secondary-button,
+  html .studio-shell .primary-button { font-size: .875rem; }
+  html .studio-shell .print-studio { font-size: .9375rem; }
+  html .studio-shell .print-studio .text-xs { font-size: .8125rem; }
+  html .studio-shell .print-studio .text-sm { font-size: .9375rem; }
+  html .studio-shell .print-studio .back-link { font-size: .875rem; }
+  html .studio-shell .print-studio .subject-template-options button,
+  html .studio-shell .print-studio .subject-template-hover-preview { font-size: .875rem; }
+  html .studio-shell .print-studio .subject-quantity-heading b { font-size: .9375rem; }
+  html .studio-shell .print-studio .subject-quantity-heading p { font-size: .8125rem; }
+  html .studio-shell .print-studio .subject-quantity-heading strong,
+  html .studio-shell .print-studio .subject-quantity-name { font-size: .8125rem; }
+  html .studio-shell .print-studio .subject-quantity-controls button { width: 32px; height: 32px; }
+  html .studio-shell .print-studio .subject-quantity-controls input { min-height: 34px; font-size: .875rem; }
+  html .studio-shell .print-studio .sheet-summary { font-size: .875rem; }
+  html .studio-shell .print-studio .sheet-summary small { font-size: .8125rem; }
+  html .studio-shell .print-studio .tip-card b { font-size: .875rem; }
+  html .studio-shell .print-studio .tip-card p { font-size: .8125rem; }
+}
+
+.editor-quick-guide {
+  border: 1px solid var(--studio-line, #29435f);
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--studio-panel, #12253d), #173651);
+  padding: 14px;
+  color: var(--studio-ink, #f2f7ff);
+  box-shadow: 0 12px 28px rgb(2 14 30 / 18%);
+}
+.editor-quick-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.editor-quick-heading > div { display: flex; min-width: 0; align-items: center; gap: 9px; }
+.editor-quick-heading > div > svg { flex: none; color: #a8d4ff; }
+.editor-quick-heading b { display: block; font-size: 14px; }
+.editor-quick-heading span { display: block; margin-top: 2px; color: #b8cde5; font-size: 11px; }
+.editor-quick-heading strong { border: 1px solid #5f9fd0; border-radius: 99px; background: #244e73; padding: 4px 7px; color: #dff2ff; font-size: 9px; letter-spacing: .08em; }
+.editor-quick-preview { display: grid; min-height: 118px; place-items: center; margin-top: 12px; overflow: hidden; border: 1px solid #477090; border-radius: 12px; background: #eef5fa; padding: 10px; }
+.editor-quick-preview .preview-sticker { width: min(100%, 270px); box-shadow: 0 8px 18px rgb(4 20 38 / 18%); }
+.editor-quick-stats { display: grid; grid-template-columns: 1.4fr .7fr .7fr; gap: 6px; margin-top: 10px; }
+.editor-quick-stats > div { min-width: 0; border: 1px solid #315879; border-radius: 9px; background: #102b47; padding: 7px 8px; }
+.editor-quick-stats small { display: block; color: #9fc0da; font-size: 10px; }
+.editor-quick-stats b { display: block; margin-top: 2px; overflow: hidden; color: #f2f7ff; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.editor-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+.editor-quick-actions button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 6px; border: 1px solid #6ea7ce; border-radius: 9px; background: #a8d4ff; padding: 7px 8px; color: #102b47; font-size: 12px; font-weight: 750; }
+.editor-quick-actions button:last-child { border-color: #416c8e; background: #1c3b5b; color: #eaf5ff; }
+.editor-quick-actions button:hover { filter: brightness(1.08); }
+.editor-quick-guide > p { display: flex; align-items: flex-start; gap: 6px; margin: 10px 2px 0; color: #b8cde5; font-size: 11px; line-height: 1.5; }
+.editor-quick-guide > p svg { flex: none; margin-top: 2px; color: #a8d4ff; }
+@media screen and (max-width: 1023px) {
+  .editor-quick-guide { order: -3; }
+}

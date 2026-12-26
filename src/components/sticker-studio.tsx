@@ -156,6 +156,10 @@ function stickerImageStyle(image: DesignImage): CSSProperties {
   };
 }
 const photoShowcaseUrls = Object.fromEntries(photoStickerAssets.map(asset => [asset.id, `/custom-art/${asset.file}`]));
+const bundledAssetUrls = Object.fromEntries([
+  ...starterArtwork.map(asset => [asset.id, `/starter-art/${asset.file}`] as const),
+  ...[...customArtworkAssets, ...photoStickerAssets, ...kawaiiSchoolAssets].map(asset => [asset.id, `/${asset.folder ?? "custom-art"}/${asset.file}`] as const)
+]);
 const formatMeasurement = (millimeters: number, unit: MeasurementUnit) =>
   Number(millimetersToMeasurement(millimeters, unit).toFixed(3)).toString();
 const formatMillimeters = (millimeters: number) => Number(millimeters.toFixed(2)).toString();
@@ -166,6 +170,8 @@ const isCircularSticker = (design: Pick<StickerDesign, "widthMm" | "heightMm" | 
   design.widthMm === design.heightMm && design.radius * 0.2646 >= design.widthMm / 2 - 0.1;
 const stickerCornerRadius = (design: StickerDesign) => isCircularSticker(design) ? "50%" : `${design.radius}px`;
 const printCornerRadius = (design: StickerDesign) => isCircularSticker(design) ? "50%" : `${design.radius * 0.2646}mm`;
+const outerCirclePadding = (design: Pick<StickerDesign, "outerCircle" | "outerCircleGap">) =>
+  design.outerCircle ? (design.outerCircleGap ?? 30) / 2 : 0;
 const tamilFieldLabels = (texts: TextElement[]) => texts.map(text => ({
   ...text,
   customLabel: text.customLabel && translateUiText(text.customLabel, "ta"),
@@ -647,6 +653,51 @@ function SubjectPhotoPicker({ subject, assetId, assets, assetUrls, hasSharedPhot
   </div></LocalizedUi>;
 }
 
+function BackgroundPhotoPicker({ assetId, assets, assetUrls, onChange, onUpload, onRemoveBackground, onClear, cuttingPhoto }: {
+  assetId?: string;
+  assets: ImageAsset[];
+  assetUrls: Record<string, string>;
+  onChange: (assetId: string | undefined) => void;
+  onUpload: (files: FileList | null) => void | Promise<void>;
+  onRemoveBackground: (assetId: string) => void | Promise<void>;
+  onClear: () => void;
+  cuttingPhoto: boolean;
+}) {
+  const imageAssets = assets.filter(asset => asset.type.startsWith("image/"));
+  const selected = imageAssets.find(asset => asset.id === assetId);
+  return <section className="mt-4 rounded-xl border border-[#e6ece9] bg-[#f8fbf9] p-3">
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <b className="text-sm">Photo background</b>
+        <p className="mt-1 text-[10px] leading-4 text-slate-500">Upload a photo for the sticker background, or cut out its subject first.</p>
+      </div>
+      {assetId && <button type="button" className="small-action danger" onClick={onClear}><Trash2 size={13}/> Clear</button>}
+    </div>
+    <div className="mt-3 flex flex-wrap gap-2">
+      <label className="secondary-button inline-flex cursor-pointer focus-within:ring-2 focus-within:ring-[#397b68]">
+        <Upload size={14}/> Upload background photo
+        <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={event => {
+          void onUpload(event.currentTarget.files);
+          event.currentTarget.value = "";
+        }}/>
+      </label>
+      <select className="text-input min-w-0 flex-1" aria-label="Choose a saved background photo" value={assetId ?? ""}
+        onChange={event => onChange(event.target.value || undefined)}>
+        <option value="">Choose saved photo</option>
+        {imageAssets.map(asset => <option key={asset.id} value={asset.id}>{asset.name}</option>)}
+      </select>
+    </div>
+    {selected && assetUrls[selected.id] && <div className="mt-3 flex items-center gap-3 rounded-lg bg-white p-2">
+      <img src={assetUrls[selected.id]} alt="" className="h-12 w-12 rounded-md object-contain"/>
+      <div className="min-w-0 flex-1"><b className="block truncate text-xs">{selected.name}</b><span className="text-[10px] text-slate-500">This photo is behind the sticker text.</span></div>
+      <button type="button" className="small-action" disabled={cuttingPhoto} onClick={() => void onRemoveBackground(selected.id)}>
+        <WandSparkles size={13}/> {cuttingPhoto ? "Cutting out..." : "Remove photo background"}
+      </button>
+    </div>}
+    {!imageAssets.length && <p className="mt-2 text-[10px] text-slate-500">Upload a PNG, JPG, JPEG, or WebP photo to get started.</p>}
+  </section>;
+}
+
 const normalizeDesign = (design: StickerDesign): StickerDesign => {
   const subjects = design.printSubjects?.map(subject => subject.trim()).filter(Boolean) ?? [];
   const combinedSubject = subjects.join(" • ");
@@ -906,6 +957,7 @@ export function StickerStudio() {
   const [detailsPreviewKey, setDetailsPreviewKey] = useState("");
   const [subjectPhotos, setSubjectPhotos] = useState<Map<string, string | null>>(() => new Map());
   const [sharedSubjectPhoto, setSharedSubjectPhoto] = useState<string>();
+  const [draftBackgroundAssetId, setDraftBackgroundAssetId] = useState<string | null | undefined>();
   const [photoApplySelection, setPhotoApplySelection] = useState<string[]>([]);
   const [selectedPhotoLayerId, setSelectedPhotoLayerId] = useState<string | null>(null);
   const [editPhotoThisCardOnly, setEditPhotoThisCardOnly] = useState(true);
@@ -991,7 +1043,7 @@ export function StickerStudio() {
     return () => document.fonts.removeEventListener("loadingdone", updateFontMeasurements);
   }, []);
   const [uploadedAssetUrls, setUploadedAssetUrls] = useState<Record<string, string>>({});
-  const assetUrls = useMemo(() => ({ ...uploadedAssetUrls, ...premiumReferenceAssetUrls, ...subjectCardAssetUrls, ...writeInAssetUrls, ...princessAssets, ...scholarAssets }), [uploadedAssetUrls]);
+  const assetUrls = useMemo(() => ({ ...uploadedAssetUrls, ...bundledAssetUrls, ...premiumReferenceAssetUrls, ...subjectCardAssetUrls, ...writeInAssetUrls, ...princessAssets, ...scholarAssets }), [uploadedAssetUrls]);
 
   const refresh = useCallback(async () => {
     try {
@@ -1286,7 +1338,7 @@ export function StickerStudio() {
     });
   }, [browsedSubjects, language, subjectSearch, transliterationStatus]);
   const printSubjects = useMemo(() => design ? getPrintSubjects(design) : [], [design]);
-  const circleLayoutGap = design?.outerCircle ? (design.outerCircleGap ?? 30) : 0;
+  const circleLayoutGap = design ? outerCirclePadding(design) : 0;
   const layoutWidth = (design?.widthMm ?? 0) + circleLayoutGap * 2;
   const layoutHeight = (design?.heightMm ?? 0) + circleLayoutGap * 2;
   // The circle expands the sticker footprint; keep the user's paper margin unchanged.
@@ -1337,7 +1389,10 @@ export function StickerStudio() {
     const [width, height] = printOrientation === "portrait" ? [210, 297] : [297, 210];
     try {
       if (styledCards && [...styledCards.values()].some(card => card.widthMm !== design.widthMm || card.heightMm !== design.heightMm)) {
-        const mixed = arrangeMixedSheets(printStickerSubjects.map(subject => styledCards.get(subject)!), layoutMargin, gapX + circleLayoutGap * 2, gapY + circleLayoutGap * 2, width, height);
+        const mixed = arrangeMixedSheets(printStickerSubjects.map(subject => {
+          const sticker = styledCards.get(subject)!;
+          return { sticker, widthMm: sticker.widthMm + circleLayoutGap * 2, heightMm: sticker.heightMm + circleLayoutGap * 2 };
+        }), layoutMargin, gapX, gapY, width, height).map(page => page.map(({ sticker, x, y }) => ({ sticker: sticker.sticker, x, y })));
         return { mixed, pages: mixed.length, columns: 0, rows: 0, perPage: 0 };
       }
       return { ...calculateSheetLayout(layoutWidth, layoutHeight, totalPrintStickers, layoutMargin, gapX, gapY, width, height), mixed: undefined };
@@ -1771,6 +1826,7 @@ export function StickerStudio() {
     if (!generatedBatch.some(batchItem => batchItem.id === normalized.id)) setGeneratedBatch([]);
     setUndoHistory([]);
     setDesign(normalized);
+    setDraftBackgroundAssetId(normalized.backgroundAssetId);
     setStalePrintId(undefined);
     setPreviewSubject("");
     setSelectedText(normalized.labelMode === "subject" ? "subject" : "name");
@@ -1847,6 +1903,7 @@ export function StickerStudio() {
     setSubjectStyles(restoredStyles);
     setSubjectPhotos(restoredPhotos);
     setSharedSubjectPhoto(design.sharedSubjectPhotoAssetId);
+    setDraftBackgroundAssetId(design.backgroundAssetId);
     setDraftPhotoLayouts(restoredPhotoLayouts);
     setDraftSharedPhotoLayout(design.sharedSubjectPhotoLayout);
     setDraftLayout({ cardAdjustments: design.cardAdjustments, writingAreas: design.writingAreas, hideCaptions: design.hideCaptions, phoneNumber: design.phoneNumber, extraDetails: design.extraDetails, omitSchoolWithoutSubject: design.omitSchoolWithoutSubject });
@@ -1950,6 +2007,10 @@ export function StickerStudio() {
     const savedSize = draftTemplateSizes?.[selectedTemplate.id];
     if (savedSize && selectedTemplate.id !== CUSTOM_SIZE_TEMPLATE_ID) nextDesign = resizeSticker(nextDesign, savedSize);
     if (kind === "sticker") Object.assign(nextDesign, draftLayout, draftFrames[subjectTemplateId]);
+    if (draftBackgroundAssetId !== undefined) {
+      nextDesign.backgroundAssetId = draftBackgroundAssetId ?? undefined;
+      nextDesign.stretchBackground = Boolean(draftBackgroundAssetId);
+    }
     if (selectedLabelMode === "full") {
       nextDesign.englishGradeOverride = student.englishGrade.trim() || undefined;
       if (!englishSelected && (student.grade.trim() || division.trim())) nextDesign.englishCardGrade = gradeLine.value;
@@ -2164,9 +2225,9 @@ export function StickerStudio() {
     };
     editDesign(update);
   };
-  const removePhotoBackground = async (designId: string, assetId: string, subject?: string) => {
+  const createCutoutAsset = async (assetId: string): Promise<string | undefined> => {
     const source = assets.find(asset => asset.id === assetId);
-    if (!source || cuttingPhoto) return;
+    if (!source || cuttingPhoto) return undefined;
     setCuttingPhoto(true);
     try {
       const image = await cutout(await readPortrait(new File([source.blob], source.name, { type: source.type })));
@@ -2176,12 +2237,27 @@ export function StickerStudio() {
       await db.putAsset({ id, name: source.name.replace(/\.[^.]+$/, "") + " - cutout.png",
         category: "Custom", type: "image/png", blob, createdAt: Date.now() });
       await refresh();
-      const current = currentDesign.current;
-      if (current?.id === designId && (subject === undefined ? current.sharedSubjectPhotoAssetId
-        : resolveSubjectPhoto(current, subject).assetId) === assetId) setDesignSubjectPhoto(designId, subject, id);
+      return id;
     } catch {
       setError("Could not remove the background. Try a clear portrait.");
+      return undefined;
     } finally { setCuttingPhoto(false); }
+  };
+  const removePhotoBackground = async (designId: string, assetId: string, subject?: string, target: "photo" | "background" = "photo") => {
+    const id = await createCutoutAsset(assetId);
+    if (!id) return;
+    const current = currentDesign.current;
+    if (target === "background") {
+      if (current?.id === designId && current.backgroundAssetId === assetId) {
+        patchDesign({ backgroundAssetId: id, stretchBackground: true });
+        setMessage("Photo background removed. The cutout is now behind the sticker text.");
+      }
+      return;
+    }
+    if (current?.id === designId && (subject === undefined ? current.sharedSubjectPhotoAssetId
+      : resolveSubjectPhoto(current, subject).assetId) === assetId) {
+      setDesignSubjectPhoto(designId, subject, id);
+    }
   };
   const uploadLabelPhoto = async (files: FileList | null) => {
     const frame = getLabelPhotoFrame(design?.backgroundAssetId);
@@ -2458,6 +2534,7 @@ export function StickerStudio() {
     setClassDivisionCustom(false); setShowClassDivision(true); setCustomTemplateText({});
     setSubjectsSelected([]); setCustomSubjects([]); setSubjectCopies({}); setSubjectStyles(new Map());
     setSubjectPhotos(new Map()); setSharedSubjectPhoto(undefined); setDraftPhotoLayouts(new Map());
+    setDraftBackgroundAssetId(undefined);
     setDraftSharedPhotoLayout(undefined); setDraftTemplateSizes(undefined); setDraftLayout({}); setDraftFrames({}); setIncludeBlank(false); setStudentMode(false); setSubjectTextStyles(new Map());
     setDetailsPreviewKey(""); setPreviewSubject(""); setSubjectSearch(""); setSubjectCategory("grade");
     setStalePrintId(undefined); setSelectedText("name"); setCopies(1); setPrintPage(0);
@@ -3260,7 +3337,19 @@ export function StickerStudio() {
     const livePreview = applySubjectTextStyles(sizedPreview, savedPreviewStyle?.templateId === detailsStyleId ? savedPreviewStyle?.textStyles : undefined);
     if (kind === "sticker") Object.assign(livePreview, draftLayout, draftFrames[assignedPreviewTemplate?.id ?? subjectTemplateId]);
     livePreview.previewedSubject = previewSubject;
+    if (draftBackgroundAssetId !== undefined) {
+      livePreview.backgroundAssetId = draftBackgroundAssetId ?? undefined;
+      livePreview.stretchBackground = Boolean(draftBackgroundAssetId);
+    }
     const mainTemplatePreview = previewForTemplate(previewTemplate, appLanguage === "ta");
+    const setCreationBackground = async (files: FileList | null) => {
+      const [assetId] = await onUpload(files);
+      if (assetId) setDraftBackgroundAssetId(assetId);
+    };
+    const cutoutCreationBackground = async (assetId: string) => {
+      const cutoutAssetId = await createCutoutAsset(assetId);
+      if (cutoutAssetId) setDraftBackgroundAssetId(cutoutAssetId);
+    };
     if (language === "Tamil" && !activePreviewTemplate.userCreated) livePreview.texts = tamilFieldLabels(livePreview.texts);
     const quickTemplates = templates.filter(t => t.kind === kind && !hasOnlyCustomText(t.texts));
     const quickGroups = [
@@ -3509,7 +3598,11 @@ export function StickerStudio() {
                 if (id) setSubjectPhotos(previous => new Map(previous).set(detailsEntry.key, id));
               }}/>}
             </details>
-          </div>}<div className="preview-stage"><StickerPreview design={withSubjectPhoto(livePreview,
+          </div>}
+          <BackgroundPhotoPicker assetId={draftBackgroundAssetId ?? undefined} assets={assets.filter(asset => asset.type.startsWith("image/"))} assetUrls={assetUrls}
+            onChange={assetId => setDraftBackgroundAssetId(assetId)} onUpload={setCreationBackground}
+            onRemoveBackground={cutoutCreationBackground} onClear={() => setDraftBackgroundAssetId(null)} cuttingPhoto={cuttingPhoto}/>
+          <div className="preview-stage"><StickerPreview design={withSubjectPhoto(livePreview,
             kind === "sticker" && selectedLabelMode !== "name" && detailsEntry
               ? subjectPhotos.has(detailsEntry.key) ? subjectPhotos.get(detailsEntry.key) : sharedSubjectPhoto
               : undefined,
@@ -3874,7 +3967,7 @@ export function StickerStudio() {
           <div className="editor-stage"><div className="sticker-canvas relative overflow-hidden" ref={canvasRef} onPointerMove={event => moveDrag(event, activePreviewSubject)} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} style={{ width: `min(100%, 560px, calc(var(--preview-height, 100vh) * ${design.widthMm / design.heightMm}))`, aspectRatio: `${design.widthMm}/${design.heightMm}`, background: stickerFill(design.background, design.backgroundGradientEnd), border: `${design.borderWidth}px ${design.borderStyle} ${design.borderColor}`, borderRadius: stickerCornerRadius(design), boxShadow: "0 8px 25px #29344a1a", touchAction: "none", containerType: "inline-size" }}>
             {design.backgroundAssetId && assetUrls[design.backgroundAssetId] && <img src={assetUrls[design.backgroundAssetId]} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" style={{ objectFit: design.stretchBackground || design.labelMode === "subject" ? "fill" : "cover" }}/>}
             {design.innerBorder && <div className="pointer-events-none absolute inset-[5px] rounded-[inherit]" style={{ border: `1px solid ${design.borderColor}88` }}/>}
-            {design.outerCircle && <div className="pointer-events-none absolute rounded-full" style={{ inset: `-${(design.outerCircleGap ?? 30) * 2}px`, border: `${design.outerCircleWidth ?? 1}px solid ${design.outerCircleColor ?? "#a8c98d"}` }}/>} 
+            {design.outerCircle && <div className="pointer-events-none absolute rounded-full" style={{ inset: `-${outerCirclePadding(design) * 4}px`, border: `${design.outerCircleWidth ?? 1}px solid ${design.outerCircleColor ?? "#a8c98d"}` }}/>}
             {design.showCutline && <div className="pointer-events-none absolute -inset-1 rounded-[inherit]" style={{ border: "1px dashed #888"}}/>}
             <StickerDecoration variant={design.decoration} accent={editorPreviewDesign.texts.find(text => text.field === "name")?.color ?? design.borderColor} secondary={editorPreviewDesign.texts.find(text => text.field === "grade")?.color ?? design.borderColor}/>
             {editorPreviewDesign.images.map(image => { const asset = assets.find(a => a.id === image.assetId); const isLayer = resolvedPhoto.layers.some(layer => layer.id === image.id); return assetUrls[image.assetId] ? <img key={image.id} src={assetUrls[image.assetId]} alt={asset?.name ?? premiumReferenceCharacters.find(character => character.id === image.assetId)?.name ?? ""} draggable={false} onPointerDown={design.images.some(item => item.id === image.id) ? e => startDrag(e, image.id, "image", image.x, image.y) : undefined} {...(isLayer ? dragSubjectPhotoLayer(image) : editPhoto(image))} className="absolute z-10 object-contain" style={{ ...stickerImageStyle(image), ...(image.id === photo?.id || image.id === selectedPhotoLayerId ? { zIndex: 21, cursor: "move", touchAction: "none" } : {}) }}/> : null; })}
@@ -3896,6 +3989,13 @@ export function StickerStudio() {
         {selectedPhotoLayer && <div className="preview-photo-controls photo-layer-editor"><b>Selected photo · තෝරාගත් photo</b><label className="flex cursor-pointer items-center gap-2 rounded-xl bg-teal-500/10 p-3 text-sm font-bold"><input type="checkbox" checked={!editPhotoThisCardOnly} onChange={event => setEditPhotoThisCardOnly(!event.target.checked)}/> Edit every card · හැම card එකම edit කරන්න</label>{!editPhotoThisCardOnly && <p className="text-xs">Photo size and position changes will apply to matching cards too.</p>}<div className="photo-scope-actions"><button type="button" className={`small-action ${selectedPhotoLayer.shape !== "circle" ? "photo-scope-selected" : ""}`} onClick={() => updateSubjectPhotoLayer({ shape: undefined })}>Full photo</button><button type="button" className={`small-action ${selectedPhotoLayer.shape === "circle" ? "photo-scope-selected" : ""}`} onClick={() => updateSubjectPhotoLayer({ shape: "circle" })}>Round photo</button></div><label>Size<input type="range" min="5" max="60" value={Math.min(60, selectedPhotoLayer.width)} onChange={event => updateSubjectPhotoLayer({ width: Number(event.target.value) })}/></label><label>Horizontal<input type="range" min="0" max="100" value={selectedPhotoLayer.x} onChange={event => updateSubjectPhotoLayer({ x: Number(event.target.value) })}/></label><label>Vertical<input type="range" min="0" max="100" value={selectedPhotoLayer.y} onChange={event => updateSubjectPhotoLayer({ y: Number(event.target.value) })}/></label><button type="button" className="small-action danger" onClick={() => removeSubjectPhotoLayer(selectedPhotoLayer.id)}><Trash2 size={13}/> Remove photo</button></div>}
         </div>
         <aside className="editor-controls space-y-3">
+          <section className="editor-quick-guide">
+            <div className="editor-quick-heading"><div><Sparkles size={18}/><div><b>Your sticker workspace</b><span>Quick preview and useful actions</span></div></div><strong>LIVE</strong></div>
+            <div className="editor-quick-preview"><StickerPreview design={subjectPreviewDesign} assetUrls={assetUrls}/></div>
+            <div className="editor-quick-stats"><div><small>Sticker size</small><b>{formatMillimeters(design.widthMm)} × {formatMillimeters(design.heightMm)} mm</b></div><div><small>Cards</small><b>{editorSubjects.length + (design.includeSubjectless ? 1 : 0)}</b></div><div><small>Photos</small><b>{design.images.length + resolvedPhoto.layers.length}</b></div></div>
+            <div className="editor-quick-actions"><button type="button" onClick={openPrint}><Printer size={15}/> Preview A4</button><button type="button" onClick={() => void persistDesign(design, true)}><Save size={15}/> Save design</button></div>
+            <p><CircleHelp size={14}/> Tip: click a text line on the preview to edit it, or use the controls below for exact changes.</p>
+          </section>
           {(activePreviewSubject || allowSubjectless) && design.kind === "sticker" && design.labelMode !== "name" &&
             <nav className="card-tools soft-card flex flex-wrap gap-2 p-2">
               <button type="button" className="small-action" onClick={e => e.currentTarget.closest("aside")?.scrollTo({ top: 0 })}>Text</button>
@@ -3961,6 +4061,15 @@ export function StickerStudio() {
               }}>Use this design for all subjects</button>}
             </div>
           )}
+
+          <BackgroundPhotoPicker assetId={design.backgroundAssetId} assets={assets.filter(asset => asset.type.startsWith("image/"))} assetUrls={assetUrls}
+            onChange={assetId => patchDesign({ backgroundAssetId: assetId, stretchBackground: Boolean(assetId) })}
+            onUpload={async files => {
+              const [assetId] = await onUpload(files);
+              if (assetId) patchDesign({ backgroundAssetId: assetId, stretchBackground: true });
+            }}
+            onRemoveBackground={assetId => removePhotoBackground(design.id, assetId, undefined, "background")}
+            onClear={() => patchDesign({ backgroundAssetId: undefined, stretchBackground: false })} cuttingPhoto={cuttingPhoto}/>
 
           {!activeStyle && <details><summary className="cursor-pointer text-sm font-semibold">Images and layers</summary>
           {getLabelPhotoFrame(design.backgroundAssetId) && (
@@ -4384,7 +4493,7 @@ function PrintSheet({
   const pageRows = Math.ceil(count / pageColumns);
   const pageWidth = exactStickerSize ? design.widthMm : orientation === "portrait" ? 210 : 297;
   const pageHeight = exactStickerSize ? design.heightMm : orientation === "portrait" ? 297 : 210;
-  const circleGap = design.outerCircle ? (design.outerCircleGap ?? 30) : 0;
+  const circleGap = outerCirclePadding(design);
   const cellWidth = design.widthMm + circleGap * 2;
   const cellHeight = design.heightMm + circleGap * 2;
   return <div className={`print-sheet print-grid ${orientation === "landscape" ? "paper-landscape" : ""} ${pageIndex === selectedPage ? "print-current" : "print-hidden"} ${lastPage ? "print-last" : ""}`} style={{ "--page-margin": `${margin}mm`, width: `${pageWidth}mm`, height: `${pageHeight}mm`, gridTemplateColumns: mixed ? undefined : `repeat(${pageColumns}, ${cellWidth}mm)`, gridTemplateRows: mixed ? undefined : `repeat(${pageRows}, ${cellHeight}mm)`, columnGap: `${gapX}mm`, rowGap: `${gapY}mm`, padding: `${margin}mm`, justifyContent: "start", alignContent: "start" } as React.CSSProperties}>
@@ -4393,7 +4502,7 @@ function PrintSheet({
       const subject = stickerSubjects[pageIndex * perPage + index] ?? "";
       const card = placement?.sticker ?? styledCards?.get(subject) ?? createPrintSticker(design, subject);
       return <div className="print-sticker" key={index} style={{ width: `${card.widthMm}mm`, height: `${card.heightMm}mm`, margin: placement ? undefined : `${circleGap}mm`, border: `${card.borderWidth}mm ${card.borderStyle} ${card.borderColor}`, outline: card.showCutline ? "0.25mm dashed #888" : "none", outlineOffset: card.showCutline ? "0.6mm" : "0", borderRadius: printCornerRadius(card), background: stickerFill(card.background, card.backgroundGradientEnd), position: placement ? "absolute" : "relative", left: placement ? `${placement.x + circleGap}mm` : undefined, top: placement ? `${placement.y + circleGap}mm` : undefined, boxSizing: "border-box" }}>
-      {card.outerCircle && <span style={{ position: "absolute", inset: `-${card.outerCircleGap ?? 30}mm`, border: `${card.outerCircleWidth ?? 1}mm solid ${card.outerCircleColor ?? "#a8c98d"}`, borderRadius: "50%", pointerEvents: "none", zIndex: 0 }}/>} 
+      {card.outerCircle && <span style={{ position: "absolute", inset: `-${outerCirclePadding(card)}mm`, border: `${card.outerCircleWidth ?? 1}mm solid ${card.outerCircleColor ?? "#a8c98d"}`, borderRadius: "50%", pointerEvents: "none", zIndex: 0 }}/>}
       {card.backgroundAssetId && assetUrls[card.backgroundAssetId] && <img src={assetUrls[card.backgroundAssetId]} alt="" style={{ position: "absolute", borderRadius: "inherit", inset: 0, width: "100%", height: "100%", objectFit: card.stretchBackground || card.labelMode === "subject" ? "fill" : "cover", pointerEvents: "none" }}/>}
       {card.innerBorder && <span style={{ position: "absolute", inset: "1.2mm", border: `0.25mm solid ${card.borderColor}88`, borderRadius: printCornerRadius(card), pointerEvents: "none" }}/>}
       <StickerDecoration variant={card.decoration} accent={card.texts.find(text => text.field === "name")?.color ?? card.borderColor} secondary={card.texts.find(text => text.field === "grade")?.color ?? card.borderColor}/>
