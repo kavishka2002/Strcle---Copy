@@ -110,6 +110,51 @@ export function StickerDecoration({
         <path d="M5 8c3 0 4 2 4 4-3 0-4-1-4-4Zm87 30c3 0 4 2 4 4-3 0-4-1-4-4Z" fill={secondary} opacity=".65"/>
         <circle cx="42" cy="7" r=".8" fill={secondary}/><circle cx="58" cy="43" r=".8" fill={secondary}/>
       </svg>;
+    case "collection-custom-design-worksheet":
+      return <svg aria-hidden="true" viewBox="0 0 100 140" preserveAspectRatio="none" style={common}>
+        <path d="M11 10h30L11 39Z" fill={accent} opacity=".9"/>
+        <path d="M11 10h78v120H11Z" fill="none" stroke={secondary} strokeWidth=".45" opacity=".82"/>
+        <path d="M35 5h30M35 7h30" stroke={secondary} strokeWidth=".3" opacity=".7"/>
+        <circle cx="42" cy="77" r="24" fill="none" stroke={secondary} strokeWidth=".8" opacity=".9"/>
+        <circle cx="42" cy="77" r="22" fill="none" stroke={accent} strokeWidth=".25" opacity=".45"/>
+        <rect x="30" y="66" width="24" height="22" rx="1" fill="none" stroke={secondary} strokeWidth=".55" opacity=".9"/>
+        <path d="M63 27h22M63 34h19M63 41h22M63 48h17M63 55h22M63 62h19M63 69h22" stroke={secondary} strokeWidth=".45" opacity=".72"/>
+        <rect x="62" y="91" width="27" height="30" fill="none" stroke={secondary} strokeWidth=".55" opacity=".9"/>
+        <path d="M75.5 91v30M62 97h27M62 103h27M62 109h27M62 115h27" stroke={secondary} strokeWidth=".45" opacity=".82"/>
+        <path d="M18 128h64" stroke={accent} strokeWidth=".35" opacity=".45"/>
+      </svg>;
+    case "collection-custom-design-frame":
+      return <svg aria-hidden="true" viewBox="0 0 100 55" preserveAspectRatio="none" style={common}>
+        <rect x="3" y="3" width="94" height="49" rx="5" fill="none" stroke={secondary} strokeWidth=".7" opacity=".85"/>
+        <rect x="6" y="6" width="88" height="43" rx="4" fill="none" stroke={accent} strokeWidth=".28" strokeDasharray="1.2 1.5" opacity=".58"/>
+        <circle cx="10" cy="10" r="1.3" fill={secondary}/><circle cx="90" cy="45" r="1.3" fill={accent}/>
+      </svg>;
+    case "collection-school-maroon-gold":
+      return <svg aria-hidden="true" viewBox="0 0 100 55" preserveAspectRatio="none" style={common}>
+        <path d="M0 0h100v16H0Z" fill="#70131d"/>
+        <path d="M0 14c14-8 27 6 42 1 18-6 29 7 58-2v6c-27 10-39-2-57 4-16 6-28-8-43 1Z" fill="#d5a32b"/>
+        <path d="M0 17c14-7 27 6 42 1 18-6 29 7 58-2v3c-27 10-39-2-57 4-16 6-28-8-43 1Z" fill="#fffdf8"/>
+        <path d="M0 45c16-7 28 5 44 1 18-5 30 6 56-2v11H0Z" fill="#70131d"/>
+        <path d="M0 43c16-7 28 5 44 1 18-5 30 6 56-2" fill="none" stroke="#d5a32b" strokeWidth="1.2"/>
+        <rect x="1.8" y="1.8" width="96.4" height="51.4" rx="4" fill="none" stroke="#d5a32b" strokeWidth=".75"/>
+
+        <g transform="translate(14 8)" fill="none" stroke="#fffaf0" strokeLinecap="round" strokeLinejoin="round">
+          <circle r="5.4" strokeWidth=".65"/>
+          <circle r="4.1" strokeWidth=".35"/>
+          <path d="M-2.4 2.1h4.8M-1.6 1h3.2M-.8-.1h1.6M0-2.3v2.2" strokeWidth=".7"/>
+          <path d="M-4 3.6c-3 1.5-4.4 3.5-5 6.1m13-6.1c3 1.5 4.4 3.5 5 6.1" strokeWidth=".55"/>
+          <path d="M-7 6.1c-1.8-.2-2.8-1.1-3.3-2.3m2.1 4.2c-1.8.2-3.1-.3-4-1.3m11.2-.6c1.8-.2 2.8-1.1 3.3-2.3m-2.1 4.2c1.8.2 3.1-.3 4-1.3" strokeWidth=".5"/>
+        </g>
+
+        <g transform="translate(15 50)" fill="none" stroke="#fffaf0" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M-7 2c2-3 5-3 7 0 2-3 5-3 7 0v3H-7Z" strokeWidth=".65"/>
+          <path d="M0 2v3M-5 3h3m2 0h3" strokeWidth=".4"/>
+        </g>
+        <g transform="translate(87 49)" fill="none" stroke="#fffaf0" strokeLinecap="round" strokeLinejoin="round" opacity=".9">
+          <path d="M-6 4V-1h12v5M-8 4h16M-3-1v-4h6v4M-1-4h2" strokeWidth=".55"/>
+          <path d="M-3 1h1m4 0h1" strokeWidth=".7"/>
+        </g>
+      </svg>;
     case "collection-art-apple":
       return <svg aria-hidden="true" viewBox="0 0 100 50" preserveAspectRatio="none" style={common}>
         <rect x="2.5" y="2.5" width="95" height="45" rx="3" fill="none" stroke={accent} strokeWidth=".45" opacity=".42"/>

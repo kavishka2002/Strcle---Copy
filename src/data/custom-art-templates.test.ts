@@ -13,7 +13,7 @@ describe("supplied artwork design collection", () => {
     const existingIds = new Set([...starterTemplates, ...newDesignTemplates].map(template => template.id));
     const newIds = customArtworkTemplates.map(template => template.id);
 
-    expect(customArtworkTemplates).toHaveLength(42);
+    expect(customArtworkTemplates).toHaveLength(46);
     expect(new Set(newIds).size).toBe(newIds.length);
     expect(newIds.every(id => !existingIds.has(id))).toBe(true);
     expect(customArtworkTemplateIds.size).toBe(customArtworkTemplates.length);

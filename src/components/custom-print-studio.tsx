@@ -20,7 +20,8 @@ import {
   type CustomPrintLayout, type CustomPrintShape, type CustomPrintTool, type NumberLabelStyle, updateCustomPrintItems
 } from "@/lib/custom-print";
 
-type ToolPage = CustomPrintTool | "dashboard" | "maker-preview";
+type ToolPage = CustomPrintTool | "dashboard" | "maker-preview" | "shape-designer";
+type ShapeDesignNode = CustomPrintItem & { x: number; y: number; boxWidth: number; boxHeight: number };
 type PaletteName = "school" | "rainbow" | "pastel" | "monochrome";
 type ArtworkOption = { id: string; name: string; category: string };
 
@@ -51,12 +52,23 @@ const palettes: Record<PaletteName, string[]> = {
   pastel: ["#f5b7c7", "#b8d8ee", "#c8b9e9", "#c4dfc5", "#f5dfac"],
   monochrome: ["#252525", "#616161", "#909090", "#c1c1c1", "#e1e1e1"]
 };
-const stickerShapes: CustomPrintShape[] = ["circle", "square", "rectangle", "rounded", "triangle", "star", "heart"];
-const toolCards: Array<{ id: CustomPrintTool; name: string; description: string; icon: typeof Circle; color: string }> = [
+const stickerShapes: CustomPrintShape[] = [
+  "circle", "square", "rectangle", "rounded", "oval", "triangle", "star", "heart",
+  "diamond", "pentagon", "hexagon", "octagon", "trapezoid", "parallelogram", "arrow", "cross",
+  "crescent", "cloud", "flower", "ring"
+];
+const shapeLabels: Record<CustomPrintShape, string> = {
+  circle: "Circle", square: "Square", rectangle: "Rectangle", rounded: "Rounded", oval: "Oval",
+  triangle: "Triangle", star: "Star", heart: "Heart", diamond: "Diamond", pentagon: "Pentagon",
+  hexagon: "Hexagon", octagon: "Octagon", trapezoid: "Trapezoid", parallelogram: "Parallelogram",
+  arrow: "Arrow", cross: "Cross", crescent: "Crescent", cloud: "Cloud", flower: "Flower", ring: "Ring", image: "Image"
+};
+const toolCards: Array<{ id: ToolPage; name: string; description: string; icon: typeof Circle; color: string }> = [
   { id: "numbers", name: "Number Sticker Maker", description: "Build number ranges and school number sets.", icon: Circle, color: "bg-[#fff0e8] text-[#cf8056]" },
   { id: "alphabet", name: "Alphabet & Letter Maker", description: "English, numbers, Sinhala, words, and initials.", icon: Type, color: "bg-[#f1eafd] text-[#8061a8]" },
   { id: "mini-art", name: "Mini Picture & Art Maker", description: "Tiny original illustrations and your own art.", icon: Flower2, color: "bg-[#eaf5e9] text-[#628c65]" },
-  { id: "shapes", name: "Colour & Shape Sticker Maker", description: "Plain shape labels or shapes with text.", icon: Shapes, color: "bg-[#fff5dc] text-[#b38c3d]" },
+  { id: "shapes", name: "Shape Design Studio", description: "Choose shapes, colours, sizes, and text, then build printable stickers.", icon: Shapes, color: "bg-[#fff5dc] text-[#b38c3d]" },
+  { id: "shape-designer", name: "Shape Page Designer", description: "Place several shapes on one page, edit every object, save, and print.", icon: Shapes, color: "bg-[#eee8ff] text-[#8061a8]" },
   { id: "rewards", name: "Reward Label Maker", description: "Friendly teacher praise in English or Sinhala.", icon: Trophy, color: "bg-[#ffedf1] text-[#bd7183]" },
   { id: "bulk-builder", name: "Bulk A4 Print Builder", description: "Combine mixed labels, pictures, and shapes.", icon: Layers, color: "bg-[#edf0fb] text-[#6b78ad]" },
   { id: "saved", name: "Saved Custom Designs", description: "Reopen, duplicate, rename, and delete orders.", icon: Save, color: "bg-[#eef3e8] text-[#718c55]" }
@@ -119,6 +131,14 @@ function makeStarPoints(): string {
   }).join(" ");
 }
 
+function makePolygonPoints(sides: number, inset = 5): string {
+  return Array.from({ length: sides }, (_, index) => {
+    const angle = Math.PI * 2 * index / sides - Math.PI / 2;
+    const radius = 50 - inset;
+    return `${50 + Math.cos(angle) * radius},${50 + Math.sin(angle) * radius}`;
+  }).join(" ");
+}
+
 function Artwork({ name, color = "#548b69" }: { name: string; color?: string }) {
   const flower = name === "daisy" || name === "tulip" || name === "sunflower" || name === "simple-flower";
   return <svg aria-hidden="true" viewBox="0 0 100 100" className="h-[58%] w-[58%]" fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
@@ -139,9 +159,32 @@ function Artwork({ name, color = "#548b69" }: { name: string; color?: string }) 
   </svg>;
 }
 
+function ShapeVector({ item, strokeStyle }: { item: CustomPrintItem; strokeStyle: React.CSSProperties }) {
+  const fill = item.background === "transparent" ? "none" : item.background;
+  const common = { fill, stroke: item.outlineColor, style: strokeStyle, strokeLinejoin: "round" as const };
+  switch (item.shape) {
+    case "heart": return <path d="M50 90 11 51C-3 35 5 12 25 12c10 0 18 6 25 15 7-9 15-15 25-15 20 0 28 23 14 39Z" {...common}/>;
+    case "triangle": return <polygon points="50,3 97,96 3,96" {...common}/>;
+    case "star": return <polygon points={makeStarPoints()} {...common}/>;
+    case "diamond": return <polygon points="50,3 97,50 50,97 3,50" {...common}/>;
+    case "pentagon": return <polygon points={makePolygonPoints(5)} {...common}/>;
+    case "hexagon": return <polygon points={makePolygonPoints(6, 4)} {...common}/>;
+    case "octagon": return <polygon points={makePolygonPoints(8)} {...common}/>;
+    case "trapezoid": return <polygon points="18,15 82,15 96,88 4,88" {...common}/>;
+    case "parallelogram": return <polygon points="25,8 96,8 75,92 4,92" {...common}/>;
+    case "arrow": return <path d="M7 39h54V18l32 32-32 32V61H7Z" {...common}/>;
+    case "cross": return <path d="M35 7h30v28h28v30H65v28H35V65H7V35h28Z" {...common}/>;
+    case "crescent": return <path d="M72 10c-8 18-3 43 14 57-7 16-24 25-41 21C23 84 11 65 15 45 19 24 38 10 57 10c5 0 10 0 15 0Z" {...common}/>;
+    case "cloud": return <path d="M22 76c-17-5-18-27-2-35 4-18 29-24 42-10 18-5 32 9 29 25 18 7 13 31-5 33H22Z" {...common}/>;
+    case "flower": return <><g {...common}><circle cx="50" cy="20" r="16"/><circle cx="80" cy="38" r="16"/><circle cx="68" cy="72" r="16"/><circle cx="32" cy="72" r="16"/><circle cx="20" cy="38" r="16"/></g><circle cx="50" cy="46" r="15" fill={fill} stroke={item.outlineColor} style={strokeStyle}/></>;
+    case "ring": return <circle cx="50" cy="50" r="37" fill="none" stroke={fill === "none" ? item.outlineColor : fill} strokeWidth="18" style={strokeStyle}/>;
+    default: return null;
+  }
+}
+
 function ItemShape({ item, imageUrl, compact = false }: { item: CustomPrintItem; imageUrl?: string; compact?: boolean }) {
-  const isHeart = item.shape === "heart";
-  const isPolygon = item.shape === "triangle" || item.shape === "star";
+  const vectorShapes: CustomPrintShape[] = ["heart", "triangle", "star", "diamond", "pentagon", "hexagon", "octagon", "trapezoid", "parallelogram", "arrow", "cross", "crescent", "cloud", "flower", "ring"];
+  const isVectorShape = vectorShapes.includes(item.shape);
   const svgStrokeStyle: React.CSSProperties = {
     strokeWidth: `${item.outlineWidth}mm`,
     strokeDasharray: item.borderStyle === "dashed" ? "4 2" : item.borderStyle === "dotted" ? "1 2" : undefined
@@ -150,15 +193,18 @@ function ItemShape({ item, imageUrl, compact = false }: { item: CustomPrintItem;
     position: "absolute",
     inset: 0,
     background: item.background === "transparent" ? "transparent" : item.background,
-    border: item.shape === "triangle" || item.shape === "star" || isHeart ? "none" : `${item.outlineWidth}mm ${item.borderStyle} ${item.outlineColor}`,
-    borderRadius: item.shape === "circle" ? "50%" : item.shape === "rounded" ? "16%" : item.shape === "square" ? "0" : "5%",
+    border: isVectorShape ? "none" : `${item.outlineWidth}mm ${item.borderStyle} ${item.outlineColor}`,
+    borderRadius: item.shape === "circle" || item.shape === "oval" ? "50%" : item.shape === "rounded" ? "16%" : item.shape === "square" ? "0" : "5%",
     printColorAdjust: "exact",
     WebkitPrintColorAdjust: "exact"
   };
+  const outerFrameStyle: React.CSSProperties | undefined = item.outerFrame === "circle" ? {
+    position: "absolute", inset: `-${item.outerFrameGap ?? 18}%`, border: `${item.outerFrameWidth ?? 0.6}mm ${item.borderStyle} ${item.outerFrameColor ?? "#a8c98d"}`, borderRadius: "50%", pointerEvents: "none", zIndex: 0
+  } : undefined;
   return <div className={`custom-print-item-art ${compact ? "compact" : ""}`} style={{ transform: item.rotation ? `rotate(${item.rotation}deg)` : undefined }}>
-    {isHeart && <svg viewBox="0 0 100 100" aria-hidden="true" className="custom-print-vector-shape"><path d="M50 90 11 51C-3 35 5 12 25 12c10 0 18 6 25 15 7-9 15-15 25-15 20 0 28 23 14 39Z" fill={item.background === "transparent" ? "none" : item.background} stroke={item.outlineColor} style={svgStrokeStyle}/></svg>}
-    {isPolygon && <svg viewBox="0 0 100 100" aria-hidden="true" className="custom-print-vector-shape"><polygon points={item.shape === "triangle" ? "50,3 97,96 3,96" : makeStarPoints()} fill={item.background === "transparent" ? "none" : item.background} stroke={item.outlineColor} strokeLinejoin="round" style={svgStrokeStyle}/></svg>}
-    {!isHeart && !isPolygon && <div className="custom-print-shape" style={shapeStyle}/>}
+    {outerFrameStyle && <span aria-hidden="true" style={outerFrameStyle} />}
+    {isVectorShape && <svg viewBox="0 0 100 100" aria-hidden="true" className="custom-print-vector-shape"><ShapeVector item={item} strokeStyle={svgStrokeStyle}/></svg>}
+    {!isVectorShape && <div className="custom-print-shape" style={shapeStyle}/>}
     {imageUrl ? <Image className={`custom-print-art-image fit-${item.fit}`} src={imageUrl} alt="" fill sizes="240px" unoptimized /> : item.artwork ? <div className="custom-print-artwork"><Artwork name={item.artwork} color={item.color}/></div> : null}
     {item.text && <span className={`custom-print-label-text ${sinhalaFonts.some(font => font.family === item.fontFamily) ? "sinhala" : ""}`} style={{ color: item.color, fontSize: `${fitCustomPrintFontSize(item)}pt`, fontWeight: item.bold ? 700 : 400, textAlign: item.align, justifyContent: item.align === "left" ? "flex-start" : item.align === "right" ? "flex-end" : "center", fontFamily: `"${item.fontFamily}", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif` }}>{item.text}</span>}
     {compact && <span className="custom-print-label-caption">{item.widthMm} × {item.heightMm} mm</span>}
@@ -250,11 +296,12 @@ function FontSelector({
 }
 
 export function CustomPrintStudio({
-  assets, assetUrls, onUpload
+  assets, assetUrls, onUpload, onRemoveAsset
 }: {
   assets: ImageAsset[];
   assetUrls: Record<string, string>;
   onUpload: (files: FileList | null) => Promise<string[] | void>;
+  onRemoveAsset?: (asset: ImageAsset) => Promise<void>;
 }) {
   const { confirm, prompt, host: dialogHost } = useAppDialog();
   const [activeTool, setActiveTool] = useState<ToolPage>("dashboard");
@@ -298,6 +345,14 @@ export function CustomPrintStudio({
   });
   const [paletteName, setPaletteName] = useState<PaletteName>("school");
   const [selectedColors, setSelectedColors] = useState<string[]>(palettes.school.slice(0, 3));
+  const [shapeDesignItems, setShapeDesignItems] = useState<ShapeDesignNode[]>([]);
+  const [shapeDesignSelectedId, setShapeDesignSelectedId] = useState<string | null>(null);
+  const [shapeDesignUndo, setShapeDesignUndo] = useState<ShapeDesignNode[][]>([]);
+  const [shapeDesignRedo, setShapeDesignRedo] = useState<ShapeDesignNode[][]>([]);
+  const [shapeDesignName, setShapeDesignName] = useState("My shape design");
+  const [shapeDesignBackground, setShapeDesignBackground] = useState("#ffffff");
+  const shapeDesignCanvasRef = useRef<HTMLDivElement>(null);
+  const shapeDesignDrag = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
   const [background, setBackground] = useState("#fffdf7");
   const [textColor, setTextColor] = useState("#26394a");
   const [outlineColor, setOutlineColor] = useState("#397b68");
@@ -521,7 +576,7 @@ export function CustomPrintStudio({
         updateSelectedItems({ [key]: number }, itemIds);
       }
     };
-    const colorField = (label: string, value: string, key: "background" | "color" | "outlineColor") => <label className="field-label">{label}<div className="mt-2 flex gap-2"><input className="text-input h-10 w-14 p-1" type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#ffffff"} onChange={event => updateSelectedItems({ [key]: event.target.value })}/><input className="text-input min-w-0 flex-1" aria-label={`${label} HEX`} value={hexColorDrafts[key] ?? value} onFocus={() => setHexColorDrafts(previous => ({ ...previous, [key]: value }))} onChange={event => { const next = event.target.value; setHexColorDrafts(previous => ({ ...previous, [key]: next })); if (/^#[0-9a-f]{6}$/i.test(next)) updateSelectedItems({ [key]: next }); }} onBlur={event => { if (/^#[0-9a-f]{6}$/i.test(event.target.value)) updateSelectedItems({ [key]: event.target.value }); setHexColorDrafts(previous => ({ ...previous, [key]: /^#[0-9a-f]{6}$/i.test(event.target.value) ? event.target.value : value })); }}/></div></label>;
+    const colorField = (label: string, value: string, key: "background" | "color" | "outlineColor" | "outerFrameColor") => <label className="field-label">{label}<div className="mt-2 flex gap-2"><input className="text-input h-10 w-14 p-1" type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#ffffff"} onChange={event => updateSelectedItems({ [key]: event.target.value })}/><input className="text-input min-w-0 flex-1" aria-label={`${label} HEX`} value={hexColorDrafts[key] ?? value} onFocus={() => setHexColorDrafts(previous => ({ ...previous, [key]: value }))} onChange={event => { const next = event.target.value; setHexColorDrafts(previous => ({ ...previous, [key]: next })); if (/^#[0-9a-f]{6}$/i.test(next)) updateSelectedItems({ [key]: next }); }} onBlur={event => { if (/^#[0-9a-f]{6}$/i.test(event.target.value)) updateSelectedItems({ [key]: event.target.value }); setHexColorDrafts(previous => ({ ...previous, [key]: /^#[0-9a-f]{6}$/i.test(event.target.value) ? event.target.value : value })); }}/></div></label>;
     const sizeControl = (label: string, key: "widthMm" | "heightMm", max: number) => <label className="field-label">{label}<input className="text-input mt-2" type="number" min="0.1" max="297" step="0.1" value={selectedItem[key]} onChange={event => numericValue(event.target.value, key)}/><input className="mt-2 w-full accent-[#397b68]" aria-label={`${label} slider`} type="range" min="1" max={max} step="1" value={Math.min(max, selectedItem[key])} onChange={event => numericValue(event.target.value, key)}/></label>;
     return <section className="mt-5 rounded-xl border border-[#e9eee9] bg-[#fbfdfb] p-4" aria-label="Selected sticker editor">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><b className="text-sm">Edit selected sticker{selectedItems.length > 1 ? "s" : ""}</b><p className="mt-1 text-[11px] text-slate-500">{selectedItems.length} selected · updates save automatically</p>{editingMaker && editableDesign.tool === "numbers" && <p className="mt-1 text-[11px] text-slate-500">Width and height change only for selected numbers. Font size updates every number; larger stickers continue onto extra A4 pages.</p>}</div><div className="flex gap-2"><button className="small-action" onClick={duplicateSelectedItems}><Copy size={13}/> Duplicate</button><button className="small-action danger" onClick={removeSelectedItems}><Trash2 size={13}/> Delete</button></div></div>
@@ -576,12 +631,18 @@ export function CustomPrintStudio({
         <label className="col-span-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={selectedItem.bold} onChange={event => updateSelectedItems({ bold: event.target.checked })}/> Bold text</label>
       </div>}
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <label className="field-label">Shape<select className="text-input mt-2" value={selectedItem.shape} onChange={event => updateSelectedItems({ shape: event.target.value as CustomPrintShape })}>{["circle", "square", "rectangle", "rounded", "triangle", "star", "heart", "image"].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+        <label className="field-label">Shape<select className="text-input mt-2" value={selectedItem.shape} onChange={event => updateSelectedItems({ shape: event.target.value as CustomPrintShape })}>{[...stickerShapes, "image" as const].map(value => <option key={value} value={value}>{value === "image" ? "Image" : shapeLabels[value]}</option>)}</select></label>
         <label className="field-label">Copies<input className="text-input mt-2" type="number" min="1" max="1000" step="1" value={selectedItem.copies} onChange={event => numericValue(event.target.value, "copies")}/></label>
         {colorField("Fill colour", selectedItem.background === "transparent" ? "#ffffff" : selectedItem.background, "background")}
         {colorField("Border colour", selectedItem.outlineColor, "outlineColor")}
         <label className="field-label">Border thickness (mm)<input className="text-input mt-2" type="number" min="0" max="5" step="0.1" value={selectedItem.outlineWidth} onChange={event => numericValue(event.target.value, "outlineWidth")}/></label>
         <label className="field-label">Border style<select className="text-input mt-2" value={selectedItem.borderStyle} onChange={event => updateSelectedItems({ borderStyle: event.target.value as CustomPrintItem["borderStyle"] })}><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></label>
+        <label className="col-span-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={selectedItem.outerFrame === "circle"} onChange={event => updateSelectedItems({ outerFrame: event.target.checked ? "circle" : "none", outerFrameColor: selectedItem.outerFrameColor ?? "#a8c98d", outerFrameWidth: selectedItem.outerFrameWidth ?? 0.6, outerFrameGap: selectedItem.outerFrameGap ?? 18 })}/> Add outer circle frame</label>
+        {selectedItem.outerFrame === "circle" && <>
+          {colorField("Circle colour", selectedItem.outerFrameColor ?? "#a8c98d", "outerFrameColor")}
+          <label className="field-label">Circle thickness (mm)<input className="text-input mt-2" type="number" min="0.1" max="5" step="0.1" value={selectedItem.outerFrameWidth ?? 0.6} onChange={event => updateSelectedItems({ outerFrameWidth: Math.max(0.1, Math.min(5, Number(event.target.value) || 0.6)) })}/></label>
+          <label className="field-label">Circle gap (%)<input className="text-input mt-2" type="number" min="0" max="60" step="1" value={selectedItem.outerFrameGap ?? 18} onChange={event => updateSelectedItems({ outerFrameGap: Math.max(0, Math.min(60, Number(event.target.value) || 0)) })}/></label>
+        </>}
         <label className="field-label">Rotation (degrees)<input className="text-input mt-2" type="number" min="-360" max="360" step="1" value={selectedItem.rotation ?? 0} onChange={event => numericValue(event.target.value, "rotation")}/></label>
         <label className="col-span-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={selectedItem.background === "transparent"} onChange={event => updateSelectedItems({ background: event.target.checked ? "transparent" : "#fffdf7" })}/> Transparent fill</label>
       </div>
@@ -903,7 +964,7 @@ export function CustomPrintStudio({
     heightMm: Number.isFinite(dimensionMm(height)) && dimensionMm(height) > 0 ? dimensionMm(height) : 20,
     copies: 1,
     shape: activeTool === "maker-preview" ? selectedItem?.shape ?? "rounded"
-      : activeTool === "dashboard" || activeTool === "saved" ? "rounded"
+      : activeTool === "dashboard" || activeTool === "saved" || activeTool === "shape-designer" ? "rounded"
         : toolShapes[activeTool],
     background: activeTool === "shapes" && selectedColors.length ? selectedColors[0] : background,
     color: textColor,
@@ -929,6 +990,152 @@ export function CustomPrintStudio({
   const hasSmallPrintText = (activeTool === "maker-preview" ? makerDesign?.items ?? [] : design.items)
     .some(item => item.text && fitCustomPrintFontSize(item) < 8);
   const previewTextIsSmall = previewItem.text && fitCustomPrintFontSize(previewItem) < 8;
+  const uploadedImageAssets = assets.filter(asset => asset.type.startsWith("image/"));
+
+  const commitShapeDesignItems = (next: ShapeDesignNode[]) => {
+    setShapeDesignUndo(previous => [...previous, shapeDesignItems].slice(-30));
+    setShapeDesignRedo([]);
+    setShapeDesignItems(next);
+  };
+  const selectedShapeDesignNode = shapeDesignItems.find(item => item.id === shapeDesignSelectedId) ?? null;
+  const addShapeDesignNode = (shape: CustomPrintShape) => {
+    const index = shapeDesignItems.length;
+    const item = makeItem("", shapeLabels[shape], {
+      id: newId(), widthMm: 25, heightMm: 20, copies: 1, shape,
+      background: selectedColors[index % Math.max(1, selectedColors.length)] ?? customShapeColor,
+      color: textColor, outlineColor, outlineWidth: Number(outlineWidth) || 1,
+      borderStyle, fontSize: Number(fontSize) || 24, fontFamily: englishFontFamily,
+      bold, align, fit: "contain"
+    });
+    const node: ShapeDesignNode = { ...item, x: 10 + (index % 3) * 30, y: 10 + Math.floor(index / 3) * 23, boxWidth: 22, boxHeight: 18 };
+    commitShapeDesignItems([...shapeDesignItems, node]);
+    setShapeDesignSelectedId(node.id);
+  };
+  const addShapeDesignText = () => {
+    const index = shapeDesignItems.length;
+    const item = makeItem("Type here", "Text", {
+      id: newId(), widthMm: 35, heightMm: 16, copies: 1, shape: "rounded",
+      background: "transparent", color: textColor, outlineColor: "transparent", outlineWidth: 0,
+      borderStyle, fontSize: Number(fontSize) || 24, fontFamily: englishFontFamily,
+      bold, align, fit: "contain"
+    });
+    const node: ShapeDesignNode = { ...item, x: 10 + (index % 3) * 30, y: 10 + Math.floor(index / 3) * 23, boxWidth: 28, boxHeight: 12 };
+    commitShapeDesignItems([...shapeDesignItems, node]);
+    setShapeDesignSelectedId(node.id);
+  };
+  const addShapeDesignAsset = (asset: ImageAsset) => {
+    const index = shapeDesignItems.length;
+    const item = makeItem(asset.name || "Uploaded image", asset.name || "Uploaded image", {
+      id: newId(), widthMm: 35, heightMm: 35, copies: 1, shape: "image",
+      background: "transparent", color: textColor, outlineColor, outlineWidth: Number(outlineWidth) || 0,
+      borderStyle, fontSize: Number(fontSize) || 24, fontFamily: englishFontFamily,
+      bold, align, fit: pictureFit, assetId: asset.id
+    });
+    const node: ShapeDesignNode = { ...item, x: 10 + (index % 3) * 30, y: 10 + Math.floor(index / 3) * 23, boxWidth: 25, boxHeight: 20 };
+    commitShapeDesignItems([...shapeDesignItems, node]);
+    setShapeDesignSelectedId(node.id);
+  };
+  const updateShapeDesignNode = (patch: Partial<ShapeDesignNode>) => {
+    if (!shapeDesignSelectedId) return;
+    commitShapeDesignItems(shapeDesignItems.map(item => item.id === shapeDesignSelectedId ? { ...item, ...patch } : item));
+  };
+  const chooseShapeDesignColor = (color: string) => {
+    if (shapeDesignSelectedId) {
+      updateShapeDesignNode({ background: color });
+      return;
+    }
+    setSelectedColors(previous => previous.includes(color) ? previous.filter(item => item !== color) : [...previous, color]);
+  };
+  const removeShapeDesignNode = () => {
+    if (!shapeDesignSelectedId) return;
+    commitShapeDesignItems(shapeDesignItems.filter(item => item.id !== shapeDesignSelectedId));
+    setShapeDesignSelectedId(null);
+  };
+  const duplicateShapeDesignNode = () => {
+    if (!selectedShapeDesignNode) return;
+    const copy: ShapeDesignNode = { ...selectedShapeDesignNode, id: newId(), label: `${selectedShapeDesignNode.label} copy`, x: Math.min(78, selectedShapeDesignNode.x + 5), y: Math.min(78, selectedShapeDesignNode.y + 5) };
+    commitShapeDesignItems([...shapeDesignItems, copy]);
+    setShapeDesignSelectedId(copy.id);
+  };
+  const undoShapeDesign = () => {
+    const previous = shapeDesignUndo.at(-1);
+    if (!previous) return;
+    setShapeDesignRedo(items => [...items, shapeDesignItems]);
+    setShapeDesignItems(previous);
+    setShapeDesignUndo(items => items.slice(0, -1));
+    setShapeDesignSelectedId(previous[0]?.id ?? null);
+  };
+  const redoShapeDesign = () => {
+    const next = shapeDesignRedo.at(-1);
+    if (!next) return;
+    setShapeDesignUndo(items => [...items, shapeDesignItems]);
+    setShapeDesignItems(next);
+    setShapeDesignRedo(items => items.slice(0, -1));
+    setShapeDesignSelectedId(next[0]?.id ?? null);
+  };
+  const startShapeDesignDrag = (event: React.PointerEvent<HTMLButtonElement>, node: ShapeDesignNode) => {
+    const canvas = shapeDesignCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width * 100;
+    const y = (event.clientY - rect.top) / rect.height * 100;
+    shapeDesignDrag.current = { id: node.id, offsetX: x - node.x, offsetY: y - node.y };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setShapeDesignSelectedId(node.id);
+  };
+  const moveShapeDesignDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = shapeDesignDrag.current;
+    const canvas = shapeDesignCanvasRef.current;
+    if (!drag || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width * 100 - drag.offsetX;
+    const y = (event.clientY - rect.top) / rect.height * 100 - drag.offsetY;
+    setShapeDesignItems(previous => previous.map(item => item.id === drag.id ? { ...item, x: Math.max(0, Math.min(100 - item.boxWidth, x)), y: Math.max(0, Math.min(100 - item.boxHeight, y)) } : item));
+  };
+  const endShapeDesignDrag = () => { shapeDesignDrag.current = null; };
+  const saveShapeDesign = () => {
+    try {
+      localStorage.setItem(`paperbloom-shape-design:${getActiveTenantId()}`, JSON.stringify({ name: shapeDesignName, background: shapeDesignBackground, items: shapeDesignItems, updatedAt: Date.now() }));
+      setMessage("Shape design saved on this device.");
+    } catch { setError("Could not save this shape design on this device."); }
+  };
+  const printShapeDesign = async () => {
+    if (!shapeDesignItems.length) { setError("Add at least one shape before printing."); return; }
+    try {
+      await document.fonts.ready;
+      document.documentElement.classList.add("shape-design-print-mode");
+      const result = await printCurrentPage({ orientation: "portrait" });
+      if (result.status === "printed") setMessage(`Print job sent to ${result.printerName}.`);
+      else if (result.status === "previewed") setMessage("Print preview opened. Choose your printer and select Print.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not print this shape design."); }
+    finally { document.documentElement.classList.remove("shape-design-print-mode"); }
+  };
+  const shapeDesignWorkspace = <section className="shape-design-workspace" aria-label="Shape page designer">
+    <div className="shape-design-sidebar">
+      <div className="shape-design-sidebar-head"><div><b>Shapes</b><span>Click a shape to add it</span></div><Shapes size={18}/></div>
+      <div className="shape-design-shape-grid">{stickerShapes.map(shape => <button type="button" key={shape} aria-label={`Add ${shapeLabels[shape]}`} onClick={() => addShapeDesignNode(shape)} className="shape-design-shape-button"><div className="h-10 w-10"><ItemShape item={makeItem("", shapeLabels[shape], { id: `design-tile-${shape}`, widthMm: 20, heightMm: 20, copies: 1, shape, background: selectedColors[0] ?? customShapeColor, color: textColor, outlineColor, outlineWidth: Number(outlineWidth) || 1, borderStyle, fontSize: 10, fontFamily: englishFontFamily, bold: false, align: "center", fit: "contain" })}/></div><small>{shapeLabels[shape]}</small></button>)}</div>
+      <div className="shape-design-sidebar-section"><b>Quick colours</b><div className="mt-2 flex flex-wrap gap-2">{palettes[paletteName].map(color => <button type="button" key={color} aria-label={`Use ${color}`} className={`color-dot ${selectedColors.includes(color) ? "selected" : ""}`} style={{ background: color }} onClick={() => chooseShapeDesignColor(color)}/>)}</div></div>
+      <div className="mt-3 grid grid-cols-2 gap-2"><button type="button" className="small-action justify-center" onClick={() => addShapeDesignNode("circle")}><Plus size={14}/> Circle</button><button type="button" className="small-action justify-center" onClick={addShapeDesignText}><Type size={14}/> Text</button></div>
+      <div className="shape-design-sidebar-section"><div className="flex items-center justify-between gap-2"><b>PNG / photos</b><span>{uploadedImageAssets.length}</span></div><label className="small-action mt-2 w-full cursor-pointer justify-center"><ImagePlus size={14}/> Upload PNGs<input type="file" accept="image/png,image/jpeg,image/webp" multiple className="hidden" onChange={event => { void onUpload(event.target.files).catch(cause => setError(cause instanceof Error ? cause.message : "Could not upload the image.")); event.currentTarget.value = ""; }}/></label>{uploadedImageAssets.length ? <div className="shape-design-asset-grid">{uploadedImageAssets.map(asset => <div key={asset.id} className="shape-design-asset-button"><button type="button" className="shape-design-asset-add" title={`Add ${asset.name} to the page`} onClick={() => addShapeDesignAsset(asset)}>{assetUrls[asset.id] ? <Image src={assetUrls[asset.id]} alt="" width={56} height={46} className="shape-design-asset-image" unoptimized/> : <ImagePlus size={20}/>}<span>{asset.name}</span></button>{onRemoveAsset && <button type="button" className="shape-design-asset-remove" title={`Remove ${asset.name} from the asset library`} aria-label={`Remove ${asset.name}`} onClick={() => void onRemoveAsset(asset)}><Trash2 size={11}/></button>}</div>)}</div> : <p className="mt-2 text-[10px] text-slate-500">Upload one or more PNGs. Click a thumbnail to add it to the page.</p>}</div>
+    </div>
+    <div className="shape-design-main">
+      <div className="shape-design-topbar"><div><b>{shapeDesignName || "Shape design"}</b><span>Drag a shape to move it. Select it to edit.</span></div><div className="flex flex-wrap gap-2"><button type="button" className="small-action" onClick={undoShapeDesign} disabled={!shapeDesignUndo.length}>Undo</button><button type="button" className="small-action" onClick={redoShapeDesign} disabled={!shapeDesignRedo.length}>Redo</button><button type="button" className="small-action" onClick={saveShapeDesign}><Save size={13}/> Save</button><button type="button" className="primary-button !px-3" onClick={() => void printShapeDesign()}><Printer size={14}/> Print design</button></div></div>
+      <div ref={shapeDesignCanvasRef} className="shape-design-canvas" style={{ background: shapeDesignBackground }} onPointerMove={moveShapeDesignDrag} onPointerUp={endShapeDesignDrag} onPointerCancel={endShapeDesignDrag}>
+        {shapeDesignItems.length === 0 && <div className="shape-design-empty"><Shapes size={28}/><b>Start your design</b><span>Choose a shape from the left panel.</span></div>}
+        {shapeDesignItems.map(node => <button type="button" key={node.id} aria-label={`Edit ${node.label}`} onPointerDown={event => startShapeDesignDrag(event, node)} onClick={() => setShapeDesignSelectedId(node.id)} className={`shape-design-node ${shapeDesignSelectedId === node.id ? "selected" : ""}`} style={{ left: `${node.x}%`, top: `${node.y}%`, width: `${node.boxWidth}%`, height: `${node.boxHeight}%`, transform: `rotate(${node.rotation ?? 0}deg)` }}><ItemShape item={node} imageUrl={node.assetId ? imageAssetUrls[node.assetId] : undefined}/></button>)}
+      </div>
+      <div className="shape-design-footer"><label className="field-label">Design name<input className="text-input mt-1" value={shapeDesignName} onChange={event => setShapeDesignName(event.target.value)}/></label><label className="field-label">Page colour<input className="text-input mt-1 h-9 p-1" type="color" value={shapeDesignBackground} onChange={event => setShapeDesignBackground(event.target.value)}/></label><span>{shapeDesignItems.length} shapes · A4 portrait print</span></div>
+    </div>
+    <aside className="shape-design-properties"><div className="shape-design-sidebar-head"><div><b>Properties</b><span>{selectedShapeDesignNode ? "Edit selected shape" : "Select a shape"}</span></div></div>{selectedShapeDesignNode ? <div className="space-y-3">
+      <label className="field-label">Shape<select className="text-input mt-1" value={selectedShapeDesignNode.shape} onChange={event => updateShapeDesignNode({ shape: event.target.value as CustomPrintShape })}>{[...stickerShapes, "image" as const].map(shape => <option key={shape} value={shape}>{shapeLabels[shape]}</option>)}</select></label>
+      {selectedShapeDesignNode.assetId && <label className="field-label">PNG / photo<select className="text-input mt-1" value={selectedShapeDesignNode.assetId} onChange={event => updateShapeDesignNode({ assetId: event.target.value })}>{uploadedImageAssets.map(asset => <option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label>}
+      <div className="grid grid-cols-2 gap-2"><label className="field-label">Fill<input className="text-input mt-1 h-9 p-1" type="color" value={selectedShapeDesignNode.background === "transparent" ? "#ffffff" : selectedShapeDesignNode.background} onChange={event => updateShapeDesignNode({ background: event.target.value })}/></label><label className="field-label">Outline<input className="text-input mt-1 h-9 p-1" type="color" value={selectedShapeDesignNode.outlineColor} onChange={event => updateShapeDesignNode({ outlineColor: event.target.value })}/></label></div>
+      <label className="field-label">Text inside shape<textarea className="text-input mt-1 min-h-16 resize-y" value={selectedShapeDesignNode.text} onChange={event => updateShapeDesignNode({ text: event.target.value })} placeholder="Optional text"/></label>
+      <div className="grid grid-cols-2 gap-2"><label className="field-label">Position X<input className="text-input mt-1" type="number" min="0" max="100" value={Math.round(selectedShapeDesignNode.x)} onChange={event => updateShapeDesignNode({ x: Number(event.target.value) })}/></label><label className="field-label">Position Y<input className="text-input mt-1" type="number" min="0" max="100" value={Math.round(selectedShapeDesignNode.y)} onChange={event => updateShapeDesignNode({ y: Number(event.target.value) })}/></label><label className="field-label">Width<input className="text-input mt-1" type="number" min="5" max="100" value={Math.round(selectedShapeDesignNode.boxWidth)} onChange={event => updateShapeDesignNode({ boxWidth: Number(event.target.value) })}/></label><label className="field-label">Height<input className="text-input mt-1" type="number" min="5" max="100" value={Math.round(selectedShapeDesignNode.boxHeight)} onChange={event => updateShapeDesignNode({ boxHeight: Number(event.target.value) })}/></label></div>
+      <label className="field-label">Rotation<input className="text-input mt-1" type="number" min="-180" max="180" value={selectedShapeDesignNode.rotation ?? 0} onChange={event => updateShapeDesignNode({ rotation: Number(event.target.value) })}/></label>
+      <div className="flex flex-wrap gap-2"><button type="button" className="small-action" onClick={duplicateShapeDesignNode}><Copy size={13}/> Duplicate</button><button type="button" className="small-action text-rose-600" onClick={removeShapeDesignNode}><Trash2 size={13}/> Delete</button></div>
+    </div> : <div className="shape-design-help"><Shapes size={24}/><p>Click a shape to select it. You can change its colour, size, position, rotation, and text here.</p></div>}</aside>
+  </section>;
 
   return <LocalizedUi><div className="custom-print-studio space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -952,7 +1159,9 @@ export function CustomPrintStudio({
       {savedDesigns.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{savedDesigns.map(saved => <div key={saved.id} className="soft-card p-4"><button className="w-full text-left" onClick={() => openSaved(saved)}><b className="block truncate text-sm">{saved.name}</b><small className="mt-1 block text-slate-500">{saved.items.length} item types · {saved.items.reduce((sum, item) => sum + item.copies, 0)} stickers · {new Date(saved.updatedAt).toLocaleDateString()}</small><div className="mt-3 flex gap-1 overflow-hidden">{saved.items.slice(0, 5).map(item => <div key={item.id} className="custom-saved-thumb" style={{ background: item.background === "transparent" ? "#fff" : item.background, color: item.color }}>{item.artwork ? <Artwork name={item.artwork} color={item.color}/> : item.text.slice(0, 3)}</div>)}</div></button><div className="mt-3 flex gap-2"><button className="small-action flex-1" onClick={() => openSaved(saved)}>Open</button><button className="small-action" title="Duplicate saved design" onClick={() => void duplicateSaved(saved)}><Copy size={14}/></button><button className="small-action" title="Rename saved design" onClick={() => void renameSaved(saved)}>✎</button><button className="small-action" title="Delete saved design" onClick={() => void deleteSaved(saved)}><Trash2 size={14}/></button></div></div>)}</div> : <div className="empty-large"><div className="empty-illustration"><Save size={24}/></div><h3>No saved custom designs yet</h3><p>Generate stickers and add them to your A4 builder. Your order is saved on this device automatically.</p><button className="primary-button mt-4" onClick={() => setActiveTool("numbers")}><Plus size={15}/> Create a print order</button></div>}
     </section>}
 
-    {activeTool !== "dashboard" && activeTool !== "saved" && <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(330px,440px)]">
+    {activeTool === "shape-designer" && shapeDesignWorkspace}
+
+    {activeTool !== "dashboard" && activeTool !== "saved" && activeTool !== "shape-designer" && <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(330px,440px)]">
       <section className="soft-card p-5 md:p-6">
         {activeTool === "maker-preview" && makerDesign ? <div>
           <div className="eyebrow">SEPARATE DESIGN · {toolCards.find(card => card.id === makerDesign.tool)?.name.toUpperCase() ?? "CUSTOM STICKERS"}</div>
@@ -1010,6 +1219,15 @@ export function CustomPrintStudio({
             <p className="text-[11px] text-slate-500">Original vector icons are drawn locally; uploaded image blobs are stored in the existing local asset library and printed from IndexedDB-backed URLs.</p>
           </div>}
           {activeTool === "shapes" && <div className="space-y-4">
+            <div className="rounded-2xl border border-[#e6e0f4] bg-[#fbfaff] p-3">
+              <div className="mb-3 flex items-center justify-between gap-2"><div><b className="text-sm">Choose a shape</b><p className="mt-0.5 text-[10px] text-slate-500">Click one to use it in your sticker set.</p></div><span className="rounded-full bg-white px-2 py-1 text-[10px] font-semibold text-[#8061a8]">{shapeLabels[toolShapes.shapes]}</span></div>
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+                {stickerShapes.map(shape => {
+                  const tile = makeItem("", shapeLabels[shape], { id: `shape-tile-${shape}`, widthMm: 20, heightMm: 20, copies: 1, shape, background: selectedColors[0] ?? customShapeColor, color: textColor, outlineColor, outlineWidth: Number(outlineWidth) || 1, borderStyle, fontSize: 10, fontFamily: englishFontFamily, bold: false, align: "center", fit: "contain" });
+                  return <button type="button" key={shape} aria-label={`Choose ${shapeLabels[shape]}`} aria-pressed={toolShapes.shapes === shape} onClick={() => selectToolShape("shapes", shape)} className={`rounded-xl border p-2 text-center transition ${toolShapes.shapes === shape ? "border-[#8061a8] bg-[#eee8ff] shadow-sm" : "border-[#ebe6f4] bg-white hover:border-[#b9a8dd]"}`}><div className="mx-auto h-10 w-10"><ItemShape item={tile}/></div><span className="mt-1 block truncate text-[9px] text-slate-600">{shapeLabels[shape]}</span></button>;
+                })}
+              </div>
+            </div>
             <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={showShapeText} onChange={e => setShowShapeText(e.target.checked)}/> Add text inside the shapes</label>
             {showShapeText && <label className="field-label block">Text inside each shape<textarea className="text-input mt-2 min-h-20 resize-y" lang="si" dir="auto" value={shapeText} onChange={e => setShapeText(e.target.value)} placeholder="Enter text in Sinhala or English"/></label>}
             <p className="text-xs text-slate-500">Text is off by default. One line makes one sticker for each selected colour.</p>
@@ -1028,7 +1246,7 @@ export function CustomPrintStudio({
           <div className="mt-5 space-y-4 border-t border-[#f1ede8] pt-4">
             {activeTool !== "numbers" && activeTool !== "alphabet" && <div className="grid grid-cols-2 gap-3"><label className="field-label">Sticker width <div className="mt-2 flex gap-2"><input className="text-input min-w-0" type="number" min="0.1" step="0.1" value={width} onChange={e => setWidth(e.target.value)}/><select aria-label="Sticker size unit" className="text-input max-w-20" value={sizeUnit} onChange={e => setSizeUnit(e.target.value as "mm" | "cm")}><option value="mm">mm</option><option value="cm">cm</option></select></div></label><label className="field-label">Sticker height<input className="text-input mt-2" type="number" min="0.1" step="0.1" value={height} onChange={e => setHeight(e.target.value)}/></label></div>}
             {(activeTool === "numbers" || activeTool === "alphabet") && <div className="grid grid-cols-2 gap-3"><label className="field-label">Sticker width <div className="mt-2 flex gap-2"><input className="text-input min-w-0" type="number" min="0.1" step="0.1" value={width} onChange={e => setWidth(e.target.value)}/><select aria-label="Sticker size unit" className="text-input max-w-20" value={sizeUnit} onChange={e => setSizeUnit(e.target.value as "mm" | "cm")}><option value="mm">mm</option><option value="cm">cm</option></select></div></label><label className="field-label">Sticker height<input className="text-input mt-2" type="number" min="0.1" step="0.1" value={height} onChange={e => setHeight(e.target.value)}/></label></div>}
-            {activeTool !== "maker-preview" && <label className="field-label block">Sticker shape<select className="text-input mt-2" value={toolShapes[activeTool]} onChange={event => selectToolShape(activeTool, event.target.value as CustomPrintShape)}>{stickerShapes.map(option => <option key={option} value={option}>{option[0].toUpperCase() + option.slice(1)}</option>)}</select></label>}
+            {activeTool !== "maker-preview" && activeTool !== "shapes" && <label className="field-label block">Sticker shape<select className="text-input mt-2" value={toolShapes[activeTool]} onChange={event => selectToolShape(activeTool, event.target.value as CustomPrintShape)}>{stickerShapes.map(option => <option key={option} value={option}>{shapeLabels[option]}</option>)}</select></label>}
             {activeTool === "mini-art" && <div className="grid grid-cols-2 gap-2 text-[11px]">{[10, 15, 20, 25, 30].map(size => <button key={size} className={`filter-chip ${dimensionMm(width) === size && dimensionMm(height) === size ? "selected" : ""}`} onClick={() => { setSizeUnit("mm"); setWidth(String(size)); setHeight(String(size)); }}>{size === 10 ? "1 × 1 cm" : `${(size / 10).toFixed(size % 10 ? 1 : 0)} × ${(size / 10).toFixed(size % 10 ? 1 : 0)} cm`}</button>)}</div>}
             <div className="grid grid-cols-2 gap-3"><label className="field-label">Copies per design<input className="text-input mt-2" type="number" min="1" max="1000" value={copies} onChange={e => setCopies(e.target.value)}/></label><label className="field-label">Preset palette<select className="text-input mt-2" value={paletteName} onChange={e => selectPalette(e.target.value as PaletteName)}><option value="school">School colours</option><option value="rainbow">Rainbow</option><option value="pastel">Pastel</option><option value="monochrome">Monochrome</option></select></label></div>
             <div className="flex flex-wrap gap-2" aria-label="Sticker colour palette">{palettes[paletteName].map(color => <button type="button" key={color} aria-label={`Toggle colour ${color}`} className={`color-dot ${selectedColors.includes(color) ? "selected" : ""}`} style={{ background: color }} onClick={() => setSelectedColors(previous => previous.includes(color) ? previous.filter(item => item !== color) : [...previous, color])}/>)}</div>
@@ -1068,5 +1286,6 @@ export function CustomPrintStudio({
 
     {layout?.pages ? <div className="custom-print-pages custom-print-order-pages print-only" aria-hidden="true">{calibration && <CustomSheetPage key="calibration" page={0} layout={layout} orientation={orientation} imageUrls={imageAssetUrls} calibrationOnly/>}{Array.from({ length: layout.pages }, (_, page) => <CustomSheetPage key={`order-sheet-${page}`} page={page} layout={layout} orientation={orientation} imageUrls={imageAssetUrls} cutlines={cutlines}/>)}</div> : null}
     {makerDesign && makerLayout?.pages ? <div className="custom-print-pages custom-print-maker-pages print-only" aria-hidden="true">{makerDesign.printSettings.calibration && <CustomSheetPage key="maker-calibration" page={0} layout={makerLayout} orientation={makerDesign.printSettings.orientation} imageUrls={imageAssetUrls} calibrationOnly/>}{Array.from({ length: makerLayout.pages }, (_, page) => <CustomSheetPage key={`maker-sheet-${page}`} page={page} layout={makerLayout} orientation={makerDesign.printSettings.orientation} imageUrls={imageAssetUrls} cutlines={makerDesign.printSettings.cutlines}/>)}</div> : null}
+    {shapeDesignItems.length > 0 && <div className="shape-design-print-root" aria-hidden="true"><div className="shape-design-print-page" style={{ background: shapeDesignBackground }}>{shapeDesignItems.map(node => <div key={node.id} className="shape-design-print-node" style={{ left: `${node.x}%`, top: `${node.y}%`, width: `${node.boxWidth}%`, height: `${node.boxHeight}%`, transform: `rotate(${node.rotation ?? 0}deg)` }}><ItemShape item={node} imageUrl={node.assetId ? imageAssetUrls[node.assetId] : undefined}/></div>)}</div></div>}
   </div>{dialogHost}</LocalizedUi>;
 }

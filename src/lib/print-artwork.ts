@@ -2,6 +2,7 @@
 import {drawCertificateFrame, extendCertificates} from "./certificate-frames";
 
 import {courseTemplates,drawCourse,drawMedal,type Medal} from "./course-certificates";
+import {drawSchoolCertificate,schoolCertificateStart,schoolCertificateTemplates} from "./school-certificates";
 export type Format = "certificate" | "car" | "bike";
 export type Line = {
   initial?:string; slot?: number; text: string; x: number; y: number; size: number; width: number;
@@ -96,7 +97,7 @@ export function artworkTemplates(kind:Format, si:boolean):Artwork[] {
         line(si?"දිනය":"Date",26,86,25,32,ink),line(si?"අත්සන":"Signature",74,86,25,32,ink)
       ].map((row,slot)=>({...row,initial:row.text,slot}))};
   });
-  return [...extendCertificates(originals,si),...courseTemplates(si),...awardTemplates(originals,si),...englishTemplates(originals)];
+  return [...extendCertificates(originals,si),...courseTemplates(si),...awardTemplates(originals,si),...englishTemplates(originals),...schoolCertificateTemplates(si)];
 }
 
 export function switchArtwork(current:Artwork, template:Artwork):Artwork {
@@ -123,7 +124,8 @@ export function switchArtwork(current:Artwork, template:Artwork):Artwork {
   const medalEdited=current.medalEdited || current.medal===null;
   const medal=medalEdited ? current.medal : template.medal;
   const logo=current.badge ? {badgeSize:current.badgeSize,badgeX:current.badgeX,badgeY:current.badgeY} : {};
-  return withLogo({...template,lines,medal,medalEdited,courseLines,...logo},current.badge);
+  const badge=current.badge || template.badge;
+  return withLogo({...template,lines,medal,medalEdited,courseLines,...logo},badge);
 }
 
 export function withLogo(art:Artwork,badge:string):Artwork {
@@ -160,7 +162,8 @@ export function drawArtwork(canvas:HTMLCanvasElement, art:Artwork, badge?:HTMLIm
     c.beginPath(); c.roundRect(inset,inset,w-2*inset,h-2*inset,radius);
     c.strokeStyle=color; c.lineWidth=weight; c.stroke();
   }
-  if(cert && art.frame>=collectionStart) drawAward(c,art);
+  if(cert && art.frame>=schoolCertificateStart) drawSchoolCertificate(c,art);
+  else if(cert && art.frame>=collectionStart) drawAward(c,art);
   else if(cert && art.frame>=50) drawCourse(c,art);
   else if (cert && art.frame>=6) drawCertificateFrame(c,art);
   else if (art.border) {

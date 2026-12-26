@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getDisplayText, getFittedFontSize, getStickerTextFit } from "./text-layout";
+import { getDisplayText, getFittedFontSize, getStickerTextFit, stickerExtraDetails, visibleStickerTexts } from "./text-layout";
 import type { TextElement } from "@/types";
 
 const text: TextElement = {
@@ -83,5 +83,33 @@ describe("sticker text fitting", () => {
   it("includes a custom field's label in its visible sticker text", () => {
     expect(getDisplayText({ ...text, field: "custom", customLabel: "Student ID", text: "A-104" }))
       .toBe("Student ID: A-104");
+  });
+
+  it("keeps phone and optional detail rows stable for editor selection", () => {
+    const design = {
+      phoneNumber: "0771234567",
+      extraDetails: [{ label: "Student ID", value: "A-104" }]
+    } as never;
+    expect(stickerExtraDetails(design)).toEqual([
+      { id: "detail-0", label: "T.P. No.", value: "0771234567", source: "phone", index: -1 },
+      { id: "detail-1", label: "Student ID", value: "A-104", source: "extra", index: 0 }
+    ]);
+  });
+
+  it("renders the phone number as a selectable custom row", () => {
+    const design = {
+      templateId: "test-template",
+      kind: "sticker",
+      labelMode: "full",
+      texts: [{ ...text, field: "name", text: "Amaya" }],
+      phoneNumber: "0771234567",
+      widthMm: 90,
+      heightMm: 45,
+      writingAreas: undefined,
+      omitSchoolWithoutSubject: false,
+      includeSubjectless: false,
+      fillableMode: undefined
+    } as never;
+    expect(visibleStickerTexts(design).some(row => row.id === "detail-0" && row.text === "0771234567")).toBe(true);
   });
 });

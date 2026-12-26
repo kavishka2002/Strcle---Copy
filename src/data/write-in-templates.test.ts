@@ -46,7 +46,7 @@ describe("write-in sticker templates", () => {
   it("bundles nine cartoon designs and prints a full A4 page with handwritten lines", () => {
     expect(writeInTemplates).toHaveLength(25);
     expect(Object.values(writeInAssetUrls).every(url => existsSync(resolve("public", url.slice(1))))).toBe(true);
-    const design = createFillableSticker(template, "English", "blank", emptyWriteInDetails, true);
+    const design = createFillableSticker(template, "English", "blank", emptyWriteInDetails, true, {}, { showFieldLabels: true });
     const page = calculateSheetLayout(design.widthMm, design.heightMm, 1, 4, 1, 1);
     expect(getPrintSubjectCopies(design, page.perPage)).toEqual([{ subject: "", copies: 10 }]);
     expect(createPrintSticker(design, "").texts.filter(text => text.visible).sort((a, b) => a.y - b.y).map(getDisplayText))
@@ -54,7 +54,7 @@ describe("write-in sticker templates", () => {
   });
 
   it("uses the same artwork for a filled label and retains its subject in print", () => {
-    const design = createFillableSticker(template, "English", "filled", details, true);
+    const design = createFillableSticker(template, "English", "filled", details, true, {}, { showFieldLabels: true });
     expect(design.backgroundAssetId).toBe(template.backgroundAssetId);
     expect(getPrintSubjectCopies(design)).toEqual([{ subject: "", copies: 1 }]);
     expect(createPrintSticker(design, "").texts.filter(text => text.visible).sort((a, b) => a.y - b.y).map(getDisplayText))
@@ -67,9 +67,22 @@ describe("write-in sticker templates", () => {
       const design = createFillableSticker(existing, "Sinhala", "blank", emptyWriteInDetails, false);
       expect(createPrintSticker(design, "").texts.filter(text => text.visible).map(text => text.field)).toEqual([key]);
     }
-    const empty = createFillableSticker({ ...template, id: "empty", texts: [] }, "English", "filled", details, false);
+    const empty = createFillableSticker({ ...template, id: "empty", texts: [] }, "English", "filled", details, false, {}, { showFieldLabels: true });
     expect(empty.texts.filter(text => text.visible).map(getDisplayText)).toEqual(["Name: Amaya", "School: Central College", "Grade: 5"]);
   });
+});
+
+it("keeps clean field values by default and can show labels when requested", () => {
+  const template = writeInTemplates[0];
+  const details = { name: "Amaya", grade: "5", school: "Central College", subject: "Science" };
+  const clean = createFillableSticker(template, "English", "filled", details, true);
+  expect(clean.texts.filter(text => text.visible).map(getDisplayText)).toEqual(["Amaya", "Central College", "5", "Science"]);
+  expect(clean.texts.every(text => !text.prefix)).toBe(true);
+
+  const labelled = createFillableSticker(template, "English", "filled", details, true, {}, { showFieldLabels: true });
+  expect(labelled.texts.filter(text => text.visible).map(getDisplayText)).toEqual([
+    "Name: Amaya", "School: Central College", "Grade: 5", "Subject: Science"
+  ]);
 });
 
 it("keeps illustrated name, subject, student and write-in layouts separate",()=>{

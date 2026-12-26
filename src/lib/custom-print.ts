@@ -8,7 +8,11 @@ export type CustomPrintTool =
   | "bulk-builder"
   | "saved";
 
-export type CustomPrintShape = "circle" | "square" | "rounded" | "rectangle" | "triangle" | "star" | "heart" | "image";
+export type CustomPrintShape =
+  | "circle" | "square" | "rounded" | "rectangle" | "oval"
+  | "triangle" | "star" | "heart" | "diamond" | "pentagon" | "hexagon" | "octagon"
+  | "trapezoid" | "parallelogram" | "arrow" | "cross" | "crescent" | "cloud" | "flower" | "ring"
+  | "image";
 import type { EnglishFontFamily, SinhalaFontFamily } from "@/types";
 
 export type CustomPrintFont = EnglishFontFamily | SinhalaFontFamily;
@@ -29,6 +33,10 @@ export interface CustomPrintItem {
   outlineColor: string;
   outlineWidth: number;
   borderStyle: "solid" | "dashed" | "dotted";
+  outerFrame?: "none" | "circle";
+  outerFrameColor?: string;
+  outerFrameWidth?: number;
+  outerFrameGap?: number;
   fontSize: number;
   fontFamily: CustomPrintFont;
   bold: boolean;

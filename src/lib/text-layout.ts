@@ -39,6 +39,30 @@ export function cardRowKey(text: TextElement) {
   return text.field === "custom" ? text.id : text.field;
 }
 
+export type StickerExtraDetail = {
+  id: string;
+  label: string;
+  value: string;
+  source: "phone" | "extra";
+  index: number;
+};
+
+/** Stable rows for phone numbers and optional details rendered below the main fields. */
+export function stickerExtraDetails(design: StickerDesign): StickerExtraDetail[] {
+  const entries: Array<Omit<StickerExtraDetail, "id">> = [
+    { label: "T.P. No.", value: design.phoneNumber ?? "", source: "phone", index: -1 },
+    ...(design.extraDetails ?? []).map((item, index) => ({
+      label: item.label,
+      value: item.value,
+      source: "extra" as const,
+      index
+    }))
+  ];
+  return entries
+    .filter(item => item.value.trim())
+    .map((item, index) => ({ ...item, id: `detail-${index}` }));
+}
+
 export function visibleStickerTexts(design: StickerDesign) {
   let area = design.writingAreas?.[design.templateId];
   const subject = design.previewedSubject ?? design.texts.find(t => t.field === "subject" && t.visible)?.text ?? "";
@@ -53,10 +77,7 @@ export function visibleStickerTexts(design: StickerDesign) {
     t.visible || t.field === "subject" || (t.field === "school" && design.omitSchoolWithoutSubject)
   ));
   const reserved = blank ? slots.filter(t => !fields.includes(t)).length : 0;
-  const extra = [
-    { label: "T.P. No.", value: design.phoneNumber ?? "" },
-    ...(design.extraDetails ?? [])
-  ].filter(item => item.value.trim());
+  const extra = stickerExtraDetails(design);
   if (area || extra.length) fields.sort((a, b) => a.y - b.y || a.x - b.x);
   if (extra.length) {
     const base: TextElement = fields[0] ?? design.texts[0] ?? {
@@ -75,8 +96,8 @@ export function visibleStickerTexts(design: StickerDesign) {
         ? { left: 4, top: 5, width: 92, height: 90 }
         : { left, top, width: right - left, height: bottom - top };
     }
-    extra.forEach(({ label, value }, i) => fields.push({
-      ...base, field: "custom", id: "detail-" + i, customLabel: design.hideCaptions ? "" : label.trim(),
+    extra.forEach(({ id, label, value }) => fields.push({
+      ...base, field: "custom", id, customLabel: design.hideCaptions ? "" : label.trim(),
       visible: true, text: value.trim(), placeholder: undefined, rotation: 0, bold: false, wrap: true
     }));
   }

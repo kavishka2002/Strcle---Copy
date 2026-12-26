@@ -117,6 +117,10 @@ export interface StickerDesign {
   radius: number;
   innerBorder: boolean;
   showCutline: boolean;
+  outerCircle?: boolean;
+  outerCircleColor?: string;
+  outerCircleWidth?: number;
+  outerCircleGap?: number;
   texts: TextElement[];
   printSubjects?: string[];
   englishSubjects?: string[];
@@ -126,7 +130,7 @@ export interface StickerDesign {
   fillableMode?: "blank" | "filled";
   independentSubjectText?: boolean;
   printSubjectCopies?: PrintSubjectCopy[];
-  printSubjectStyles?: { subject: string; templateId: string; photoAssetId?: string | null; photoLayout?: SubjectPhotoLayout; textStyles?: SubjectTextStyles }[];
+  printSubjectStyles?: { subject: string; templateId: string; photoAssetId?: string | null; photoLayout?: SubjectPhotoLayout; photoLayers?: DesignImage[]; textStyles?: SubjectTextStyles }[];
   sharedSubjectPhotoAssetId?: string;
   sharedSubjectPhotoLayout?: SubjectPhotoLayout;
   templateStickerSizes?: Record<string, Pick<StickerDesign, "widthMm" | "heightMm">>;

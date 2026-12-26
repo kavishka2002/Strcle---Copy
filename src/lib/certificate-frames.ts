@@ -1,5 +1,6 @@
 ﻿import {englishStart} from "./award-certificates";
 import type { Artwork } from "./print-artwork";
+import {schoolCertificateStart} from "./school-certificates";
 
 const motifs = [
   ["Fine lines","සිහින් රේඛා"],["Editorial","සරල තීරු"],
@@ -14,6 +15,7 @@ const palettes = [
   ["Gold","රන්","#262147","#976322","#fffaf0"]
 ];
 export function certificateGroup(frame:number) {
+  if(frame>=schoolCertificateStart)return "School Certificates";
   if(frame>=englishStart)return "English";
   if(frame>=56)return "Signature";
   if(frame>=50)return "Online Courses";

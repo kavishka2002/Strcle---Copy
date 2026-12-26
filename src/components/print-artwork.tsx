@@ -175,9 +175,9 @@ export function PrintArtwork({cert,si}:{cert:boolean;si:boolean}) {
       <div className="min-w-0 space-y-4 xl:sticky xl:top-24">
         <section className="soft-card space-y-3 p-4">
           {cert && <div className="flex flex-wrap items-center gap-2">
-            {["All","English","Signature","Online Courses","Simple","Classic","Modern","Advanced"].map((name,i)=><button key={name}
+            {["All","English","Signature","Online Courses","School Certificates","Simple","Classic","Modern","Advanced"].map((name,i)=><button key={name}
               className={group===name?"primary-button":"small-action"} aria-pressed={group===name} onClick={()=>setGroup(name)}>
-              {si?["සියල්ල","English","විශේෂ සම්මාන","මාර්ගගත පාඨමාලා","සරල","සාම්ප්‍රදායික","නවීන","විශේෂ සැරසිලි"][i]:name}
+              {si?["සියල්ල","English","විශේෂ සම්මාන","මාර්ගගත පාඨමාලා","පාසල් සහතික","සරල","සාම්ප්‍රදායික","නවීන","විශේෂ සැරසිලි"][i]:name}
               {" · "}{name==="All"?templates.length:templates.filter(item=>certificateGroup(item.frame)===name).length}
             </button>)}
           </div>}

@@ -30,11 +30,12 @@ describe("Print artwork",()=>{
     const saved={...plate,plateSize:undefined,lines:[{...plate.lines[0],text:kind==="bike"?"CP  XYZ":"CP  XYZ - 0456"}]};
     expect(openArtwork(saved).lines.map(l=>l.text)).toEqual(kind==="bike"?["CP","XYZ"]:["CP","XYZ","-","0456"]);
   });
-  it.each([true,false])("offers 80 selectable frames including all groups (Sinhala %s)",si=>{
+  it.each([true,false])("offers 84 selectable frames including all groups (Sinhala %s)",si=>{
     const designs=artworkTemplates("certificate",si);
-    expect(new Set(designs.map(item=>item.frame)).size).toBe(80);
-    expect(new Set(designs.map(item=>item.styleName??item.title)).size).toBe(80);
-    expect(new Set(designs.map(item=>certificateGroup(item.frame)))).toEqual(new Set(["Simple","Classic","Modern","Advanced","Online Courses","Signature","English"]));
+    expect(new Set(designs.map(item=>item.frame)).size).toBe(84);
+    expect(new Set(designs.map(item=>item.styleName??item.title)).size).toBe(84);
+    expect(new Set(designs.map(item=>certificateGroup(item.frame)))).toEqual(new Set(["Simple","Classic","Modern","Advanced","Online Courses","Signature","English","School Certificates"]));
+    expect(designs.filter(item=>certificateGroup(item.frame)==="School Certificates")).toHaveLength(4);
     for(const template of designs) {
       const next=switchArtwork(withLogo(designs[0],emblem),template);
       expect(next.frame).toBe(template.frame);
@@ -96,7 +97,7 @@ describe("Print artwork",()=>{
   });
   it("keeps custom headings, added lines and removed fields across certificate styles",()=>{
     const options=artworkTemplates("certificate",true);
-    expect(options).toHaveLength(80);
+    expect(options).toHaveLength(84);
     const art=options[0];
     art.lines.shift();
     art.lines[0].text="My award";

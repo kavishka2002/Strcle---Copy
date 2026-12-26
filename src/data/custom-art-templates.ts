@@ -78,6 +78,10 @@ export const customArtworkAssets: CustomArtworkAsset[] = [
   { id: "custom-art-fairy-star-wand", name: "Star Wand Fairy", file: "fairy-star-wand.png", category: "Cartoon" },
   { id: "custom-art-vecteezy-elephant-reader", name: "Storybook Elephant", file: "vecteezy-elephant-book-reader.png", category: "Animals" },
   { id: "custom-art-vecteezy-pixie-butterfly", name: "Butterfly Wish Fairy", file: "vecteezy-pixie-butterfly.png", category: "Cartoon" },
+  { id: "custom-art-rainbow-school-label", name: "Rainbow School Label", file: "rainbow-school-label.png", category: "School" },
+  { id: "custom-art-pink-schoolgirl-label", name: "Pink Schoolgirl Label", file: "pink-schoolgirl-label.png", category: "Cartoon" },
+  { id: "custom-art-blue-sports-label", name: "Blue Sports Label", file: "blue-sports-label.png", category: "School" },
+  { id: "custom-art-teddy-school-label", name: "Teddy School Label", file: "teddy-school-label.png", category: "Animals" },
   { id: CUSTOM_SIZE_ARTWORK_ID, name: "Apple & pencil", file: "custom-size-apple-pencil.png", category: "School", folder: "starter-art" }
 ];
 
@@ -419,6 +423,38 @@ const designs: CustomArtworkDesign[] = [
     decoration: "collection-art-butterfly-wish", fontFamily: "Fredoka", layout: "playful", radius: 16, borderStyle: "solid",
     image: { x: 83, y: 51, width: 28 },
     text: { x: 38, width: 56, align: "center", nameY: 20, schoolY: 41, gradeY: 62, subjectY: 81, nameSize: 24, schoolSize: 11.5, gradeSize: 10.5, subjectSize: 12 }
+  },
+  {
+    id: "custom-art-rainbow-school-label", name: "Rainbow School Label", file: "rainbow-school-label.png", category: "School",
+    templateId: "new-art-rainbow-school-label", templateName: "Rainbow School Label",
+    background: "#f4fbff", border: "#38a9df", accent: "#185ca7", secondary: "#ef6f63",
+    decoration: "collection-art-rainbow-school-label", fontFamily: "Fredoka", layout: "split", radius: 18, borderStyle: "solid",
+    image: { x: 50, y: 50, width: 100 },
+    text: { x: 72, width: 46, align: "center", nameY: 34, schoolY: 49, gradeY: 64, subjectY: 79, nameSize: 22, schoolSize: 11, gradeSize: 10.5, subjectSize: 11.5 }
+  },
+  {
+    id: "custom-art-pink-schoolgirl-label", name: "Pink Schoolgirl Label", file: "pink-schoolgirl-label.png", category: "Cartoon",
+    templateId: "new-art-pink-schoolgirl-label", templateName: "Pink Schoolgirl Label",
+    background: "#fff5fb", border: "#ec6eae", accent: "#9a376e", secondary: "#6d4aa2",
+    decoration: "collection-art-pink-schoolgirl-label", fontFamily: "Baloo 2", layout: "split", radius: 18, borderStyle: "solid",
+    image: { x: 50, y: 50, width: 100 },
+    text: { x: 72, width: 46, align: "center", nameY: 34, schoolY: 49, gradeY: 64, subjectY: 79, nameSize: 22, schoolSize: 11, gradeSize: 10.5, subjectSize: 11.5 }
+  },
+  {
+    id: "custom-art-blue-sports-label", name: "Blue Sports Label", file: "blue-sports-label.png", category: "School",
+    templateId: "new-art-blue-sports-label", templateName: "Blue Sports Label",
+    background: "#eff9ff", border: "#2b9bd6", accent: "#174a93", secondary: "#f19b27",
+    decoration: "collection-art-blue-sports-label", fontFamily: "Fredoka", layout: "split", radius: 18, borderStyle: "solid",
+    image: { x: 50, y: 50, width: 100 },
+    text: { x: 72, width: 46, align: "center", nameY: 34, schoolY: 49, gradeY: 64, subjectY: 79, nameSize: 22, schoolSize: 11, gradeSize: 10.5, subjectSize: 11.5 }
+  },
+  {
+    id: "custom-art-teddy-school-label", name: "Teddy School Label", file: "teddy-school-label.png", category: "Animals",
+    templateId: "new-art-teddy-school-label", templateName: "Teddy School Label",
+    background: "#fffced", border: "#48caa7", accent: "#217c70", secondary: "#e46d54",
+    decoration: "collection-art-teddy-school-label", fontFamily: "Baloo 2", layout: "split", radius: 18, borderStyle: "solid",
+    image: { x: 50, y: 50, width: 100 },
+    text: { x: 72, width: 46, align: "center", nameY: 34, schoolY: 49, gradeY: 64, subjectY: 79, nameSize: 22, schoolSize: 11, gradeSize: 10.5, subjectSize: 11.5 }
   }
 ];
 

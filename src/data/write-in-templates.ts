@@ -70,7 +70,7 @@ export function createFillableSticker(
   details: WriteInDetails,
   includeSubject: boolean,
   customDetails: Record<string, string> = {},
-  options:{diameter?:number; fontSizes?:Partial<Record<WriteInField,number>>} = {}
+  options:{diameter?:number; fontSizes?:Partial<Record<WriteInField,number>>; showFieldLabels?:boolean} = {}
 ): StickerDesign {
   const circle=template.id===circleWriteInTemplate.id;
   const subjects=mode==="filled" && (includeSubject || template.labelMode==="subject")
@@ -97,7 +97,7 @@ export function createFillableSticker(
       fontSize:options.fontSizes?.[key] ?? field.fontSize,
       ...(circle && !includeSubject ? {y:38.8+["name","grade","school"].indexOf(key)*11.2,height:11} : {}),
       ...(isNewTemplate && !includeSubject ? { y: 28 + writeInFields.indexOf(key) * 21 } : {}),
-      prefix: captions[language][key],
+      prefix: options.showFieldLabels ? captions[language][key] : undefined,
       placeholder: circle && !text ? ".".repeat(30) : mode === "blank" ? "........................" : undefined
     };
   });
