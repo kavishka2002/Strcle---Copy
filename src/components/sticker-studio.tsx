@@ -24,7 +24,7 @@ import {
 import { downloadStickerPng } from "@/lib/sticker-png";
 import { stickerFill, stickerTextPaint } from "@/lib/sticker-paint";
 import { newDesignTemplateIds, newDesignTemplates } from "@/data/new-templates";
-import { customArtworkAssets, customArtworkTemplateIds, customArtworkTemplates } from "@/data/custom-art-templates";
+import { customArtworkAssets, customArtworkCoverTemplateIds, customArtworkCoverTemplates, customArtworkTemplateIds, customArtworkTemplates } from "@/data/custom-art-templates";
 import { customDesignTemplateIds, customDesignTemplates } from "@/data/custom-design-templates";
 import { printableLabelGroupById, printableLabelGroups, printableLabelModeById, printableLabelTemplateIds, printableLabelTemplates, type PrintableLabelGroup } from "@/data/printable-label-templates";
 import { CUSTOM_SIZE_ARTWORK_ID, CUSTOM_SIZE_TEMPLATE_ID, customSizeTemplate } from "@/data/custom-size-template";
@@ -87,7 +87,7 @@ const allPrintTemplates = "all-templates";
 const dashboardVehicleTemplates = premiumReferenceTemplates.filter(template =>
   template.labelMode === "full" && /^premium-reference-vehicles-\d+$/.test(template.id)
 );
-const allNewTemplateIds = new Set([...storyLabels.map(t=>t.id), ...Object.keys(scholarAssets), ...photoStickerTemplates.map(template => template.id), ...newDesignTemplateIds, ...customArtworkTemplateIds, ...customDesignTemplateIds, ...printableLabelTemplateIds, ...blackAndWhiteLabelTemplateIds, ...kawaiiSchoolTemplateIds, ...premiumReferenceTemplateIds, CUSTOM_SIZE_TEMPLATE_ID]);
+const allNewTemplateIds = new Set([...storyLabels.map(t=>t.id), ...Object.keys(scholarAssets), ...photoStickerTemplates.map(template => template.id), ...newDesignTemplateIds, ...customArtworkTemplateIds, ...customArtworkCoverTemplateIds, ...customDesignTemplateIds, ...printableLabelTemplateIds, ...blackAndWhiteLabelTemplateIds, ...kawaiiSchoolTemplateIds, ...premiumReferenceTemplateIds, CUSTOM_SIZE_TEMPLATE_ID]);
 
 const getLabelPhotoFrame = (backgroundAssetId?: string) =>
   getPremiumReferencePhotoFrame(backgroundAssetId) ?? getKawaiiPhotoFrame(backgroundAssetId);
@@ -438,16 +438,16 @@ function CardControls({ card, subject, change, selected, select, all, setAll, up
     ["height", "Box height (%)", 2, 100, field.height ?? 20]
   ] as const;
   return <LocalizedUi><section className="soft-card space-y-3 p-4">
-    <h3 className="text-sm font-bold">{all?"Edit matching stickers":"Adjust this sticker only"}</h3>
+    <h3 className="text-sm font-bold">{all?"Edit all stickers":"Adjust this sticker only"}</h3>
     <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-teal-500/10 p-3 text-sm font-bold">
-      <input type="checkbox" checked={all} onChange={event=>setAll(event.target.checked)}/> Apply edits to stickers with this template
+      <input type="checkbox" checked={all} onChange={event=>setAll(event.target.checked)}/> Apply edits to all stickers and templates
     </label>
     {all && <p className="text-xs">Clear the check to edit only this sticker. Subject names stay separate.</p>}
     <p className="break-words text-xs">{subject || "No subject"}</p>
     <select translate="no" className="text-input" aria-label="Field" value={key} onChange={e => select(e.target.value)}>
       {fields.map(t => <option key={cardRowKey(t)} value={cardRowKey(t)}>{getDisplayText(t) || t.field}</option>)}
     </select>
-    <label className="field-label block">{all && key!=="subject"?"Text for matching stickers":"Text for this sticker"}
+    <label className="field-label block">{all && key!=="subject"?"Text for all stickers":"Text for this sticker"}
       <SinhalaInsert><input id="selected-card-text" className="text-input mt-1" dir="auto" spellCheck={false}
         value={field.text} onChange={event => update({ text: event.target.value })}/></SinhalaInsert>
     </label>
@@ -1061,7 +1061,7 @@ export function StickerStudio() {
         ...template,
         favourite: storedTemplateById.get(template.id)?.favourite ?? template.favourite
       }));
-      const seededArtworkTemplates = customArtworkTemplates.map(template => ({
+      const seededArtworkTemplates = [...customArtworkTemplates, ...customArtworkCoverTemplates].map(template => ({
         ...template,
         favourite: storedTemplateById.get(template.id)?.favourite ?? template.favourite
       }));

@@ -531,3 +531,81 @@ export const customArtworkTemplates: StickerTemplate[] = designs.map((style, ind
 });
 
 export const customArtworkTemplateIds = new Set(customArtworkTemplates.map(template => template.id));
+
+const notebookCoverArtwork = [
+  { templateId: "new-art-bookish-student", imageWidth: 54 },
+  { templateId: "new-art-young-scholar", imageWidth: 28 },
+  { templateId: "new-art-turtle-study-buddy", imageWidth: 54 },
+  { templateId: "new-art-panda-study-buddy", imageWidth: 54 },
+  { templateId: "new-art-school-friends-trio", imageWidth: 74 },
+  { templateId: "new-art-storybook-girl", imageWidth: 29 },
+  { templateId: "new-art-elephant-storytime", imageWidth: 54 },
+  { templateId: "new-art-butterfly-wish-fairy", imageWidth: 54 },
+  { templateId: "new-art-rainbow-mane-unicorn", imageWidth: 54 },
+  { templateId: "new-art-sweetheart-unicorn", imageWidth: 54 },
+  { templateId: "new-art-skater-tiger", imageWidth: 54 },
+  { templateId: "new-art-reading-student", imageWidth: 36 }
+] as const;
+
+function coverText(template: StickerTemplate, field: TextElement["field"], label: string, y: number, fontSize: number): TextElement {
+  const source = template.texts?.find(text => text.field === field);
+  const color = source?.color ?? template.accent;
+  return {
+    id: `${template.id}-cover-${label.toLowerCase().replaceAll(" ", "-")}`,
+    field,
+    ...(field === "custom" ? { customLabel: label } : {}),
+    text: "",
+    visible: field !== "custom",
+    fontFamily: source?.fontFamily ?? "Inter",
+    sinhalaFontFamily: source?.sinhalaFontFamily ?? "Noto Sans Sinhala",
+    fontSize,
+    height: field === "custom" ? 3.5 : 8,
+    wrap: true,
+    color,
+    bold: field === "name" || field === "subject" || label === "Book title",
+    align: "center",
+    x: 50,
+    y,
+    width: 88,
+    rotation: 0,
+    lineHeight: 1.12,
+    letterSpacing: 0
+  };
+}
+
+export const customArtworkCoverTemplates: StickerTemplate[] = notebookCoverArtwork.flatMap(({ templateId, imageWidth }) => {
+  const source = customArtworkTemplates.find(template => template.id === templateId);
+  const image = source?.images?.[0];
+  if (!source || !image) return [];
+
+  const id = `${source.id}-book-cover`;
+  const coverSource = { ...source, id };
+  const texts = [
+    coverText(coverSource, "custom", "Book title", 10, 18),
+    coverText(coverSource, "subject", "subject", 61, 32),
+    coverText(coverSource, "name", "name", 70, 30),
+    coverText(coverSource, "grade", "grade", 78, 21),
+    coverText(coverSource, "school", "school", 85, 18),
+    coverText(coverSource, "custom", "Teacher", 91, 13),
+    coverText(coverSource, "custom", "Year", 95, 12),
+    coverText(coverSource, "custom", "Index number", 98, 12)
+  ];
+
+  return [{
+    ...source,
+    id,
+    name: `${source.name} · A4 Cover`,
+    kind: "cover",
+    widthMm: 202,
+    heightMm: 289,
+    layout: "cover",
+    borderWidth: 1.2,
+    radius: 1,
+    innerBorder: true,
+    favourite: false,
+    images: [{ ...image, id: `${id}-art`, x: 50, y: 35, width: imageWidth }],
+    texts
+  }];
+});
+
+export const customArtworkCoverTemplateIds = new Set(customArtworkCoverTemplates.map(template => template.id));

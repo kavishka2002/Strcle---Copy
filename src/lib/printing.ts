@@ -15,16 +15,21 @@ export function stickerEditTargets(
   const templateFor = (label: string) => cards?.get(label)?.templateId ?? design.templateId;
   const templateId = templateFor(subject);
   const labels = together ? [...new Set([subject, ...getPrintSubjects(design)])] : [subject];
-  const targets = labels.filter(label => templateFor(label) === templateId)
-    .map(subject => ({ subject, templateId }));
+  const targets = together
+    ? labels.map(subject => ({ subject, templateId: templateFor(subject) }))
+    : [{ subject, templateId }];
   if (!together) return targets;
-  // Update stored edits too, so returning to this template restores its latest styling.
+  // Update stored edits too, so returning to any template restores its latest styling.
   for (const item of design.cardAdjustments ?? []) {
-    if (item.templateId === templateId && !item.templateDefault && !targets.some(target => target.subject === item.subject)) {
-      targets.push({subject:item.subject, templateId});
+    if (!item.templateDefault && !targets.some(target => target.subject === item.subject && target.templateId === item.templateId)) {
+      targets.push({subject:item.subject, templateId:item.templateId});
     }
   }
-  return [...targets, {subject:"", templateId, templateDefault:true}];
+  const templateIds = [...new Set([
+    ...targets.map(target => target.templateId),
+    ...(design.cardAdjustments ?? []).map(item => item.templateId)
+  ])];
+  return [...targets, ...templateIds.map(templateId => ({ subject:"", templateId, templateDefault:true }))];
 }
 
 export function adjustStickerRows(design:StickerDesign, targets:{subject:string;templateId:string;templateDefault?:boolean}[], key:string, patch:Partial<CardRow>) {

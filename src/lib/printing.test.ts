@@ -14,7 +14,7 @@ const template: StickerTemplate = {
 };
 
 describe("subject-specific A4 printing", () => {
-  it("groups edits by the current template and preserves private edits across switches", () => {
+  it("applies together edits across every assigned template and preserves private edits across switches", () => {
     const job = createSubjectDesign("Set", {name:"Ama", grade:"2", school:"West"}, ["Art","Math","Music"], template,"English");
     const other = {...template, id:"alternate"};
     const cards = new Map([["Math", other], ["Music", other]]);
@@ -23,14 +23,15 @@ describe("subject-specific A4 printing", () => {
     const name = (subject: string) => visibleStickerTexts(createStyledPrintSticker(job, subject, cards.get(subject)))
       .find(t => t.field === "name");
     job.cardAdjustments = adjustStickerRows(job, targets(true), "name", {fontSize:21, text:"Sam"});
-    expect(name("Art")?.text).toBe("Ama");
+    expect(name("Art")?.text).toBe("Sam");
+    expect(name("Art")?.fontSize).toBe(21);
     expect(name("Music")?.fontSize).toBe(21);
     expect(name("Math")?.text).toBe("Sam");
     job.cardAdjustments = adjustStickerRows(job, targets(false), "name", {visible:false});
     expect(name("Math")).toBeUndefined();
     expect(name("Music")?.text).toBe("Sam");
     cards.delete("Math");
-    expect(name("Math")?.text).toBe("Ama");
+    expect(name("Math")?.text).toBe("Sam");
     expect(targets(true)).toContainEqual({subject:"Art",templateId:template.id});
     cards.set("Art", other);
     expect(name("Art")?.fontSize).toBe(21);
