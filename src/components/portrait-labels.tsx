@@ -31,13 +31,15 @@ const fields = {
 };
 
 function FontSize({value, max, onChange}: {value:number; max:number; onChange:(size:number)=>void}) {
+  const sliderMax = Math.max(max, Math.ceil(value * 2));
   return <span className="flex items-center gap-2">
-    <input type="range" className="min-w-0 flex-1" min={6} max={max} step={0.5} value={value}
+    <input type="range" className="min-w-0 flex-1" min={6} max={sliderMax} step={0.5} value={value}
       onChange={e=>onChange(e.target.valueAsNumber)}/>
-    <input type="number" key={value} className="text-input max-w-24" min={6} max={max} step="any" defaultValue={value}
+    <input type="number" key={value} className="text-input max-w-24" min={6} step="any" defaultValue={value}
       onKeyDown={e=>{if(e.key==="Enter") e.currentTarget.blur();}}
       onBlur={e=> {
-        const next = e.target.value ? Math.min(max,Math.max(6,e.target.valueAsNumber)) : value;
+        const entered = e.target.valueAsNumber;
+        const next = e.target.value && Number.isFinite(entered) ? Math.max(6, entered) : value;
         e.target.value=String(next);
         if (next !== value) onChange(next);
       }}/>
@@ -340,7 +342,7 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
             </select>
           </label>
           <label className="field-label block">{t("Text size", "අකුරු ප්‍රමාණය", "எழுத்தளவு")} · {current.size}
-            <FontSize max={48} value={current.size} onChange={size=>update({size, sizes:current.sizes.map(()=>size),headingSize:Math.min(70,size*2),captionSize:Math.min(42,size)})}/>
+            <FontSize max={48} value={current.size} onChange={size=>update({size, sizes:current.sizes.map(()=>size),headingSize:size*2,captionSize:size})}/>
           </label>
           {fields[selected.lang].map((field,index) => (current.badgeTemplate === "sinhala" ? index === 1 : current.badgeTemplate ? index !== 0 : (index === 1 && selected.omitSubject) || (index === 3 && selected.gradeOnTop)) ? null : <label className="field-label block" key={field}>
             {field} · {current.sizes[index]}
