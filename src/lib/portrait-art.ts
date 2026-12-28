@@ -29,6 +29,17 @@ export const themes = [
   ["#bd7423", "#fff5cd", "#ffe087", "chick-sunshine", "✦"]
 ] as const;
 
+export const badgeTemplates = [
+  { id: "classic", name: "Classic" },
+  { id: "navy", name: "Navy" },
+  { id: "mint", name: "Mint" },
+  { id: "rose", name: "Rose" },
+  { id: "gold", name: "Gold" },
+  { id: "sinhala", name: "Sinhala emblem" }
+] as const;
+
+export type BadgeTemplate = typeof badgeTemplates[number]["id"];
+
 export type LabelSettings = {
   plain: boolean; background: string; ink: string; font: string; size: number;
   sizes?: number[]; captionSize?: number; headingSize?: number; showCaptions?: boolean;
@@ -36,9 +47,188 @@ export type LabelSettings = {
   gradeOnTop: boolean; omitSubject?: boolean; color?: string;
   theme: number; grade: string; fullGradeRow?: boolean; labels: string[]; values: string[];
   photo?: HTMLCanvasElement; zoom: number; x: number; y: number; mirror: boolean;
+  badgeTemplate?: BadgeTemplate; badgeArt?: HTMLImageElement; widthIn?: number; heightIn?: number;
 };
 
+const badgePalettes: Record<BadgeTemplate, { paper: string; accent: string; ink: string; photoFill: string; frame: string }> = {
+  classic: { paper: "#ffffff", accent: "#111111", ink: "#111111", photoFill: "#f4f4f4", frame: "#111111" },
+  navy: { paper: "#f4f8ff", accent: "#1d3c68", ink: "#183252", photoFill: "#dce8f7", frame: "#1d3c68" },
+  mint: { paper: "#f1fbf5", accent: "#2c805d", ink: "#194c3c", photoFill: "#d8f0e3", frame: "#328261" },
+  rose: { paper: "#fff5f7", accent: "#bd526d", ink: "#703145", photoFill: "#f8dce3", frame: "#bd526d" },
+  gold: { paper: "#fffaf0", accent: "#b38736", ink: "#28374b", photoFill: "#eee6d2", frame: "#b38736" },
+  sinhala: { paper: "#fff8df", accent: "#edbd28", ink: "#163f8b", photoFill: "#dbe6ff", frame: "#1d56b7" }
+};
+
+function paintBadgeLabel(canvas: HTMLCanvasElement, settings: LabelSettings, widthPx: number) {
+  const template = settings.badgeTemplate ?? "classic";
+  const palette = badgePalettes[template];
+  const widthIn = settings.widthIn ?? 2.5;
+  const heightIn = settings.heightIn ?? 1.5;
+  const heightPx = Math.round(widthPx * heightIn / widthIn);
+  canvas.width = widthPx;
+  canvas.height = heightPx;
+  const c = canvas.getContext("2d")!;
+  c.scale(widthPx / 1000, heightPx / 600);
+  c.fillStyle = palette.paper;
+  c.fillRect(0, 0, 1000, 600);
+
+  if (template === "sinhala") {
+    if (settings.badgeArt) c.drawImage(settings.badgeArt, 0, 0, 1000, 600);
+    const heading = settings.values[1]?.trim() || "සිංහල";
+    const font = (size: number) => (settings.bold ? "700 " : "400 ") + size + 'px "' + settings.font + '", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif';
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = font(settings.headingSize ?? 65);
+    c.lineWidth = 7;
+    c.lineJoin = "round";
+    c.strokeStyle = "#123b83";
+    c.strokeText(heading, 515, 320, 660);
+    c.fillStyle = "#ffce25";
+    c.fillText(heading, 515, 320, 660);
+    const rows: Array<[string, string, number]> = [
+      [settings.labels[0] ?? "Name", settings.values[0] ?? "", settings.sizes?.[0] ?? settings.size],
+      [settings.labels[3] ?? "Grade", settings.grade, settings.sizes?.[3] ?? settings.size],
+      [settings.labels[2] ?? "School", settings.values[2] ?? "", settings.sizes?.[2] ?? settings.size]
+    ];
+    rows.forEach(([label, value, size], index) => {
+      const y = 422 + index * 57;
+      c.textAlign = "left";
+      c.fillStyle = "#173d82";
+      c.font = font(settings.captionSize ?? 35);
+      c.fillText(label, 218, y, 150);
+      c.fillText(":", 370, y);
+      if (value.trim()) {
+        c.font = font(size);
+        c.fillText(value, 405, y, 390);
+      } else {
+        c.strokeStyle = "#173d82";
+        c.lineWidth = 4;
+        c.lineCap = "round";
+        c.setLineDash([1, 11]);
+        c.beginPath(); c.moveTo(405, y + 12); c.lineTo(805, y + 12); c.stroke();
+        c.setLineDash([]);
+      }
+    });
+    return;
+  }
+
+  if (template === "navy") {
+    c.fillStyle = palette.accent;
+    c.fillRect(0, 0, 1000, 34);
+    c.fillRect(0, 566, 1000, 34);
+    c.fillStyle = "#d7b96a";
+    c.fillRect(0, 34, 1000, 8);
+    c.fillRect(0, 558, 1000, 8);
+  } else if (template === "mint") {
+    c.fillStyle = "#d6eee0";
+    c.fillRect(0, 0, 1000, 600);
+  } else if (template === "rose") {
+    c.fillStyle = "#f7dbe2";
+    c.fillRect(0, 0, 1000, 600);
+    c.fillStyle = palette.accent;
+    c.fillRect(0, 0, 1000, 34);
+  } else if (template === "gold") {
+    c.fillStyle = "#fffdf8";
+    c.fillRect(0, 0, 1000, 600);
+    c.strokeStyle = "#273c58";
+    c.lineWidth = 9;
+    c.beginPath(); c.roundRect(18, 18, 964, 564, 18); c.stroke();
+    c.strokeStyle = palette.accent;
+    c.lineWidth = 3;
+    c.beginPath(); c.roundRect(34, 34, 932, 532, 14); c.stroke();
+  } else {
+    c.strokeStyle = palette.frame;
+    c.lineWidth = 16;
+    c.strokeRect(22, 22, 956, 556);
+  }
+
+  const photoLeft = settings.mirror ? 615 : 42;
+  const photoTop = 80;
+  const photoWidth = 340;
+  const photoHeight = 440;
+  const radius = template === "classic" || template === "gold" ? 4 : 34;
+  c.save();
+  c.fillStyle = palette.photoFill;
+  c.beginPath(); c.roundRect(photoLeft, photoTop, photoWidth, photoHeight, radius); c.fill();
+  c.beginPath(); c.roundRect(photoLeft, photoTop, photoWidth, photoHeight, radius); c.clip();
+  if (settings.photo) {
+    const scaleX = widthPx / 1000;
+    const scaleY = heightPx / 600;
+    const scale = Math.min(photoWidth * scaleX / settings.photo.width, photoHeight * scaleY / settings.photo.height) * settings.zoom;
+    const drawWidth = settings.photo.width * scale / scaleX;
+    const drawHeight = settings.photo.height * scale / scaleY;
+    c.drawImage(settings.photo, photoLeft + photoWidth / 2 - drawWidth / 2 + settings.x,
+      photoTop + photoHeight / 2 - drawHeight / 2 + settings.y, drawWidth, drawHeight);
+  }
+  c.restore();
+  c.strokeStyle = palette.frame;
+  c.lineWidth = template === "classic" ? 7 : 9;
+  c.beginPath(); c.roundRect(photoLeft, photoTop, photoWidth, photoHeight, radius); c.stroke();
+
+  const detailsLeft = settings.mirror ? 55 : 405;
+  const detailsWidth = 540;
+  const centerX = detailsLeft + detailsWidth / 2;
+  const heading = settings.title.trim() || settings.grade;
+  const name = settings.values[0]?.trim() ?? "";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  const font = (size: number) => (settings.bold ? "700 " : "400 ") + size + 'px "' + settings.font + '", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif';
+
+  if (template === "navy") {
+    c.fillStyle = palette.accent;
+    c.beginPath(); c.roundRect(detailsLeft + 22, 100, detailsWidth - 44, 145, 24); c.fill();
+    c.fillStyle = "#ffffff";
+    c.font = font(settings.headingSize ?? 65);
+    c.fillText(heading, centerX, 172, detailsWidth - 84);
+    c.fillStyle = palette.ink;
+    c.font = font(settings.sizes?.[0] ?? settings.size);
+    c.fillText(name, centerX, 390, detailsWidth - 42);
+  } else if (template === "mint") {
+    c.fillStyle = palette.accent;
+    c.beginPath(); c.roundRect(detailsLeft + 24, 104, detailsWidth - 48, 132, 66); c.fill();
+    c.fillStyle = "#ffffff";
+    c.font = font(settings.headingSize ?? 65);
+    c.fillText(heading, centerX, 170, detailsWidth - 84);
+    c.fillStyle = palette.ink;
+    c.font = font(settings.sizes?.[0] ?? settings.size);
+    c.fillText(name, centerX, 382, detailsWidth - 42);
+    c.fillStyle = palette.accent;
+    c.fillRect(detailsLeft + 70, 464, detailsWidth - 140, 8);
+  } else if (template === "rose") {
+    c.fillStyle = "#ffffff";
+    c.beginPath(); c.roundRect(detailsLeft + 22, 92, detailsWidth - 44, 420, 32); c.fill();
+    c.fillStyle = palette.accent;
+    c.font = font(settings.headingSize ?? 65);
+    c.fillText(heading, centerX, 190, detailsWidth - 80);
+    c.strokeStyle = "#e9b5c2";
+    c.lineWidth = 4;
+    c.beginPath(); c.moveTo(detailsLeft + 68, 286); c.lineTo(detailsLeft + detailsWidth - 68, 286); c.stroke();
+    c.fillStyle = palette.ink;
+    c.font = font(settings.sizes?.[0] ?? settings.size);
+    c.fillText(name, centerX, 390, detailsWidth - 78);
+  } else if (template === "gold") {
+    c.fillStyle = palette.ink;
+    c.font = font(settings.headingSize ?? 65);
+    c.fillText(heading, centerX, 190, detailsWidth - 68);
+    c.fillStyle = palette.accent;
+    c.fillRect(detailsLeft + 88, 273, detailsWidth - 176, 7);
+    c.fillStyle = palette.ink;
+    c.font = font(settings.sizes?.[0] ?? settings.size);
+    c.fillText(name, centerX, 390, detailsWidth - 42);
+  } else {
+    c.fillStyle = palette.ink;
+    c.font = font(settings.headingSize ?? 65);
+    c.fillText(heading, centerX, 184, detailsWidth - 48);
+    c.font = font(settings.sizes?.[0] ?? settings.size);
+    c.fillText(name, centerX, 384, detailsWidth - 48);
+  }
+}
+
 export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, art?: HTMLImageElement, widthPx = 1500) {
+  if (settings.badgeTemplate) {
+    paintBadgeLabel(canvas, settings, widthPx);
+    return;
+  }
   const { theme, grade, labels, values, photo, zoom, x, y, mirror } = settings;
   const [base, pastel, ribbon, , symbol] = themes[theme];
   const { plain, ink } = settings;
@@ -163,7 +353,8 @@ export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, a
   });
   c.font = font(settings.captionSize ?? 35); c.textAlign = "left";
   const labelWidth = Math.min(153, Math.max(...labels.map(label => c.measureText(label).width)) + 6);
-  const rows = settings.gradeOnTop ? (settings.omitSubject ? [0, 2] : [0, 2, 1])
+  const gradeIsHeading = settings.gradeOnTop && title === grade.trim();
+  const rows = gradeIsHeading ? (settings.omitSubject ? [0, 2] : [0, 2, 1])
     : settings.omitSubject ? [0, 2, 3] : [0, 1, 2, 3];
   rows.forEach((i, index) => {
     const label = i === 3 && settings.fullGradeRow ? "" : labels[i];
@@ -199,9 +390,17 @@ export function paintLabel(canvas: HTMLCanvasElement, settings: LabelSettings, a
 
 export const labelsPerPage = 10;
 
-export function portraitPage<T extends { copies: number }>(groups: readonly T[], page: number) {
-  let skip = page * labelsPerPage;
-  let remaining = labelsPerPage;
+export function labelsPerPageFor(widthIn: number, heightIn: number) {
+  const widthPx = Math.max(1, widthIn) * 25.4 * 12;
+  const heightPx = Math.max(1, heightIn) * 25.4 * 12;
+  const columns = Math.max(1, Math.floor((2280 + 24) / (widthPx + 24)));
+  const rows = Math.max(1, Math.floor((3324 + 51) / (heightPx + 51)));
+  return columns * rows;
+}
+
+export function portraitPage<T extends { copies: number }>(groups: readonly T[], page: number, pageSize = labelsPerPage) {
+  let skip = page * pageSize;
+  let remaining = pageSize;
   const result: T[] = [];
   for (const group of groups) {
     if (skip >= group.copies) { skip -= group.copies; continue; }
@@ -214,15 +413,22 @@ export function portraitPage<T extends { copies: number }>(groups: readonly T[],
   return result;
 }
 
-export function paintSheet(paper: HTMLCanvasElement, groups: { label: HTMLCanvasElement; copies: number }[]) {
+export function paintSheet(paper: HTMLCanvasElement, groups: { label: HTMLCanvasElement; copies: number }[], widthIn = 3.7, heightIn = 2) {
   // The printable area is 190 × 277 mm at 12 pixels per millimetre.
   paper.width = 2280; paper.height = 3324;
   const ctx = paper.getContext("2d")!;
   ctx.fillStyle = "white"; ctx.fillRect(0, 0, paper.width, paper.height);
+  const width = widthIn * 25.4 * 12;
+  const height = heightIn * 25.4 * 12;
+  const columns = Math.max(1, Math.floor((paper.width + 24) / (width + 24)));
+  const rows = Math.max(1, Math.floor((paper.height + 51) / (height + 51)));
+  const perPage = columns * rows;
+  const left = (paper.width - columns * width - (columns - 1) * 24) / 2;
+  const top = (paper.height - rows * height - (rows - 1) * 51) / 2;
   let i = 0;
   for (const { label, copies } of groups) {
-    for (let copy = 0; copy < copies && i < labelsPerPage; copy++, i++) {
-      ctx.drawImage(label, (i % 2) * 1152, Math.floor(i / 2) * 660, 1128, 609);
+    for (let copy = 0; copy < copies && i < perPage; copy++, i++) {
+      ctx.drawImage(label, left + (i % columns) * (width + 24), top + Math.floor(i / columns) * (height + 51), width, height);
     }
   }
 }

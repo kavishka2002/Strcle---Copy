@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useMemo, useEffect, useRef, useState } from "react";
-import { ImagePlus, Printer, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ImagePlus, Printer, RotateCcw } from "lucide-react";
 import { cutout, readPortrait } from "@/lib/portrait-cutout";
-import { labelsPerPage, portraitPage, paintLabel, paintSheet, themes } from "@/lib/portrait-art";
+import { badgeTemplates, labelsPerPageFor, portraitPage, paintLabel, paintSheet, themes, type BadgeTemplate } from "@/lib/portrait-art";
 import { printCurrentPage } from "@/lib/print-page";
 import { SinhalaInsert } from "./sinhala-keys";
 import { LabelInput } from "./label-input";
@@ -22,7 +22,7 @@ const newGroup = {
   medium: "auto" as "auto" | keyof typeof mediums,
   edits: {} as Record<number,string>, captions: {} as Record<number,string>,
   showCaptions: true, auto: true, placement: "auto", subject: "blank", custom: "", copies: 1, theme: 0, color: "",
-  plain: false, background: "#ffffff", ink: "#152047", font: "Nunito", size: 32, sizes: [32,32,32,32], captionSize: 35, headingSize: 65, emblem: true, bold: true, title: "", border: true };
+  plain: false, background: "#ffffff", ink: "#152047", font: "Nunito", size: 32, sizes: [32,32,32,32], captionSize: 35, headingSize: 65, emblem: true, bold: true, title: "", border: true, badgeTemplate: "classic" as BadgeTemplate | undefined };
 const initial = { zoom: 1, x: 0, y: 0 };
 const fields = {
   si: ["නම", "විෂය", "පාසල", "ශ්‍රේණිය"],
@@ -62,7 +62,10 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
   const current = groups[active];
   const { theme } = current;
   const total = starter ? 0 : groups.reduce((sum, group) => sum + group.copies, 0);
-  const pageCount = Math.max(1, Math.ceil(total / labelsPerPage));
+  const [labelWidthIn, setLabelWidthIn] = useState(2.5);
+  const [labelHeightIn, setLabelHeightIn] = useState(1.5);
+  const perPage = labelsPerPageFor(labelWidthIn, labelHeightIn);
+  const pageCount = Math.max(1, Math.ceil(total / perPage));
   const [requestedPage, setPage] = useState(0);
   const page = Math.min(requestedPage, pageCount - 1);
   const catalog = useMemo(() => getSubjectCardCatalog(options), [options]);
@@ -71,7 +74,7 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
     [item.en, item.si, subjects.get(item.id)!].some(label => queries.some(term => label.toLowerCase().includes(term)))
   ).sort((a,b) => subjects.get(a.id)!.localeCompare(subjects.get(b.id)!, language));
   const update = (patch: Partial<typeof newGroup>) => {
-    if (patch.subject !== undefined || patch.copies !== undefined) setStarter(false);
+    if (patch.subject !== undefined || patch.copies !== undefined || patch.badgeTemplate !== undefined) setStarter(false);
     setGroups(previous => previous.map((group, i) => i === active ? { ...group, ...patch } : group));
   };
   const add = (subject: string, text = "") => {
@@ -108,6 +111,7 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
   const [original, setOriginal] = useState<HTMLCanvasElement>();
   const [portrait, setPortrait] = useState<HTMLCanvasElement>();
   const [remove, setRemove] = useState(true);
+  const [badgeArt, setBadgeArt] = useState<HTMLImageElement>();
   const [busy, setBusy] = useState(false);
   const [printing, setPrinting] = useState(false);
 
@@ -117,10 +121,20 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
   const preview = useRef<HTMLCanvasElement>(null);
   const sheet = useRef<HTMLCanvasElement>(null);
   const gallery = useRef<HTMLDivElement>(null);
+  const badgeGallery = useRef<HTMLDivElement>(null);
   const photo = remove && portrait ? portrait : original;
-  const needsPhoto = !photo && groups.some(group => !group.plain);
+  const showPhotoControls = Boolean(photo && current.badgeTemplate !== "sinhala");
+  const needsPhoto = !photo && groups.some(group => !group.plain && group.badgeTemplate !== "sinhala");
+  const needsBadgeArt = groups.some(group => group.badgeTemplate === "sinhala");
   const [english, setEnglish] = useState(["","","",""]);
   const byId = useMemo(() => new Map(catalog.map(item => [item.id,item])), [catalog]);
+  useEffect(() => {
+    let live = true;
+    const image = new Image();
+    image.src = "/stickers/school-badges/sinhala-school-badge.webp";
+    void image.decode().then(() => { if (live) setBadgeArt(image); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
   useEffect(() => {
     let live = true;
     const images = artworkUrls.map(url => {
@@ -151,18 +165,19 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
       theme: match.theme ?? group.theme, color: group.color || match.color || "",
       artwork: group.emblem ? match.index : -1,
       values: [group.edits[0] ?? fallback(0,values[0]), name, group.edits[2] ?? fallback(2,values[2])],
-      omitSubject: match.omitSubject, gradeOnTop: match.gradeOnTop, photo, mirror, ...position
+      omitSubject: match.omitSubject, gradeOnTop: match.gradeOnTop, photo, mirror, ...position,
+      badgeTemplate: group.badgeTemplate, badgeArt, widthIn: labelWidthIn, heightIn: labelHeightIn
     };
-  }, [gradeLines, gradeFormat, english, language, values, byId, photo, mirror, position, mode]);
+  }, [gradeLines, gradeFormat, english, language, values, byId, photo, mirror, position, mode, labelWidthIn, labelHeightIn, badgeArt]);
   const selected = settingsFor(current);
   const renderSheet = useCallback((paper: HTMLCanvasElement, index: number) => {
-    paintSheet(paper, starter ? [] : portraitPage(groups,index).map(group => {
+    paintSheet(paper, starter ? [] : portraitPage(groups,index,perPage).map(group => {
       const label = document.createElement("canvas");
       const settings = settingsFor(group);
-      paintLabel(label, settings, art[settings.artwork], 1128);
+      paintLabel(label, settings, art[settings.artwork], labelWidthIn * 25.4 * 12);
       return { label, copies: group.copies };
-    }));
-  }, [art, groups, settingsFor, starter]);
+    }), labelWidthIn, labelHeightIn);
+  }, [art, groups, settingsFor, starter, perPage, labelWidthIn, labelHeightIn]);
   useEffect(() => {
     if (!art.length || !preview.current || !sheet.current) return;
     const settings = settingsFor(current);
@@ -170,7 +185,15 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
     if (dragging) return;
     if (sheetView) renderSheet(sheet.current, page);
     gallery.current?.querySelectorAll("canvas").forEach((canvas, index) => {
-      paintLabel(canvas, { ...settings, plain: false, theme: index, color: "" }, undefined, 400);
+      if (index === themes.length) {
+        paintLabel(canvas, { ...settings, badgeTemplate: "sinhala" }, undefined, 400);
+      } else {
+        paintLabel(canvas, { ...settings, badgeTemplate: undefined, plain: false, theme: index, color: "" }, undefined, 400);
+      }
+    });
+    badgeGallery.current?.querySelectorAll("canvas").forEach((canvas, index) => {
+      const badgeTemplate = badgeTemplates[index]?.id;
+      if (badgeTemplate) paintLabel(canvas, { ...settings, badgeTemplate }, undefined, 400);
     });
   }, [art, current, dragging, renderSheet, page, settingsFor, sheetView, theme]);
 
@@ -185,7 +208,7 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
     finally { setBusy(false); }
   }
   async function print() {
-    if (!sheet.current || starter || needsPhoto || busy || printing || dragging) return;
+    if (!sheet.current || starter || needsPhoto || (needsBadgeArt && !badgeArt) || busy || printing || dragging) return;
     setPrinting(true);
     const pages: HTMLDivElement[] = [];
     try {
@@ -229,8 +252,19 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
           }}/>
         </label>
         <p className="text-xs leading-5">{t("Background removal runs on this device. Leave fields empty for dotted lines.", "පසුබිම මෙම උපාංගයේම ඉවත් වේ. තිත් ඉරි සඳහා විස්තර හිස්ව තබන්න.", "இந்தச் சாதனத்திலேயே பின்னணி நீக்கப்படும். புள்ளிக் கோடுகளுக்கு விவரங்களை வெறுமையாக விடவும்.")}</p>
+        <div className="grid grid-cols-2 gap-2 rounded-xl border border-current/15 p-3">
+          <label className="field-label">{t("Length (in)", "දිග (අඟල්)", "நீளம் (அங்குலம்)")}
+            <input className="text-input mt-1" type="number" min="1" max="7.4" step="0.1" value={labelWidthIn}
+              onChange={e => { const value = e.target.valueAsNumber; if (Number.isFinite(value) && value >= 1 && value <= 7.4) setLabelWidthIn(value); }}/>
+          </label>
+          <label className="field-label">{t("Width (in)", "පළල (අඟල්)", "அகலம் (அங்குலம்)")}
+            <input className="text-input mt-1" type="number" min="1" max="10.8" step="0.1" value={labelHeightIn}
+              onChange={e => { const value = e.target.valueAsNumber; if (Number.isFinite(value) && value >= 1 && value <= 10.8) setLabelHeightIn(value); }}/>
+          </label>
+          <p className="col-span-2 text-[10px] text-slate-500">{labelWidthIn} × {labelHeightIn} in · {perPage} {t("labels per A4 page", "A4 පිටුවකට ස්ටිකර්", "ஸ்டிக்கர்கள் / A4 பக்கம்")}</p>
+        </div>
         {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
-        {portrait && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={remove} onChange={e => setRemove(e.target.checked)}/>{t("Remove background", "පසුබිම ඉවත් කරන්න", "பின்னணியை நீக்கு")}</label>}
+        {portrait && current.badgeTemplate !== "sinhala" && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={remove} onChange={e => setRemove(e.target.checked)}/>{t("Remove background", "පසුබිම ඉවත් කරන්න", "பின்னணியை நீக்கு")}</label>}
         <label className="field-label block">{t("Typing mode", "අකුරු ඇතුළත් කිරීම", "தட்டச்சு முறை")}
           <select className="text-input mt-1" value={mode} onChange={e => setTyping({...typing, [language]: e.target.value as PortraitTyping})}>
             <option value="sinhala" disabled={!singlishReady}>Singlish → සිංහල</option>
@@ -308,33 +342,51 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
           <label className="field-label block">{t("Text size", "අකුරු ප්‍රමාණය", "எழுத்தளவு")} · {current.size}
             <FontSize max={48} value={current.size} onChange={size=>update({size, sizes:current.sizes.map(()=>size),headingSize:Math.min(70,size*2),captionSize:Math.min(42,size)})}/>
           </label>
-          {fields[selected.lang].map((field,index) => (index === 1 && selected.omitSubject) || (index === 3 && selected.gradeOnTop) ? null : <label className="field-label block" key={field}>
+          {fields[selected.lang].map((field,index) => (current.badgeTemplate === "sinhala" ? index === 1 : current.badgeTemplate ? index !== 0 : (index === 1 && selected.omitSubject) || (index === 3 && selected.gradeOnTop)) ? null : <label className="field-label block" key={field}>
             {field} · {current.sizes[index]}
             <FontSize max={48} value={current.sizes[index]} onChange={n=>update({sizes:current.sizes.map((size,i)=>i===index?n:size)})}/>
           </label>)}
           <label className="field-label block">{selected.gradeOnTop ? fields[selected.lang][3] : selected.title && selected.title === selected.values[1] ? fields[selected.lang][1] : t("Top heading", "ඉහළ මාතෘකාව", "தலைப்பு")} · {current.headingSize}
             <FontSize max={70} value={current.headingSize} onChange={headingSize=>update({headingSize})}/>
           </label>
-          <label className="field-label block">{t("Field labels", "පේළි නාම", "புலப் பெயர்கள்")} · {current.captionSize}
+          {(!current.badgeTemplate || current.badgeTemplate === "sinhala") && <label className="field-label block">{t("Field labels", "පේළි නාම", "புலப் பெயர்கள்")} · {current.captionSize}
             <FontSize max={42} value={current.captionSize} onChange={captionSize=>update({captionSize})}/>
-          </label>
+          </label>}
           <button className="small-action" onClick={()=>update({size:32,sizes:newGroup.sizes,headingSize:65,captionSize:35})}>{t("Reset sizes","මුල් ප්‍රමාණ","அளவுகளை மீட்டமை")}</button>
           <label className="flex gap-2 text-sm"><input type="checkbox" checked={current.bold} onChange={e => update({bold:e.target.checked})}/>{t("Bold", "තද අකුරු", "தடித்த எழுத்து")}</label>
-          <label className="flex gap-2 text-sm"><input type="checkbox" checked={current.border} onChange={e => update({border:e.target.checked})}/>{t("Border", "රාමුව", "விளிம்பு")}</label>
-          <label className="flex justify-between text-sm">{t("Text colour", "අකුරුවල පාට", "எழுத்து நிறம்")}<input type="color" value={current.ink} onChange={e => update({ink:e.target.value})}/></label>
+          {!current.badgeTemplate && <label className="flex gap-2 text-sm"><input type="checkbox" checked={current.border} onChange={e => update({border:e.target.checked})}/>{t("Border", "රාමුව", "விளிம்பு")}</label>}
+          {!current.badgeTemplate && <label className="flex justify-between text-sm">{t("Text colour", "අකුරුවල පාට", "எழுத்து நிறம்")}<input type="color" value={current.ink} onChange={e => update({ink:e.target.value})}/></label>}
           {current.plain && <label className="flex justify-between text-sm">{t("Background", "පසුබිම", "பின்னணி")}<input type="color" value={current.background} onChange={e => update({background:e.target.value})}/></label>}
-        <label className="flex items-center justify-between gap-2 text-sm">{t("Label colour", "ස්ටිකරයේ පාට", "ஸ்டிக்கர் நிறம்")}
+        {!current.badgeTemplate && <label className="flex items-center justify-between gap-2 text-sm">{t("Label colour", "ස්ටිකරයේ පාට", "ஸ்டிக்கர் நிறம்")}
           <input type="color" value={settingsFor(current).color || (current.plain ? "#111111" : themes[theme][0])} onChange={e => update({ color: e.target.value })}/>
-        </label>
+        </label>}
           {groups.length > 1 && <button className="secondary-button" onClick={() => {
             const {font,size,sizes,headingSize,captionSize,bold,ink} = current;
             setGroups(groups.map(group => ({...group,font,size,sizes,headingSize,captionSize,bold,ink})));
           }}>{t("Apply text style to all","අකුරු සැකසුම් සියල්ලට යොදන්න","எல்லாவற்றுக்கும் எழுத்து வடிவத்தைப் பயன்படுத்து")}</button>}
         </details>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mirror} onChange={e => setMirror(e.target.checked)}/>{t("Photo on right", "ඡායාරූපය දකුණට", "படம் வலப்புறம்")}</label>
-        {photo && <>
+        {current.badgeTemplate !== "sinhala" && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mirror} onChange={e => setMirror(e.target.checked)}/>{t("Photo on right", "ඡායාරූපය දකුණට", "படம் வலப்புறம்")}</label>}
+        {showPhotoControls && <>
+          <div className="space-y-2">
+            <span className="field-label">{t("Move photo", "ඡායාරූපය ගෙනයන්න", "படத்தை நகர்த்து")}</span>
+            <div className="grid w-fit grid-cols-3 gap-1">
+              <span/>
+              <button type="button" className="small-action min-w-9" aria-label={t("Move photo up", "ඡායාරූපය ඉහළට", "படத்தை மேலே நகர்த்து")}
+                onClick={() => setPosition(previous => ({...previous,y:Math.max(-250,previous.y-18)}))}><ArrowUp size={15}/></button>
+              <span/>
+              <button type="button" className="small-action min-w-9" aria-label={t("Move photo left", "ඡායාරූපය වමට", "படத்தை இடதுபுறம் நகர்த்து")}
+                onClick={() => setPosition(previous => ({...previous,x:Math.max(-250,previous.x-18)}))}><ArrowLeft size={15}/></button>
+              <span className="grid min-w-9 place-items-center text-[10px] text-slate-400">{t("Move", "ගෙනයන්න", "நகர்த்து")}</span>
+              <button type="button" className="small-action min-w-9" aria-label={t("Move photo right", "ඡායාරූපය දකුණට", "படத்தை வலதுபுறம் நகர்த்து")}
+                onClick={() => setPosition(previous => ({...previous,x:Math.min(250,previous.x+18)}))}><ArrowRight size={15}/></button>
+              <span/>
+              <button type="button" className="small-action min-w-9" aria-label={t("Move photo down", "ඡායාරූපය පහළට", "படத்தை கீழே நகர்த்து")}
+                onClick={() => setPosition(previous => ({...previous,y:Math.min(250,previous.y+18)}))}><ArrowDown size={15}/></button>
+              <span/>
+            </div>
+          </div>
           {(["zoom", "x", "y"] as const).map((key, i) => <label key={key} className="field-label block">
-            {[t("Zoom", "විශාලනය", "அளவு"), t("Horizontal", "වම / දකුණ", "இடம் / வலம்"), t("Vertical", "ඉහළ / පහළ", "மேல் / கீழ்")][i]}
+            {[t("Photo size", "ඡායාරූපයේ ප්‍රමාණය", "படத்தின் அளவு"), t("Horizontal", "වම / දකුණ", "இடம் / வலம்"), t("Vertical", "ඉහළ / පහළ", "மேல் / கீழ்")][i]}{key === "zoom" ? ` · ${position.zoom.toFixed(1)}×` : ""}
             <input className="block w-full" type="range" min={i ? -250 : 0.5} max={i ? 250 : 3} step={i ? 1 : 0.01} value={position[key]} onChange={e => setPosition({...position, [key]: Number(e.target.value)})}/>
           </label>)}
           <div className="flex flex-wrap gap-2">
@@ -423,9 +475,9 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
             </form>
           </details>
           <div className="flex flex-wrap gap-2">
-            <button className={`subject-pill ${current.auto && !current.plain ? "chosen" : ""}`} onClick={() => update({auto:true, plain:false, color:"", ink:"#152047"})}>{t("Match subject", "විෂයට ගැළපෙන මෝස්තරය", "பாடத்திற்கேற்ற வடிவம்")}</button>
-            <button className={`subject-pill ${!current.auto && !current.plain ? "chosen" : ""}`} onClick={() => update({auto:false, plain:false, color:"", ink:"#152047"})}>{t("Illustrated", "චිත්‍ර සහිත", "படங்களுடன்")}</button>
-            <button className={`subject-pill ${current.plain ? "chosen" : ""}`} onClick={() => update({plain:true, background:"#ffffff", color:"#111111", ink:"#111111"})}>{t("Plain white", "සරල සුදු", "வெள்ளை மாதிரி")}</button>
+            <button className={`subject-pill ${current.auto && !current.plain && !current.badgeTemplate ? "chosen" : ""}`} onClick={() => update({auto:true, plain:false, color:"", ink:"#152047", badgeTemplate:undefined})}>{t("Match subject", "විෂයට ගැළපෙන මෝස්තරය", "பாடத்திற்கேற்ற வடிவம்")}</button>
+            <button className={`subject-pill ${!current.auto && !current.plain && !current.badgeTemplate ? "chosen" : ""}`} onClick={() => update({auto:false, plain:false, color:"", ink:"#152047", badgeTemplate:undefined})}>{t("Illustrated", "චිත්‍ර සහිත", "படங்களுடன்")}</button>
+            <button className={`subject-pill ${current.plain && !current.badgeTemplate ? "chosen" : ""}`} onClick={() => update({plain:true, background:"#ffffff", color:"#111111", ink:"#111111", badgeTemplate:undefined})}>{t("Plain white", "සරල සුදු", "வெள்ளை மாதிரி")}</button>
             {current.auto && !current.plain && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={current.emblem} onChange={e=>update({emblem:e.target.checked})}/>{t("Subject icon","විෂය සලකුණ","பாடச் சின்னம்")}</label>}
             {groups.length > 1 && <button type="button" className="small-action" onClick={() => setGroups(groups.map(group => ({
               ...current, medium:group.medium, edits:group.edits, captions:group.captions, title: group.title, subject: group.subject, custom: group.custom, copies: group.copies
@@ -435,17 +487,17 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
         <div className="soft-card space-y-4 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button className="secondary-button" onClick={() => {
-              if (!sheetView) setPage(Math.floor(groups.slice(0,active).reduce((n,g)=>n+g.copies,0)/labelsPerPage));
+              if (!sheetView) setPage(Math.floor(groups.slice(0,active).reduce((n,g)=>n+g.copies,0)/perPage));
               setSheetView(!sheetView);
             }}>{sheetView ? t("Single label", "තනි ස්ටිකරය", "ஒரு ஸ்டிக்கர்") : t("Preview A4", "A4 පෙරදසුන", "A4 முன்னோட்டம்")}</button>
 
-            <button className="primary-button" data-paid-feature disabled={starter || needsPhoto || !art.length || busy || printing || dragging} onClick={() => void print()}><Printer size={16}/>{t("Print A4", "A4 මුද්‍රණය", "A4 அச்சிடு")}</button>
+            <button className="primary-button" data-paid-feature disabled={starter || needsPhoto || (needsBadgeArt && !badgeArt) || !art.length || busy || printing || dragging} onClick={() => void print()}><Printer size={16}/>{t("Print A4", "A4 මුද්‍රණය", "A4 அச்சிடு")}</button>
           </div>
-          {photo && !sheetView && <p className="text-xs">{t("Drag the photo to reposition it.", "ඡායාරූපය අල්ලා කැමති තැනට අදින්න.", "படத்தை இழுத்து நகர்த்தவும்.")}</p>}
+          {showPhotoControls && !sheetView && <p className="text-xs">{t("Drag the photo to reposition it.", "ඡායාරූපය අල්ලා කැමති තැනට අදින්න.", "படத்தை இழுத்து நகர்த்தவும்.")}</p>}
           <canvas ref={preview} className={sheetView ? "hidden" : "block w-full"}
-            style={{ touchAction: photo ? "none" : "auto", cursor: photo ? dragging ? "grabbing" : "grab" : "default" }}
+            style={{ touchAction: showPhotoControls ? "none" : "auto", cursor: showPhotoControls ? dragging ? "grabbing" : "grab" : "default" }}
             onPointerDown={e => {
-              if (!photo || e.button !== 0 || drag.current) return;
+              if (!showPhotoControls || e.button !== 0 || drag.current) return;
               const bounds = e.currentTarget.getBoundingClientRect();
               const u = (e.clientX - bounds.left) / bounds.width;
               if (mirror ? u < 0.6 : u > 0.4) return;
@@ -469,11 +521,34 @@ export function PortraitLabels({ language: appLanguage, singlishReady, options, 
           </div>}
           <canvas ref={sheet} className={sheetView ? "mx-auto block w-full max-w-md border bg-white p-3" : "hidden"}/>
         </div>
-        <h2 className="font-bold">{t("Designs", "මෝස්තර", "வடிவங்கள்")} · {themes.length}</h2>
+        <div className="soft-card space-y-3 p-4">
+          <h2 className="font-bold">{t("Student badge templates", "ශිෂ්‍ය ලේබල් මෝස්තර", "மாணவர் ஸ்டிக்கர் வடிவங்கள்")}</h2>
+          <div ref={badgeGallery} className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+            {badgeTemplates.map(template => <button key={template.id} type="button" aria-pressed={current.badgeTemplate === template.id}
+              className={`rounded-xl border-2 p-2 text-left transition hover:shadow-md ${current.badgeTemplate === template.id ? "border-[#397b68] bg-[#f2faf5]" : "border-transparent"}`}
+              onClick={() => update({badgeTemplate:template.id,auto:false,plain:false,color:""})}>
+              <canvas width={400} height={240} className="block w-full rounded-md"/>
+              <span className="mt-2 block text-xs font-semibold">{template.id === "classic"
+                ? t("Classic", "සම්භාව්‍ය", "செம்மையான")
+                : template.id === "navy" ? t("Navy", "නිල් පාසල්", "நீலப் பள்ளி")
+                : template.id === "mint" ? t("Mint", "කොළ", "பச்சை")
+                : template.id === "rose" ? t("Rose", "රෝස", "ரோஜா")
+                : template.id === "gold" ? t("Gold", "රන්", "தங்கம்")
+                : t("Sinhala emblem", "සිංහල ලාංඡනය", "சிங்களச் சின்னம்")}</span>
+            </button>)}
+          </div>
+        </div>
+        <h2 className="font-bold">{t("Designs", "මෝස්තර", "வடிவங்கள்")} · {themes.length + 1}</h2>
         <div ref={gallery} className="grid grid-cols-2 gap-3 xl:grid-cols-3">
-          {themes.map(([color], index) => <button key={color} aria-label={t("Design", "මෝස්තරය", "வடிவம்") + " " + (index + 1)} aria-pressed={!current.auto && !current.plain && theme === index}
-            className="rounded-xl border-2 p-1 transition hover:shadow-md" style={{borderColor: !current.auto && !current.plain && theme === index ? color : "transparent"}}
-            onClick={() => update({theme: index, color: "", plain: false, auto:false})}><canvas width={400} height={216} className="block w-full"/></button>)}
+          {themes.map(([color], index) => <button key={color} aria-label={t("Design", "මෝස්තරය", "வடிவம்") + " " + (index + 1)} aria-pressed={!current.badgeTemplate && !current.auto && !current.plain && theme === index}
+            className="rounded-xl border-2 p-1 transition hover:shadow-md" style={{borderColor: !current.badgeTemplate && !current.auto && !current.plain && theme === index ? color : "transparent"}}
+            onClick={() => update({theme: index, color: "", plain: false, auto:false, badgeTemplate:undefined})}><canvas width={400} height={216} className="block w-full"/></button>)}
+          <button type="button" aria-label={t("Sinhala emblem", "සිංහල ලාංඡනය", "சிங்களச் சின்னம்")} aria-pressed={current.badgeTemplate === "sinhala"}
+            className={`rounded-xl border-2 p-1 text-left transition hover:shadow-md ${current.badgeTemplate === "sinhala" ? "border-[#397b68] bg-[#f2faf5]" : "border-transparent"}`}
+            onClick={() => update({badgeTemplate:"sinhala",auto:false,plain:false,color:""})}>
+            <canvas width={400} height={240} className="block w-full rounded-md"/>
+            <span className="mt-1 block px-1 text-xs font-semibold">{t("Sinhala emblem", "සිංහල ලාංඡනය", "சிங்களச் சின்னம்")}</span>
+          </button>
         </div>
       </section>
     </div>

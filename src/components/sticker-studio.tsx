@@ -3870,6 +3870,7 @@ export function StickerStudio() {
       ?? { ...base, ...adjustments?.[cardRowKey(base)] };
     const renderedText = baseText && editorField(baseText);
     const text = renderedText ?? baseText;
+    const isTextBold = text ? resolvedFontWeight(text) >= 600 : false;
     const editRowStyle = (patch:Partial<CardRow>)=>{
       if (!text) return;
       const generatedDetail = text.id.startsWith("detail-")
@@ -4154,6 +4155,10 @@ export function StickerStudio() {
                 <p className="mt-2 text-[10px] leading-5 text-slate-500">{typingMode === "Singlish to Sinhala" ? "Type Singlish to convert as you type. Existing Sinhala text stays as entered." : typingMode === "Sinhala Keyboard" ? "Type Sinhala with your device's Sinhala keyboard or input method." : "Type English, or paste Sinhala text directly."}</p>
                 <label className="field-label block">Displayed text<SinhalaInsert><textarea ref={stickerTextInputRef} lang={textLanguage(text.text, inputLanguage)} dir="auto" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="text-input mt-2 min-h-16 resize-y" style={{ fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontWeight: resolvedFontWeight(text) }} value={text.text} onFocus={event => { beginStickerTextInput(text, event.currentTarget.value); rememberStickerTextSelection(text.id, event.currentTarget); }} onSelect={event => rememberStickerTextSelection(text.id, event.currentTarget)} onBlur={event => rememberStickerTextSelection(text.id, event.currentTarget)} onCompositionStart={() => composingStudentFields.current.add(`sticker:${text.id}`)} onCompositionEnd={event => { const key = `sticker:${text.id}`; composingStudentFields.current.delete(key); rememberStickerTextSelection(text.id, event.currentTarget); updateStickerTextInput(editRowStyle, text, event.currentTarget.value, event.currentTarget.selectionStart); }} onChange={event => { rememberStickerTextSelection(text.id, event.target); updateStickerTextInput(editRowStyle, text, event.target.value, event.target.selectionStart, composingStudentFields.current.has(`sticker:${text.id}`)); }}/></SinhalaInsert></label>
                 <div className="sticker-font-controls space-y-3 rounded-xl border border-[#eee9e2] bg-[#fffdfa] p-3">
+                  <button type="button" aria-pressed={isTextBold} className={`small-action min-h-9 ${isTextBold ? "border-[#397b68] bg-[#eaf5ee] text-[#276b57]" : ""}`} onClick={() => {
+                    const fontWeight = isTextBold ? 400 : 700;
+                    editRowStyle({ fontWeight, bold: fontWeight >= 600 });
+                  }}><span aria-hidden="true" className="text-sm font-black">B</span>{translateUiText("Bold", appLanguage)}</button>
                   <label className="field-label block">English font<select className="text-input mt-2" value={text.fontFamily} onChange={e => editRowStyle({ fontFamily: e.target.value as EnglishFontFamily })}>{fontCategories.map(category => <optgroup key={category} label={category}>{englishFonts.filter(font => font.category === category).map(font => <option key={font.family} value={font.family}>{font.family}</option>)}</optgroup>)}</select></label>
                   <div className="rounded-lg bg-white p-2 text-sm" style={{ fontFamily: `"${text.fontFamily}", sans-serif` }}>{fontPreviewText.english}</div>
                   <label className="field-label block">Sinhala font<select className="text-input mt-2" value={text.sinhalaFontFamily ?? "Noto Sans Sinhala"} onChange={e => editRowStyle({ sinhalaFontFamily: e.target.value as SinhalaFontFamily })}>{fontCategories.map(category => <optgroup key={category} label={category}>{sinhalaFonts.filter(font => font.category === category).map(font => <option key={font.family} value={font.family}>{font.family}</option>)}</optgroup>)}</select></label>
@@ -4179,7 +4184,7 @@ export function StickerStudio() {
                     }
                     patchDesign({cardAdjustments:next.cardAdjustments});
                   }}>Apply colour to all text</button></div>
-                <details className="mt-3 rounded-xl border border-[#e7e5e1] bg-[#fcfbf9] p-3"><summary className="cursor-pointer text-xs font-semibold text-slate-700">More text settings <ChevronDown size={14} className="ml-1 inline"/></summary><div className="mt-3 space-y-3">
+                <details className="sticker-text-more-settings mt-3 rounded-xl border border-[#e7e5e1] bg-[#fcfbf9] p-3"><summary className="cursor-pointer text-xs font-semibold text-slate-700">More text settings <ChevronDown size={14} className="ml-1 inline"/></summary><div className="mt-3 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <label className="field-label">Text outline<input type="color" className="ml-2 align-middle" value={text.outlineColor ?? "#ffffff"} onChange={event => editRowStyle({ outlineColor: event.target.value })}/><input type="checkbox" className="ml-2" aria-label="Enable text outline" checked={!!text.outlineColor} onChange={event => editRowStyle({ outlineColor: event.target.checked ? "#ffffff" : undefined })}/></label>
                   <label className="field-label">Text shadow<input type="color" className="ml-2 align-middle" value={text.shadowColor ?? "#35465d"} onChange={event => editRowStyle({ shadowColor: event.target.value })}/><input type="checkbox" className="ml-2" aria-label="Enable text shadow" checked={!!text.shadowColor} onChange={event => editRowStyle({ shadowColor: event.target.checked ? "#35465d" : undefined })}/></label>
