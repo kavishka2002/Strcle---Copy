@@ -24,27 +24,29 @@ async function loadImage(id: string, urls: Record<string, string>) {
 }
 
 function wrapLines(ctx: CanvasRenderingContext2D, value: string, width: number): string[] {
-  const lines: string[] = [];
-  let line = "";
   const clusters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-  for (const word of value.split(/\s+/)) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (ctx.measureText(candidate).width <= width) {
-      line = candidate;
-      continue;
-    }
-    if (line) lines.push(line);
-    line = "";
-    for (const { segment } of clusters.segment(word)) {
-      if (line && ctx.measureText(line + segment).width > width) {
-        lines.push(line);
-        line = "";
+  return value.split(/\r\n|\r|\n/).flatMap(paragraph => {
+    const lines: string[] = [];
+    let line = "";
+    for (const word of paragraph.trim().split(/\s+/).filter(Boolean)) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (ctx.measureText(candidate).width <= width) {
+        line = candidate;
+        continue;
       }
-      line += segment;
+      if (line) lines.push(line);
+      line = "";
+      for (const { segment } of clusters.segment(word)) {
+        if (line && ctx.measureText(line + segment).width > width) {
+          lines.push(line);
+          line = "";
+        }
+        line += segment;
+      }
     }
-  }
-  if (line) lines.push(line);
-  return lines;
+    lines.push(line);
+    return lines;
+  });
 }
 
 function fill(ctx: CanvasRenderingContext2D, start: string, end: string | undefined, width: number, height: number, rainbow = false) {

@@ -23,6 +23,15 @@ export function StickerDecoration({
   };
 
   switch (variant) {
+    case "collection-user-photo-sticker":
+      return <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style={common}>
+        <rect x="45" y="5" width="52" height="90" rx="6" fill="#ffffff" fillOpacity=".94" stroke={accent} strokeWidth=".8"/>
+        <rect x="2.5" y="2.5" width="95" height="95" rx="8" fill="none" stroke={secondary} strokeWidth=".55" opacity=".7"/>
+        <path d="M50 13h38" stroke={secondary} strokeWidth="1.1" strokeLinecap="round" opacity=".65"/>
+        <circle cx="91" cy="11" r="1.2" fill={accent}/>
+        <path d="m91 87 1.2 2.3 2.5.4-1.8 1.7.4 2.5-2.3-1.2-2.2 1.2.4-2.5-1.9-1.7 2.6-.4z" fill={secondary} opacity=".78"/>
+        <circle cx="51" cy="88" r="1" fill={secondary}/><circle cx="56" cy="88" r=".65" fill={accent} opacity=".65"/>
+      </svg>;
     case "collection-art-creative-circle":
       return <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style={common}>
         <circle cx="50" cy="50" r="47.5" fill="none" stroke={secondary} strokeWidth=".65" opacity=".72"/>

@@ -86,14 +86,14 @@ export function createFillableSticker(
       const definition = customFields[customIndex++];
       const text = mode === "filled" ? customDetails[definition?.id ?? ""]?.trim() ?? "" : "";
       return { ...field, text, visible: definition?.visible !== false && (mode === "blank" || Boolean(text)),
-        placeholder: mode === "blank" ? "........................" : undefined, wrap: false };
+        placeholder: mode === "blank" ? "........................" : undefined, wrap: true };
     }
     const visible = template.labelMode === "name" ? key === "name"
       : template.labelMode === "subject" ? key === "subject"
         : (key !== "subject" || includeSubject) && template.texts?.find(item => item.field === key)?.visible !== false;
     const text = mode === "filled" ? (key==="subject"?subjects[0]??"":details[key].trim()) : "";
     return {
-      ...field, text, visible: visible && (circle || mode === "blank" || Boolean(text)), wrap: false,
+      ...field, text, visible: visible && (circle || mode === "blank" || Boolean(text)), wrap: true,
       fontSize:options.fontSizes?.[key] ?? field.fontSize,
       ...(circle && !includeSubject ? {y:38.8+["name","grade","school"].indexOf(key)*11.2,height:11} : {}),
       ...(isNewTemplate && !includeSubject ? { y: 28 + writeInFields.indexOf(key) * 21 } : {}),
@@ -103,6 +103,7 @@ export function createFillableSticker(
   });
   const diameter=options.diameter??80;
   return { ...design, texts, fillableMode: mode,
+    hideCaptions: !options.showFieldLabels,
     ...(circle ? {widthMm:diameter,heightMm:diameter}:{}),
     ...(subjects.length>1 && texts.some(t=>t.field==="subject" && t.visible)?{printSubjects:subjects}:{})
   };

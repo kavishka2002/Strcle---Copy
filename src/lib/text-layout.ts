@@ -13,26 +13,28 @@ function glyphWidth(character: string): number {
 }
 
 function lineWidths(content: string, maxWidth: number, measure: (line: string) => number): number[] {
-  const lines: number[] = [];
-  let line = "";
-  for (const word of content.trim().split(/\s+/)) {
-    const combined = line ? `${line} ${word}` : word;
-    if (measure(combined) <= maxWidth) {
-      line = combined;
-      continue;
-    }
-    if (line) lines.push(measure(line));
-    line = "";
-    for (const character of word) {
-      if (line && measure(line + character) > maxWidth) {
-        lines.push(measure(line));
-        line = "";
+  return content.split(/\r\n|\r|\n/).flatMap(paragraph => {
+    const lines: number[] = [];
+    let line = "";
+    for (const word of paragraph.trim().split(/\s+/).filter(Boolean)) {
+      const combined = line ? `${line} ${word}` : word;
+      if (measure(combined) <= maxWidth) {
+        line = combined;
+        continue;
       }
-      line += character;
+      if (line) lines.push(measure(line));
+      line = "";
+      for (const character of word) {
+        if (line && measure(line + character) > maxWidth) {
+          lines.push(measure(line));
+          line = "";
+        }
+        line += character;
+      }
     }
-  }
-  lines.push(measure(line));
-  return lines;
+    lines.push(line ? measure(line) : 0);
+    return lines;
+  });
 }
 
 export function cardRowKey(text: TextElement) {

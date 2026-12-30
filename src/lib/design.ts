@@ -92,6 +92,7 @@ export function createDesign(
     ...(template.customStyleTemplateId ? { customStyleTemplateId: template.customStyleTemplateId } : {}),
     background: template.background, backgroundGradientEnd: template.backgroundGradientEnd, backgroundAssetId: template.backgroundAssetId, decoration: template.decoration, borderColor: template.borderColor, borderWidth: template.borderWidth ?? 1.4,
     borderStyle: template.borderStyle, radius: template.radius, innerBorder: template.innerBorder ?? false, showCutline: template.showCutline ?? false,
+    hideCaptions: true,
     texts: hasOnlyCustomText(template.texts) ? customTexts : [...texts, ...customTexts], images: template.images?.map(image => ({ ...image, id: crypto.randomUUID() })) ?? [], favourite: false, createdAt: now, updatedAt: now, lastUsedAt: now
   };
 }

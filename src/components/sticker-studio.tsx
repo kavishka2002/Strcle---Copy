@@ -25,6 +25,7 @@ import { downloadStickerPng } from "@/lib/sticker-png";
 import { stickerFill, stickerTextPaint } from "@/lib/sticker-paint";
 import { newDesignTemplateIds, newDesignTemplates } from "@/data/new-templates";
 import { customArtworkAssets, customArtworkCoverTemplateIds, customArtworkCoverTemplates, customArtworkTemplateIds, customArtworkTemplates } from "@/data/custom-art-templates";
+import { userPictureAssets, userPictureTemplateIds, userPictureTemplates } from "@/data/user-picture-templates";
 import { customDesignTemplateIds, customDesignTemplates } from "@/data/custom-design-templates";
 import { printableLabelGroupById, printableLabelGroups, printableLabelModeById, printableLabelTemplateIds, printableLabelTemplates, type PrintableLabelGroup } from "@/data/printable-label-templates";
 import { CUSTOM_SIZE_ARTWORK_ID, CUSTOM_SIZE_TEMPLATE_ID, customSizeTemplate } from "@/data/custom-size-template";
@@ -45,6 +46,7 @@ import { lessonSubjects, writeInSubject, illustratedLayouts, createSubjectCardCo
 import { circleWriteInTemplate, createFillableSticker, emptyWriteInDetails, writeInAssetUrls, writeInTemplates, type FillableMode } from "@/data/write-in-templates";
 import { usesEnglishDetails, isEnglishCardSubject, localizeEnteredSubject, subjectNameForLanguage } from "@/lib/subject-labels";
 import { StickerDecoration } from "@/components/sticker-decoration";
+import { NewYearBanner } from "@/components/new-year-banner";
 import { CustomPrintStudio } from "@/components/custom-print-studio";
 import { OlPastPapers } from "@/components/ol-past-papers";
 import { GradePapers } from "@/components/grade-papers";
@@ -84,10 +86,11 @@ const emptyStudentDetails = {
 };
 const uid = () => crypto.randomUUID();
 const allPrintTemplates = "all-templates";
+const defaultStickerTemplateId = "user-picture-rumi-dream-pop";
 const dashboardVehicleTemplates = premiumReferenceTemplates.filter(template =>
   template.labelMode === "full" && /^premium-reference-vehicles-\d+$/.test(template.id)
 );
-const allNewTemplateIds = new Set([...storyLabels.map(t=>t.id), ...Object.keys(scholarAssets), ...photoStickerTemplates.map(template => template.id), ...newDesignTemplateIds, ...customArtworkTemplateIds, ...customArtworkCoverTemplateIds, ...customDesignTemplateIds, ...printableLabelTemplateIds, ...blackAndWhiteLabelTemplateIds, ...kawaiiSchoolTemplateIds, ...premiumReferenceTemplateIds, CUSTOM_SIZE_TEMPLATE_ID]);
+const allNewTemplateIds = new Set([...storyLabels.map(t=>t.id), ...Object.keys(scholarAssets), ...photoStickerTemplates.map(template => template.id), ...newDesignTemplateIds, ...customArtworkTemplateIds, ...userPictureTemplateIds, ...customArtworkCoverTemplateIds, ...customDesignTemplateIds, ...printableLabelTemplateIds, ...blackAndWhiteLabelTemplateIds, ...kawaiiSchoolTemplateIds, ...premiumReferenceTemplateIds, CUSTOM_SIZE_TEMPLATE_ID]);
 
 const getLabelPhotoFrame = (backgroundAssetId?: string) =>
   getPremiumReferencePhotoFrame(backgroundAssetId) ?? getKawaiiPhotoFrame(backgroundAssetId);
@@ -158,7 +161,7 @@ function stickerImageStyle(image: DesignImage): CSSProperties {
 const photoShowcaseUrls = Object.fromEntries(photoStickerAssets.map(asset => [asset.id, `/custom-art/${asset.file}`]));
 const bundledAssetUrls = Object.fromEntries([
   ...starterArtwork.map(asset => [asset.id, `/starter-art/${asset.file}`] as const),
-  ...[...customArtworkAssets, ...photoStickerAssets, ...kawaiiSchoolAssets].map(asset => [asset.id, `/${asset.folder ?? "custom-art"}/${asset.file}`] as const)
+  ...[...customArtworkAssets, ...photoStickerAssets, ...kawaiiSchoolAssets, ...userPictureAssets].map(asset => [asset.id, `/${asset.folder ?? "custom-art"}/${asset.file}`] as const)
 ]);
 const formatMeasurement = (millimeters: number, unit: MeasurementUnit) =>
   Number(millimetersToMeasurement(millimeters, unit).toFixed(3)).toString();
@@ -703,6 +706,7 @@ const normalizeDesign = (design: StickerDesign): StickerDesign => {
   const combinedSubject = subjects.join(" • ");
   return {
     ...design,
+    hideCaptions: design.hideCaptions ?? true,
     texts: (design.texts ?? []).map(text => {
       const fontSelection = normalizeFontSelection(text.fontFamily, text.sinhalaFontFamily);
       return {
@@ -777,7 +781,7 @@ async function loadStarterAssets(existingAssets: ImageAsset[]): Promise<ImageAss
     existingIds.add(CUSTOM_SIZE_ARTWORK_ID);
   }
 
-  for (const artwork of [...customArtworkAssets, ...photoStickerAssets, ...kawaiiSchoolAssets]) {
+  for (const artwork of [...customArtworkAssets, ...photoStickerAssets, ...kawaiiSchoolAssets, ...userPictureAssets]) {
     if (existingIds.has(artwork.id)) continue;
     const response = await fetch(`/${artwork.folder ?? "custom-art"}/${artwork.file}`);
     if (!response.ok) throw new Error(`Could not load supplied illustration "${artwork.name}".`);
@@ -785,7 +789,9 @@ async function loadStarterAssets(existingAssets: ImageAsset[]): Promise<ImageAss
       id: artwork.id,
       name: artwork.name,
       category: artwork.category,
-      type: artwork.file.toLowerCase().endsWith(".jpg") ? "image/jpeg" : "image/png",
+      type: artwork.file.toLowerCase().endsWith(".webp") ? "image/webp"
+        : artwork.file.toLowerCase().endsWith(".avif") ? "image/avif"
+          : /\.(jpg|jpeg)$/i.test(artwork.file) ? "image/jpeg" : "image/png",
       blob: await response.blob(),
       createdAt: 0,
       bundled: true
@@ -993,7 +999,7 @@ export function StickerStudio() {
   const [subjectTextStyles, setSubjectTextStyles] = useState<Map<string, { templateId: string; textStyles: SubjectTextStyles }>>(() => new Map());
   const [subjectStyles, setSubjectStyles] = useState<Map<string, string>>(() => new Map());
   const subjectStyleOptions = useMemo(() => [...subjectCardTemplates, ...(templates.length ? templates : [
-    ...starterTemplates, ...photoStickerTemplates, ...newDesignTemplates, ...customArtworkTemplates,
+    ...starterTemplates, ...photoStickerTemplates, ...newDesignTemplates, ...customArtworkTemplates, ...userPictureTemplates,
     ...printableLabelTemplates, ...studentLabelTemplates, ...kawaiiSchoolTemplates, ...premiumReferenceTemplates, ...customDesignTemplates
   ])]
     .filter(template => template.kind === "sticker" && template.labelMode !== "name" && template.id !== CUSTOM_SIZE_TEMPLATE_ID && !hasOnlyCustomText(template.texts))
@@ -1003,7 +1009,7 @@ export function StickerStudio() {
   const [subjectSearch, setSubjectSearch] = useState("");
   const [subjectCategory, setSubjectCategory] = useState("grade");
   const [kind, setKind] = useState<"sticker" | "cover">("sticker");
-  const [selectedTemplateId, setSelectedTemplateId] = useState("art-tiger");
+  const [selectedTemplateId, setSelectedTemplateId] = useState(defaultStickerTemplateId);
   const [generatedBatch, setGeneratedBatch] = useState<StickerDesign[]>([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<AssetCategory | "All">("All");
@@ -1057,7 +1063,7 @@ export function StickerStudio() {
         favourite: storedTemplateById.get(template.id)?.favourite ?? template.favourite
       }));
       const starterTemplateIds = new Set(starterTemplates.map(template => template.id));
-      const seededNewTemplates = [...storyLabels, ...photoStickerTemplates, ...newDesignTemplates, ...kawaiiSchoolTemplates, ...premiumReferenceTemplates, ...customDesignTemplates].map(template => ({
+      const seededNewTemplates = [...storyLabels, ...photoStickerTemplates, ...newDesignTemplates, ...kawaiiSchoolTemplates, ...premiumReferenceTemplates, ...customDesignTemplates, ...userPictureTemplates].map(template => ({
         ...template,
         favourite: storedTemplateById.get(template.id)?.favourite ?? template.favourite
       }));
@@ -1995,7 +2001,7 @@ export function StickerStudio() {
         widthMm: customWidthMm,
         heightMm: customHeightMm
       }
-      : templates.find(t => t.id === selectedTemplateId && t.kind === kind) ?? templates.find(t => t.kind === kind && t.favourite) ?? templates.find(t => t.kind === kind) ?? starterTemplates[0]);
+      : templates.find(t => t.id === selectedTemplateId && t.kind === kind) ?? userPictureTemplates.find(t => t.id === selectedTemplateId && t.kind === kind) ?? templates.find(t => t.kind === kind && t.favourite) ?? templates.find(t => t.kind === kind) ?? starterTemplates[0]);
     const selectedTemplate = useStudentVersion ? studentVersion(sourceTemplate) : sourceTemplate;
     const designName = selectedLabelMode === "subject" ? subjectLabels[0] : student.name.trim() || englishCardName;
     let nextDesign = createSubjectDesign(designName, {
@@ -2531,7 +2537,7 @@ export function StickerStudio() {
     setWriteSubjectLater(false);setSubjectCardIds(initialSubjects); setCardLayouts({}); setCardTemplateSources({}); setSubjectCardSearch(""); setSubjectCardGroup("featured");
     setCardLanguage(section==="Subject-only stickers" ? language==="Sinhala + English"?"Sinhala":language : undefined);
     setCardsOnly(only); setSubjectCardLayout(layout); setCardPreviewLimit(12);
-    setKind(cover ? "cover" : "sticker"); setSelectedTemplateId(cover ? "cover-rose-garden" : "art-tiger");
+    setKind(cover ? "cover" : "sticker"); setSelectedTemplateId(cover ? "cover-rose-garden" : defaultStickerTemplateId);
     setClassDivisionCustom(false); setShowClassDivision(true); setCustomTemplateText({});
     setSubjectsSelected([]); setCustomSubjects([]); setSubjectCopies({}); setSubjectStyles(new Map());
     setSubjectPhotos(new Map()); setSharedSubjectPhoto(undefined); setDraftPhotoLayouts(new Map());
@@ -2815,12 +2821,13 @@ export function StickerStudio() {
               <SinhalaInsert><textarea rows={3} className="text-input" aria-label={label} dir="auto"
                 placeholder={appLanguage==="si"?"එක් පේළියකට එක් විෂයක්":"One subject per line"} value={writeInDetails.subject}
                 onChange={event=>setWriteInDetails({...writeInDetails,subject:event.target.value})}/></SinhalaInsert>
-              <p className="text-xs">{appLanguage==="si"?"එක් පේළියකට එක් විෂයක් ලියන්න. පිටපත් ගණන A4 පෙරදසුනේදී වෙනස් කළ හැකියි.":"One subject per line. Set copies for each subject in the A4 preview."}</p>
+              <p className="text-xs">{appLanguage==="si"?"දිගු විෂය නමක් ස්ටිකරයේ පේළි කිහිපයකට යයි. එක් පේළියකට එක් විෂයක් ලියන්න; පිටපත් ගණන A4 පෙරදසුනේදී වෙනස් කළ හැකියි.":"Long subject names wrap on the sticker. Enter one subject per line; set copies in the A4 preview."}</p>
             </div>:<label className="field-label block" key={key}>{label}
-              <input className="text-input mt-1" dir="auto" value={writeInDetails[key]} onChange={event => {
+              <textarea className="text-input mt-1 resize-y" dir="auto" rows={key === "grade" ? 1 : 2} value={writeInDetails[key]} onChange={event => {
                 const value = event.target.value;
                 setWriteInDetails(previous => ({ ...previous, [key]: value }));
               }}/>
+              {(key === "name" || key === "school") && <span className="mt-1 block text-xs">{appLanguage === "si" ? "දිගු පෙළ ස්ටිකරයේ ඉබේම පේළිවලට යයි. අලුත් පේළියකට Enter ඔබන්න." : "Long text wraps on the sticker. Press Enter for a new line."}</span>}
             </label>)}
             {template.texts?.filter(field => field.field === "custom" && field.visible).map((field, index) =>
               <label className="field-label block" key={field.id}>{field.customLabel || `Text ${index + 1}`}
@@ -3224,6 +3231,7 @@ export function StickerStudio() {
             </button>
           </div>
         </div>
+        <NewYearBanner/>
         <div className="studio-hero-art" aria-hidden="true">
           {showcaseTemplates.map(template => <div className="studio-hero-sample studio-hero-subject" key={template.id}>
             <StickerPreview design={previewForTemplate(template, appLanguage === "ta")} assetUrls={premiumReferenceAssetUrls}/>
@@ -3290,6 +3298,7 @@ export function StickerStudio() {
     const previewTemplate = usingCustomSize
       ? { ...customStyle, id: CUSTOM_SIZE_TEMPLATE_ID, name: customSizeTemplate.name, widthMm: customWidthMm, heightMm: customHeightMm }
       : templates.find(template => template.id === selectedTemplateId && template.kind === kind)
+        ?? userPictureTemplates.find(template => template.id === selectedTemplateId && template.kind === kind)
         ?? templates.find(template => template.kind === kind)
         ?? starterTemplates.find(template => template.kind === kind)
         ?? starterTemplates[0];
@@ -3998,7 +4007,7 @@ export function StickerStudio() {
               return <div key={t.id} lang={textLanguage(t.text)} onClick={() => selectPreviewRow(t)} onPointerDown={e => {
                 setSelectedText(cardRowKey(t));
                 startDrag(e, t.id, "text", t.x, t.y);
-              }} className={`absolute z-20 flex cursor-move select-none break-words ${selectedRow === cardRowKey(t) ? "outline outline-1 outline-dashed outline-[#397b68]/70" : ""}`} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontWeight: resolvedFontWeight(t), textAlign: t.align, justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", alignItems: "center", whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw` }}>{getDisplayText(t)}</div>;
+              }} className={`absolute z-20 flex cursor-move select-none break-words ${selectedRow === cardRowKey(t) ? "outline outline-1 outline-dashed outline-[#397b68]/70" : ""}`} style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontWeight: resolvedFontWeight(t), textAlign: t.align, justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", alignItems: "center", whiteSpace: t.wrap === false ? "nowrap" : "pre-wrap", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw` }}>{getDisplayText(t)}</div>;
             })}
             {!design.texts.some(t => t.visible && (t.text || t.placeholder)) && <div className="absolute inset-0 grid place-items-center text-sm text-slate-400">Your text will appear here</div>}
           </div></div>
@@ -4537,7 +4546,7 @@ function PrintSheet({
       <WritingPanel card={card} />
       {visibleStickerTexts(card).map(text => {
         const fit = getStickerTextFit(text, card);
-        return <span key={text.id} lang={textLanguage(text.text)} style={{ zIndex: stickerTextLayer, position: "absolute", left: `${text.x}%`, top: `${text.y}%`, width: `${text.width}%`, height: `${text.height ?? 20}%`, display: "flex", alignItems: "center", justifyContent: text.align === "left" ? "flex-start" : text.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${text.rotation}deg)`, ...stickerTextPaint(text), fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646}mm`, fontWeight: resolvedFontWeight(text), textAlign: text.align, whiteSpace: text.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: text.lineHeight, letterSpacing: `${text.letterSpacing * 0.2646}mm` }}>{getDisplayText(text)}</span>;
+        return <span key={text.id} lang={textLanguage(text.text)} style={{ zIndex: stickerTextLayer, position: "absolute", left: `${text.x}%`, top: `${text.y}%`, width: `${text.width}%`, height: `${text.height ?? 20}%`, display: "flex", alignItems: "center", justifyContent: text.align === "left" ? "flex-start" : text.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${text.rotation}deg)`, ...stickerTextPaint(text), fontFamily: textFontStack(text.fontFamily, text.sinhalaFontFamily), fontSize: `${fit.fontSize * 0.2646}mm`, fontWeight: resolvedFontWeight(text), textAlign: text.align, whiteSpace: text.wrap === false ? "nowrap" : "pre-wrap", overflow: "hidden", overflowWrap: "anywhere", lineHeight: text.lineHeight, letterSpacing: `${text.letterSpacing * 0.2646}mm` }}>{getDisplayText(text)}</span>;
       })}
     </div>;
     })}
@@ -4599,7 +4608,7 @@ function StickerPreview({ design, assetUrls, fitWithinStage = false, fitSquare =
     {visibleStickerTexts(design).map(t => {
       const fit = measureText ? getStickerTextFit(t, design) : getFittedFontSize(t, design.widthMm, design.heightMm);
       const edit = onEditText?.(t);
-      return <span key={edit ? cardRowKey(t) : t.id} lang={textLanguage(t.text)} {...edit} style={{ zIndex: stickerTextLayer, pointerEvents: !edit && onEditPhoto ? "none" : undefined, ...(edit ? { touchAction: "none", cursor: "move", userSelect: "none" } : {}), padding: 0, left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, display: "flex", alignItems: "center", justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontWeight: resolvedFontWeight(t), textAlign: t.align, whiteSpace: t.wrap === false ? "nowrap" : "normal", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw`, fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily) }}>{getDisplayText(t)}</span>;
+      return <span key={edit ? cardRowKey(t) : t.id} lang={textLanguage(t.text)} {...edit} style={{ zIndex: stickerTextLayer, pointerEvents: !edit && onEditPhoto ? "none" : undefined, ...(edit ? { touchAction: "none", cursor: "move", userSelect: "none" } : {}), padding: 0, left: `${t.x}%`, top: `${t.y}%`, width: `${t.width}%`, height: `${t.height ?? 20}%`, display: "flex", alignItems: "center", justifyContent: t.align === "left" ? "flex-start" : t.align === "right" ? "flex-end" : "center", transform: `translate(-50%,-50%) rotate(${t.rotation}deg)`, ...stickerTextPaint(t), fontWeight: resolvedFontWeight(t), textAlign: t.align, whiteSpace: t.wrap === false ? "nowrap" : "pre-wrap", overflow: "hidden", overflowWrap: "anywhere", lineHeight: t.lineHeight, letterSpacing: `${t.letterSpacing * 0.2646 / design.widthMm * 100}cqw`, fontSize: `${fit.fontSize * 0.2646 / design.widthMm * 100}cqw`, fontFamily: textFontStack(t.fontFamily, t.sinhalaFontFamily) }}>{getDisplayText(t)}</span>;
     })}
   </div>;
 }
