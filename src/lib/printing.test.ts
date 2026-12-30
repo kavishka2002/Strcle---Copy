@@ -102,9 +102,11 @@ describe("subject-specific A4 printing", () => {
     const reopened = JSON.parse(JSON.stringify(job));
     expect(expandPrintSubjectCopies(getPrintSubjectCopies(reopened))).toEqual(["Maths", "Maths", "", "", ""]);
     const regular = visibleStickerTexts(createPrintSticker(reopened, "Maths"));
-    expect(regular.map(getDisplayText)).toEqual(["Name: Amaya", "Grade: 5", "Subject: Maths", "School: ABC", "T.P. No.: 077 123 4567", "Class: B"]);
-    expect(visibleStickerTexts(createPrintSticker(reopened, "")).map(getDisplayText)).toEqual(["Name: Amaya", "Grade: 5", "T.P. No.: 077 123 4567", "Class: B"]);
+    expect(regular.map(getDisplayText)).toEqual(["Amaya", "5", "Maths", "ABC", "077 123 4567", "B"]);
+    expect(visibleStickerTexts(createPrintSticker(reopened, "")).map(getDisplayText)).toEqual(["Amaya", "5", "077 123 4567", "B"]);
     const alternate = createStyledPrintSticker(reopened, "Maths", studentLabelTemplates[1]);
+    expect(visibleStickerTexts(alternate).map(getDisplayText)).toContain("077 123 4567");
+    alternate.hideCaptions = false;
     expect(visibleStickerTexts(alternate).map(getDisplayText)).toContain("T.P. No.: 077 123 4567");
     alternate.hideCaptions = true;
     expect(visibleStickerTexts(alternate).map(getDisplayText)).toContain("077 123 4567");
